@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S1 leaders card collection</title>
+<meta name="claude:search" content="A pack-opening card collecting game. Players open as many packs as they like, each holding one random leader card, and fill a booklet tree, with branches by shoulder-stripe colour, until all 50 cards are collected (Saida 1 leaders, the South District council and the Saida 6 group council); legendary and rare cards are hard to find. Dark, polished trading-card look with a gold foil pack, a dramatic shaking, tearing and card flip reveal with sparks and rarity glows, like a sticker album or trading card game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a1210;--bg2:#0d1814;--panel:#13211b;--line:rgba(255,255,255,.09);--ink:#f7efe9;--mute:#b4bfae;--gold:#f0b429;--orange:#ff6b2c;--rare:#4cc3ff;--leg:#ffb020;--sun:#f7efe9;--plum:#120a10}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,.disp{font-family:Oswald,Impact,sans-serif;font-weight:600;letter-spacing:.005em}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+/* top bar */
+header{position:sticky;top:0;z-index:20;background:rgba(8,17,13,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+/* rope: a twisted-rope strip used as a divider (header edge, above the booklet) */
+.rope,header::after{height:7px;background:repeating-linear-gradient(-58deg,#e2c48a 0 4px,#b08a4f 4px 8px,#7a5a2c 8px 10px);box-shadow:0 2px 6px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 rgba(0,0,0,.35)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-7px}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;min-height:68px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font:700 18px Oswald,sans-serif;color:#1a0f00;background:linear-gradient(140deg,#ffd76a,#f0b429 45%,#ff6b2c)}
+.brand b{display:block;font:600 19px/1.1 Oswald,sans-serif}
+.brand small{display:block;color:var(--mute);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);padding:7px 12px;border-radius:999px;font-size:14px;font-weight:600}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.chip.c2 i{background:var(--orange)}
+/* stage */
+.stage{position:relative;overflow:hidden;padding:52px 0 60px;background:#0b1530}
+/* camp night scene behind the stage: sky, stars, moon, mountains, pine forest, tents, campfire */
+.camp{position:absolute;inset:0;pointer-events:none;overflow:hidden;
+ background:radial-gradient(70% 55% at 48% 104%,rgba(255,138,46,.38),rgba(255,110,40,.12) 45%,transparent 75%),radial-gradient(900px 520px at 28% 52%,rgba(240,180,41,.10),transparent 70%),linear-gradient(180deg,#060a1a 0%,#0b1430 38%,#18203d 62%,#2e2230 82%,#3b2416 100%)}
+.stars{position:absolute;left:0;top:0;width:1px;height:1px;border-radius:50%;animation:twinkle 4s ease-in-out infinite alternate}
+.stars.s2{animation-duration:2.6s;animation-delay:-1.3s}
+@keyframes twinkle{from{opacity:.35}to{opacity:1}}
+@media(max-width:820px){.stage{padding-bottom:130px}}
+.moon{position:absolute;left:5%;top:7%;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 38% 38%,#fffbe8,#efe3b8 60%,#d8c88f);box-shadow:0 0 40px 10px rgba(255,244,200,.22),0 0 120px 40px rgba(255,244,200,.08)}
+.moon::before,.moon::after{content:"";position:absolute;border-radius:50%;background:rgba(160,140,90,.25)}
+.moon::before{width:14px;height:14px;left:16px;top:22px}.moon::after{width:9px;height:9px;left:38px;top:38px}
+.land{position:absolute;left:0;right:0;bottom:0;width:100%;height:max(46%,230px);display:block}
+.tent{position:absolute;bottom:10px;width:150px;height:96px}
+.tent.t2{width:120px;height:78px}
+.fire{position:absolute;bottom:12px;left:47%;width:70px;height:90px;transform:translateX(-50%)}
+.fire .glow{position:absolute;left:50%;bottom:-40px;width:420px;height:260px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(255,150,50,.45),rgba(255,110,30,.15) 55%,transparent);animation:glow 1.8s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.75;transform:translateX(-50%) scale(.95)}to{opacity:1;transform:translateX(-50%) scale(1.05)}}
+.fire .log{position:absolute;bottom:2px;left:50%;width:62px;height:11px;border-radius:6px;background:linear-gradient(180deg,#6b4325,#3a2213);transform-origin:center}
+.fire .log.a{transform:translateX(-50%) rotate(18deg)}.fire .log.b{transform:translateX(-50%) rotate(-18deg)}
+.flame{position:absolute;left:50%;bottom:8px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;transform-origin:50% 100%;filter:blur(.6px);mix-blend-mode:screen}
+.flame.f1{width:38px;height:64px;margin-left:-19px;background:radial-gradient(ellipse at 50% 80%,#fff3b0,#ffb030 40%,#ff5a1f 75%,transparent 80%);animation:flick 0.9s ease-in-out infinite alternate}
+.flame.f2{width:26px;height:46px;margin-left:-22px;background:radial-gradient(ellipse at 50% 80%,#ffe07a,#ff8a25 50%,transparent 78%);animation:flick 0.7s -.3s ease-in-out infinite alternate}
+.flame.f3{width:24px;height:42px;margin-left:-2px;background:radial-gradient(ellipse at 50% 80%,#ffe07a,#ff7a20 50%,transparent 78%);animation:flick 0.8s -.5s ease-in-out infinite alternate}
+@keyframes flick{0%{transform:scale(1,1) skewX(0)}50%{transform:scale(.92,1.12) skewX(4deg)}100%{transform:scale(1.06,.9) skewX(-4deg)}}
+.ember{position:absolute;left:50%;bottom:40px;width:3px;height:3px;border-radius:50%;background:#ffc46a;box-shadow:0 0 6px 2px rgba(255,150,40,.8);opacity:0;animation:rise var(--d,3s) var(--w,0s) linear infinite}
+@keyframes rise{0%{opacity:0;transform:translate(0,0)}10%{opacity:1}100%{opacity:0;transform:translate(var(--x,10px),-190px)}}
+.fly{position:absolute;width:4px;height:4px;border-radius:50%;background:#e8ff8a;box-shadow:0 0 8px 3px rgba(220,255,120,.6);animation:fly var(--d,7s) var(--w,0s) ease-in-out infinite alternate,blink 2.2s var(--w,0s) ease-in-out infinite alternate}
+@keyframes fly{to{transform:translate(var(--x,40px),var(--y,-30px))}}
+@keyframes blink{0%,40%{opacity:.1}100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.camp *{animation:none!important}}
+.stage .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:36px;align-items:center}
+@media(max-width:820px){.stage .wrap{grid-template-columns:minmax(0,1fr)}.arena{height:440px}}
+.arena{height:500px;display:grid;place-items:center;position:relative;perspective:1200px}
+.arena::after{content:"";position:absolute;bottom:22px;left:50%;width:260px;height:30px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);z-index:0}
+.pack{width:250px;height:360px;border-radius:20px;position:relative;z-index:1;border:0;padding:0;color:#1a0f00;overflow:hidden;
+ background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%) -260px 0/220% 100% no-repeat,linear-gradient(160deg,#ffe28a 0%,#f0b429 35%,#e0861c 70%,#ff6b2c 100%);
+ box-shadow:0 30px 60px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.5),inset 0 0 0 8px rgba(255,255,255,.12);transition:transform .35s cubic-bezier(.2,.8,.2,1);animation:shine 4.5s ease-in-out infinite}
+@keyframes shine{0%,55%{background-position:-260px 0,0 0}100%{background-position:300px 0,0 0}}
+.pack:hover:not(:disabled){transform:translateY(-8px) rotate(-2deg)}
+.pack:disabled{cursor:default}
+.pack .top{position:absolute;left:0;right:0;top:0;height:46px;background:linear-gradient(180deg,rgba(26,15,0,.85),rgba(26,15,0,.7));border-bottom:2px dashed rgba(255,226,138,.7);transition:transform .5s,opacity .5s;display:grid;place-items:center;color:#ffe28a;font:600 12px Inter,sans-serif;letter-spacing:.08em}
+.pack .top::after{content:"TEAR HERE"}
+.pack .face{position:absolute;inset:46px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 18px 40px}
+.pack .emb{width:128px;height:128px;border-radius:50%;display:grid;place-items:center;background:rgba(26,15,0,.88);color:#ffd76a;font:700 62px/1 Oswald,sans-serif;box-shadow:0 0 0 6px rgba(255,255,255,.25),0 10px 24px rgba(0,0,0,.35)}
+.pack .lbl{font:700 22px/1.1 Oswald,sans-serif;margin-top:18px}
+.pack .lbl2{font-size:13px;font-weight:600;opacity:.75;margin-top:4px}
+.pack .badge{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#1a0f00;color:#ffe28a;font-weight:700;font-size:13px;padding:6px 14px;border-radius:99px;white-space:nowrap}
+.reveal{position:absolute;width:280px;aspect-ratio:5/7;transform-style:preserve-3d;opacity:0;pointer-events:none;z-index:3}
+.reveal .side{position:absolute;inset:0;backface-visibility:hidden;border-radius:5.9%/4.2%;overflow:hidden}
+.reveal .side img{width:100%;height:100%;display:block;object-fit:cover}
+.reveal .back{transform:rotateY(180deg);box-shadow:0 0 var(--bg-glow,0) var(--ray,#fff);background:radial-gradient(circle at 50% 45%,#3a2232,#160d14 70%);display:grid;place-items:center;font:700 86px Oswald,sans-serif;color:var(--gold);border:6px solid #2c1b27}
+.reveal.r-leg .front{box-shadow:0 0 0 3px var(--leg),0 0 60px 14px rgba(255,176,32,.7)}
+.reveal.r-rare .front{box-shadow:0 0 0 3px var(--rare),0 0 46px 10px rgba(76,195,255,.55)}
+.reveal.r-com .front{box-shadow:0 24px 50px rgba(0,0,0,.6)}
+.burst{position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg,var(--ray,#f0b429) 0 4deg,transparent 4deg 16deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 52%);mask:radial-gradient(circle,#000 0,transparent 52%);opacity:0;transition:opacity .4s;animation:spin 16s linear infinite;pointer-events:none}
+.burst.on{opacity:.4}.burst.hot{opacity:.85;animation-duration:3s}
+/* rarity backgrounds: cross-fade in after the reveal */
+.rbg{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;pointer-events:none;overflow:hidden}
+.rbg::after{content:"";position:absolute;inset:0;background-size:260% 100%;animation:sweep 6s ease-in-out infinite;opacity:.9}
+@keyframes sweep{0%{background-position:120% 0}100%{background-position:-20% 0}}
+.rbg.c{background:radial-gradient(760px 480px at 28% 50%,rgba(255,244,214,.22),transparent 70%),linear-gradient(180deg,rgba(40,32,24,.5),rgba(20,15,12,.55))}
+.rbg.r{background:radial-gradient(900px 560px at 28% 50%,rgba(76,195,255,.42),transparent 70%),radial-gradient(640px 420px at 88% 12%,rgba(130,100,255,.32),transparent 70%),radial-gradient(500px 360px at 70% 95%,rgba(47,125,255,.3),transparent 70%),linear-gradient(160deg,rgba(5,23,60,.62),rgba(11,10,60,.6))}
+.rbg.r::after{background-image:linear-gradient(115deg,transparent 35%,rgba(155,227,255,.16) 47%,transparent 58%)}
+.rbg.l{background:radial-gradient(920px 620px at 28% 50%,rgba(255,176,32,.55),transparent 70%),radial-gradient(700px 480px at 92% 8%,rgba(255,107,44,.42),transparent 70%),radial-gradient(520px 380px at 75% 100%,rgba(255,213,106,.28),transparent 70%),linear-gradient(160deg,rgba(70,30,0,.6),rgba(40,10,0,.58))}
+.rbg.l::after{background-image:linear-gradient(115deg,transparent 30%,rgba(255,230,160,.24) 45%,transparent 60%);animation-duration:3.5s}
+.stage.bg-3 .rbg.c,.stage.bg-2 .rbg.r,.stage.bg-1 .rbg.l{opacity:1}
+.stage.bg-1 .info{border-color:rgba(255,176,32,.55);box-shadow:0 0 60px rgba(255,176,32,.25)}
+.stage.bg-2 .info{border-color:rgba(76,195,255,.5);box-shadow:0 0 50px rgba(76,195,255,.2)}
+.info{transition:border-color 1s,box-shadow 1s}
+.dimmer{position:absolute;inset:0;background:#06030a;opacity:0;transition:opacity .5s;pointer-events:none}
+.stage.charging .dimmer{opacity:.7}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:6}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.slam{position:absolute;left:0;right:0;top:42%;text-align:center;font:700 clamp(44px,8vw,104px)/1 Oswald,Impact,sans-serif;white-space:nowrap;color:var(--ray,#ffb020);text-shadow:0 0 40px var(--ray,#ffb020),0 4px 0 rgba(0,0,0,.4);opacity:0;pointer-events:none;z-index:7;letter-spacing:.02em}
+.skip{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:8;font-size:13px;font-weight:600;color:var(--mute);background:rgba(0,0,0,.4);padding:5px 12px;border-radius:99px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.stage.busy:not(.waiting) .skip{opacity:1}.stage.busy:not(.waiting){cursor:pointer}
+/* interactive opening: swipe to tear, hold to reveal */
+.pack{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.pack.tearing,.pack.tilt{transition:none}
+.pack .tear{position:absolute;top:42px;height:6px;width:0;background:#fff;box-shadow:0 0 18px 6px #fff,0 0 44px 16px rgba(255,226,138,.85);z-index:3;border-radius:3px;pointer-events:none}
+.hold{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);display:none;flex-direction:column;align-items:center;gap:8px;z-index:6;pointer-events:none;white-space:nowrap}
+.hold.on{display:flex}
+.hold b{font:600 15px Inter,sans-serif;color:#fff;background:rgba(0,0,0,.6);padding:7px 16px;border-radius:99px;animation:pulse 1.3s ease-in-out infinite}
+.hold .hb{width:220px;height:8px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
+.hold .hb i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#fff,var(--ray,#fff))}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.stage.busy .pack{pointer-events:none}
+.arena.holdable{cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pack.nudge{animation:nudge .5s ease}
+@keyframes nudge{20%{transform:rotate(-4deg)}40%{transform:rotate(4deg)}60%{transform:rotate(-2deg)}80%{transform:rotate(2deg)}}
+.stage .wrap{z-index:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ring{position:absolute;left:50%;top:50%;width:60px;height:60px;border-radius:50%;border:10px solid #fff;pointer-events:none;z-index:4;box-shadow:0 0 30px currentColor}
+.pillar{position:absolute;left:50%;top:-40%;width:240px;height:180%;transform:translateX(-50%) scaleX(.2);background:linear-gradient(90deg,transparent,var(--pc,#fff) 45%,#fff 50%,var(--pc,#fff) 55%,transparent);filter:blur(14px);opacity:0;transition:opacity .5s,transform .6s cubic-bezier(.2,1.4,.4,1);pointer-events:none;z-index:0}
+.pillar.on{opacity:.55;transform:translateX(-50%) scaleX(1)}
+.pack.leak::before{content:"";position:absolute;left:-10%;right:-10%;top:42px;height:8px;background:#fff;box-shadow:0 0 24px 8px #fff,0 0 60px 20px rgba(255,226,138,.9);z-index:3;animation:leak var(--lk,1.6s) ease-in forwards}
+@keyframes leak{from{opacity:0;transform:scaleX(.05)}to{opacity:1;transform:scaleX(1)}}
+.reveal .front::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.65) 50%,transparent 65%);transform:translateX(-130%);pointer-events:none}
+.reveal.shine .front::after{animation:sweep 1s .05s ease-out forwards}
+.reveal.r-leg.shine .front::after{background:linear-gradient(115deg,transparent 30%,rgba(255,230,150,.75) 45%,rgba(255,255,255,.9) 50%,rgba(140,220,255,.6) 56%,transparent 70%);animation:sweep 1.2s .05s ease-out 3}
+@keyframes sweep{to{transform:translateX(130%)}}
+.reveal.float{animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{translate:0 0}50%{translate:0 -10px}}
+/* info panel */
+.info{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:24px;padding:30px;box-shadow:0 30px 60px rgba(0,0,0,.3)}
+.kick{color:var(--gold);font-weight:600;font-size:14px;margin:0 0 8px}
+.info h2{font-size:clamp(32px,4.4vw,50px);line-height:1.05;margin:0 0 10px}
+.info p{margin:0 0 22px;max-width:46ch;color:var(--mute)}
+#tags{min-height:0}
+.tag{display:inline-flex;align-items:center;font-weight:700;font-size:13px;padding:5px 12px;border-radius:99px;margin:0 8px 14px 0}
+.t-leg{background:var(--leg);color:#1a0f00}.t-rare{background:var(--rare);color:#04202e}.t-com{background:#e9dfd8;color:#1b1019}
+.t-new{background:var(--orange);color:#fff}.t-dup{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+.btn{background:linear-gradient(180deg,#ffcc4d,#f0b429);color:#1a0f00;border:0;border-radius:14px;padding:13px 26px;min-height:50px;font-weight:700;font-size:16px;box-shadow:0 10px 24px rgba(240,180,41,.25);transition:transform .15s,box-shadow .15s}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 30px rgba(240,180,41,.35)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.odds{margin-top:26px;border-top:1px solid var(--line);padding-top:18px;display:grid;gap:10px}
+.odds .oh{font-size:13px;color:var(--mute);font-weight:600}
+.orow{display:grid;grid-template-columns:100px minmax(0,1fr) auto;gap:12px;align-items:center;font-size:14px}
+.orow b{font-weight:600}.orow span{color:var(--mute);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}
+.ob{height:8px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}.ob i{display:block;height:100%;border-radius:99px}
+@media(max-width:420px){.orow{grid-template-columns:80px minmax(0,1fr) auto}}
+/* booklet */
+.book{position:relative;padding:56px 0 64px;background-color:var(--bg2);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520' fill='none' stroke='%23e2c48a' stroke-opacity='.07' stroke-width='1.4'%3E%3Cpath d='M150 120c60-40 150-20 170 40s-30 120-100 120-130-40-120-90 20-50 50-70z'/%3E%3Cpath d='M120 95c80-60 220-40 240 50s-50 170-150 165S50 250 60 170s30-50 60-75z'/%3E%3Cpath d='M90 70c100-80 290-60 310 65s-70 220-200 210S20 270 30 165 60 100 90 70z'/%3E%3Cpath d='M185 160c25-15 70-8 78 18s-15 52-45 50-48-20-45-40 5-20 12-28z'/%3E%3Cpath d='M380 380c40-30 110-15 120 30s-35 90-85 85-75-40-65-70 15-30 30-45z'/%3E%3Cpath d='M350 355c60-50 170-30 180 50s-60 140-140 130-120-70-100-120 30-40 60-60z'/%3E%3Cpath d='M-10 420c40-20 100-10 110 30s-20 70-70 70'/%3E%3C/svg%3E")}
+.book>.rope{position:absolute;left:0;right:0;top:-3px}
+.bookhead{display:flex;flex-wrap:wrap;gap:18px;align-items:end;justify-content:space-between;margin-bottom:22px}
+.bookhead h2{font-size:clamp(32px,4.4vw,46px);line-height:1.05;margin:0}
+.bookhead .sub{color:var(--mute);margin:6px 0 0}
+.prog{flex:1 1 280px;max-width:440px}
+.prog .bar{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--orange));border-radius:99px;transition:width .6s}
+.prog div:first-child{font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between}
+.pages{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:30px 16px;overflow-x:auto;--ln:rgba(240,180,41,.45);--sw:clamp(72px,calc((min(100vw,1240px) - 360px)/10.4),104px)}
+
+.tree{width:max-content;margin:0 auto}
+.treeh{text-align:center;font:600 24px/1.2 Oswald,sans-serif;margin:0 0 22px}.treeh em{font:500 15px Inter,sans-serif;font-style:normal;color:var(--mute);margin-left:6px}
+.tsep{border:0;border-top:1px solid var(--line);margin:34px 0 30px}
+.tree ul{display:flex;justify-content:center;padding:24px 0 0;margin:0;position:relative}
+.tree>ul{padding-top:0}
+.tree li{list-style:none;position:relative;padding:24px 8px 0;display:flex;flex-direction:column;align-items:center}
+.tree li::before,.tree li::after{content:"";position:absolute;top:0;right:50%;width:50%;height:24px;border-top:1.5px solid var(--ln)}
+.tree li::after{right:auto;left:50%;border-left:1.5px solid var(--ln)}
+.tree li:only-child::before,.tree li:only-child::after{display:none}
+.tree li:only-child{padding-top:0}
+.tree>ul>li{padding-top:0}.tree>ul>li::before,.tree>ul>li::after{display:none}
+.tree li:first-child::before,.tree li:last-child::after{border:0}
+.tree li:last-child::before{border-right:1.5px solid var(--ln);border-radius:0 10px 0 0}
+.tree li:first-child::after{border-radius:10px 0 0 0}
+.tree ul ul::before{content:"";position:absolute;top:0;left:50%;height:24px;border-left:1.5px solid var(--ln)}
+.tree>ul>li>.node::before{display:none!important}
+.tree li:only-child>.node::before{content:"";display:block;height:24px;width:0;margin:0 auto;border-left:1.5px solid var(--ln)}
+.node{display:flex;flex-direction:column;align-items:center}
+.unit{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:6px 12px;border-radius:99px;margin-bottom:12px;white-space:nowrap}
+.unit em{font-style:normal;color:var(--mute);font-weight:500;font-variant-numeric:tabular-nums}
+.unit.top{background:linear-gradient(140deg,#ffd76a,#f0b429);color:#1a0f00;border:0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.15)}
+.tree .slot{width:var(--sw)}
+.grid{display:grid;grid-template-columns:repeat(var(--cols,2),var(--sw));gap:10px;padding:12px;border-radius:18px;background:rgba(0,0,0,.18);border:1px solid var(--line)}
+.hint{display:none;font-size:14px;color:var(--mute);margin:-8px 0 12px}
+@media(max-width:900px){.hint{display:block}}
+.slot{position:relative;aspect-ratio:5/7;border-radius:5.9%/4.2%;border:0;padding:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 8px,transparent 8px 16px),rgba(255,255,255,.03);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.1);display:grid;place-items:center;text-align:center;color:inherit;overflow:hidden;transition:transform .2s}
+.slot img{width:100%;height:100%;object-fit:cover;display:block}
+.slot.got:hover{transform:translateY(-4px)}
+.slot .num{font:600 30px/1 Oswald,sans-serif;color:rgba(255,255,255,.22)}
+.slot .who{font-size:11px;line-height:1.2;font-weight:600;color:var(--mute);opacity:.8;margin-top:6px}
+.slot .cnt{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.75);color:#fff;font-weight:700;font-size:12px;padding:2px 8px;border-radius:99px}
+.slot.got{box-shadow:0 8px 18px rgba(0,0,0,.4)}
+.slot.got.leg{box-shadow:0 0 0 2px var(--leg),0 0 22px rgba(255,176,32,.45)}
+.slot.got.rare{box-shadow:0 0 0 2px var(--rare),0 0 16px rgba(76,195,255,.3)}
+.slot.pop{animation:pop .7s ease}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+.done{display:none;background:linear-gradient(120deg,rgba(240,180,41,.18),rgba(255,107,44,.12));border:1px solid rgba(240,180,41,.4);border-radius:18px;padding:18px 22px;margin-bottom:22px;font-size:17px}
+.done.on{display:block}
+.done b{font:600 26px Oswald,sans-serif;display:block;color:var(--gold)}
+.foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:18px;font-size:14px;color:var(--mute)}
+.link{background:none;border:0;color:inherit;text-decoration:underline;padding:10px 0;min-height:44px}
+/* dialogs */
+.modal{position:fixed;inset:0;background:rgba(6,3,8,.82);backdrop-filter:blur(6px);display:none;place-items:center;z-index:30;padding:20px}
+.modal.on{display:grid}
+.modal .box{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:22px;padding:24px;max-width:420px;width:100%;text-align:center;box-shadow:0 40px 80px rgba(0,0,0,.5)}
+.modal img{width:min(320px,70vw);border-radius:5.9%/4.2%;display:block;margin:0 auto 16px}
+.modal p{margin:0 0 18px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><div class="logo">S1</div><div><b>S1 leaders card collection</b><small>Lebanese Scout Association · Saida 1</small></div></div>
+  <div class="chips" aria-live="polite"><div class="chip daily"><i></i><span id="left"></span></div><div class="chip c2"><i></i><span id="chipGot"></span></div></div>
+</div></header>
+
+<section class="stage" id="stage"><div class="camp" id="camp" aria-hidden="true">
+  <div class="stars" id="stars1"></div><div class="stars s2" id="stars2"></div><div class="moon"></div>
+  <svg class="land" id="land" viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice"></svg>
+  <svg class="tent" style="left:6%" viewBox="0 0 150 96"><path d="M75 4 L146 94 H4 Z" fill="#1f3326"/><path d="M75 4 L146 94 H110 Z" fill="#2c4733"/><path d="M75 30 L95 94 H55 Z" fill="#ff9a3c" opacity=".75"/><path d="M75 30 L88 94 H62 Z" fill="#ffd27a" opacity=".55"/><path d="M75 4 V0 M70 0 H80" stroke="#7a5a2c" stroke-width="3"/></svg>
+  <svg class="tent t2" style="left:55%" viewBox="0 0 150 96"><path d="M75 4 L146 94 H4 Z" fill="#26301f"/><path d="M75 4 L4 94 H40 Z" fill="#3a4a2c"/><path d="M75 34 L92 94 H58 Z" fill="#141c14"/></svg>
+  <div class="fire"><div class="glow"></div><div class="log a"></div><div class="log b"></div><div class="flame f1"></div><div class="flame f2"></div><div class="flame f3"></div><div id="embers"></div></div>
+  <div id="flies"></div>
+</div><div class="rbg c"></div><div class="rbg r"></div><div class="rbg l"></div><div class="dimmer"></div><canvas id="fx"></canvas><div class="flash" id="flash"></div><div class="slam" id="slam" aria-hidden="true"></div><div class="skip" aria-hidden="true">Tap anywhere to skip</div><div class="wrap">
+  <div class="arena">
+    <div class="pillar" id="pillar"></div><div class="burst" id="burst"></div>
+    <button class="pack" id="pack" aria-label="Pack: swipe across the top to tear it open, or press Enter to open it">
+      <div class="top"></div><div class="tear" id="tear"></div>
+      <div class="face"><div class="emb">S1</div><div class="lbl">Leaders pack</div><div class="lbl2">Season 1 · 1 card inside</div></div>
+      <div class="badge" id="badge">← Swipe to tear →</div>
+    </button>
+    <div class="reveal" id="reveal" aria-hidden="true">
+      <div class="side front"><img id="revImg" alt=""></div>
+      <div class="side back">S1</div>
+    </div>
+    <div class="hold" id="hold" aria-live="polite"><b id="holdTxt">Press and hold to reveal</b><div class="hb"><i id="holdBar"></i></div></div>
+  </div>
+  <div class="info" aria-live="polite">
+    <div id="tags"></div>
+    <h2 id="title">Your packs are ready</h2>
+    <p id="desc">Swipe across the top of the pack to tear it open, then press and hold the card to reveal your leader. Collect all 50 to complete the booklet.</p>
+    <div class="row">
+      <button class="btn ghost" id="openBtn">Open it for me</button>
+      <button class="btn ghost" id="againBtn" hidden>Next pack</button>
+    </div>
+    <div class="odds">
+      <div class="oh">Odds per pack</div>
+      <div id="oddsRows"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="book"><div class="rope" aria-hidden="true"></div><div class="wrap">
+  <div class="done" id="done"><b>Booklet complete!</b>You have collected every S1 leader. Well done, scout.</div>
+  <div class="bookhead">
+    <div><h2>Your booklet</h2><p class="sub">Every leader has a place in the group tree, under their unit.</p></div>
+    <div class="prog"><div><span id="progTxt"></span><span id="progPct"></span></div><div class="bar"><i id="progBar"></i></div></div>
+  </div>
+  <div class="hint" id="hint">Swipe sideways to see the whole tree</div>
+  <div class="pages" id="pages"></div>
+  <div class="foot"><span id="stats"></span><button class="link" id="resetBtn">Start a new booklet</button></div>
+</div></section>
+
+<div class="modal" id="view" role="dialog" aria-modal="true" aria-label="Card"><div class="box"><img id="viewImg" alt=""><p id="viewTxt"></p><button class="btn" data-close>Close</button></div></div>
+<div class="modal" id="confirm" role="dialog" aria-modal="true" aria-label="Start over"><div class="box"><p><b>Start a new booklet?</b><br>All your collected cards and your pack count will be cleared.</p><div class="row" style="justify-content:center"><button class="btn" id="yesReset">Clear booklet</button><button class="btn ghost" data-close>Keep it</button></div></div></div>
+
+<script>
+{
+// 21 leaders. id = card number (01-21). r: 1 legendary (orange stripe), 2 rare (one-colour stripe), 3 common (stripe with brown, or none)
+// role is empty until positions are added
+const CARDS=[
+ {id:1,name:"Ch. Read Bsat",role:"",r:2},
+ {id:2,name:"Ch. Amir Ghassani",role:"",r:3},
+ {id:3,name:"Ch. Majed Bernawi",role:"",r:2},
+ {id:4,name:"Ch. Yara El Hassan",role:"",r:3},
+ {id:5,name:"Ch. Habib Sayyad",role:"",r:3},
+ {id:6,name:"Ch. Ghida Makki",role:"",r:3},
+ {id:7,name:"Ch. Ahmad Antar",role:"",r:3},
+ {id:8,name:"Ch. Salma Merhi",role:"",r:3},
+ {id:9,name:"Ch. Leen Hijazi",role:"",r:2},
+ {id:10,name:"Ch. Lana Hijazi",role:"",r:2},
+ {id:11,name:"Ch. Jawal Wazni",role:"",r:3},
+ {id:12,name:"Ch. Mhmd Aswad",role:"",r:3},
+ {id:13,name:"Ch. Ahmad Abou Zad",role:"",r:3},
+ {id:14,name:"Ch. Jad Issa",role:"",r:3},
+ {id:15,name:"Ch. Saad Bittar",role:"",r:3},
+ {id:16,name:"Ch. Ibrahim Antar",role:"",r:1},
+ {id:17,name:"Ch. Raseel Habash",role:"",r:3},
+ {id:18,name:"Ch. Hala Azzam",role:"",r:2},
+ {id:19,name:"Ch. Wassim El Zein",role:"",r:3},
+ {id:20,name:"Ch. Abed Mobder",role:"",r:3},
+ {id:21,name:"Ch. Ahmad Kayello",role:"",r:2},
+ // South District council 2026-27 (from the lsa.south post); rarity follows the colour of their label in the post
+ {id:22,name:"Ch. Kayed El Miari",role:"South District Commissioner",r:2},
+ {id:23,name:"Ch. Karim El Yaman",role:"Deputy District Commissioner",r:2},
+ {id:24,name:"Ch. Wael Wehbe",role:"ADC · Leadership Development",r:2},
+ {id:25,name:"Ch. Mohammad Sabaa Aayun",role:"ADC · Administration",r:2},
+ {id:26,name:"Ch. Mohammad Mikati",role:"Deputy ADC · Administration",r:3},
+ {id:27,name:"Ch. Ahmad Ismail",role:"ADC · Finance",r:2},
+ {id:28,name:"Ch. Sabine Bakhour",role:"ADC · Public Relations & Media",r:2},
+ {id:29,name:"Ch. Farah Jbeily",role:"ADC · Beavers",r:2},
+ {id:30,name:"Ch. Ghida Moussa",role:"ADC · Cubs & Brownies",r:2},
+ {id:31,name:"Ch. Amira Dirani",role:"ADC · Scouts & Guides",r:2},
+ {id:32,name:"Ch. Adnan Doha",role:"ADC · Rovers & Rangers",r:2},
+ {id:33,name:"Ch. Haneen Hijazi",role:"Group Leader · Saida 1",r:1},
+ {id:34,name:"Ch. Imad Sayyad",role:"Group Leader · Saida 5",r:1},
+ {id:35,name:"Ch. Ibrahim Makari",role:"Group Leader · Saida 6",r:1},
+ {id:36,name:"Ch. Rabih El Khalil",role:"Assistant Band Leader",r:3},
+ {id:37,name:"Ch. Lara Hijazi",role:"Assistant Group Leader · Saida 4",r:3},
+ // Saida 6 group council 2026-27 (from the lsa.s6 post). Unit leaders (one-colour label) are rare, assistants (brown label) common.
+ // Their group leader, Ibrahim Makari, is card 35 and heads the Saida 6 tree too.
+ {id:38,name:"Ch. Rabieh Dimassi",role:"Administrative Leader · Saida 6",r:2},
+ {id:39,name:"Ch. Mohammad Wehbe",role:"Assistant Administrative Leader · Saida 6",r:3},
+ {id:40,name:"Ch. Nadia Khashoun",role:"Cub Pack Leader · Saida 6",r:2},
+ {id:41,name:"Ch. Celine Hashem",role:"Assistant Cub Pack Leader · Saida 6",r:3},
+ {id:42,name:"Ch. Lea Mrad",role:"Guides Unit Leader · Saida 6",r:2},
+ {id:43,name:"Ch. Dima Hamdan",role:"Assistant Guides Leader · Saida 6",r:3},
+ {id:44,name:"Ch. Ibrahim Azzam",role:"Assistant Scouts Leader · Saida 6",r:3},
+ {id:45,name:"Ch. Abedelaziz Friejeh",role:"Assistant Scouts Leader · Saida 6",r:3},
+ {id:46,name:"Ch. Loudji Sharafelddine",role:"Rangers Unit Leader · Saida 6",r:2},
+ {id:47,name:"Ch. Raghd Al Sinn",role:"Assistant Rangers Leader · Saida 6",r:3},
+ {id:48,name:"Ch. Ali Jardali",role:"Rovers Unit Leader · Saida 6",r:2},
+ {id:49,name:"Ch. Mohammed Shehadeh",role:"Assistant Rovers Leader · Saida 6",r:3},
+ {id:50,name:"Ch. Abdulrahman El Iskandarani",role:"Assistant Rovers Leader · Saida 6",r:3}];
+// weights follow the odds printed on the cards: legendary 1/24, rare 2/24, common 3/24 (per card)
+const W={1:1,2:2,3:3};
+// booklet: two trees. Saida 1: the legendary leader at the top, then one branch per unit (by shoulder-stripe colour, rare cards first)
+const TREE={title:"Saida 1 group",id:16,unit:"Legend",top:1,kids:[
+ {unit:"Boy Scouts & Girl Scouts",dot:"#2fa84f",ids:[1,10,8,11,14,19]},
+ {unit:"Cubs",dot:"#f2d21b",ids:[18,2,4,13]},
+ {unit:"Rovers & Pioneers",dot:"#e0262b",ids:[9,21,5,6,7]},
+ {unit:"Beavers",dot:"#f2a7bf",ids:[3,20]},
+ {unit:"Administration",dot:"#9a8f95",ids:[12,15,17]}]};
+// South District council: commissioner, then deputy, then the four teams
+const TREE2={title:"South District council 2026–27",id:22,unit:"Commissioner",top:1,kids:[
+ {unit:"Deputy",id:23,kids:[
+  {unit:"Commission",dot:"#29a9e0",ids:[24,25,27,28,26]},
+  {unit:"Branches",dot:"#2fa84f",ids:[29,30,31,32]},
+  {unit:"Group leaders",dot:"#f07a16",ids:[33,34,35,37]},
+  {unit:"Band",dot:"#8a5a3b",ids:[36]}]}]};
+// Saida 6 group: group leader (card 35, also in the council tree), then administration and one branch per unit
+const TREE3={title:"Saida 6 group 2026–27",id:35,unit:"Group Leader",top:1,kids:[
+ {unit:"Administration",dot:"#b9b9b9",ids:[38,39]},
+ {unit:"Cubs",dot:"#f2d21b",ids:[40,41]},
+ {unit:"Scouts & Guides",dot:"#2fa84f",ids:[42,43,44,45]},
+ {unit:"Rovers & Rangers",dot:"#e0262b",ids:[48,46,49,47,50]}]};
+const TREES=[TREE,TREE2,TREE3];
+const RAR={1:["Legendary","leg","t-leg"],2:["Rare","rare","t-rare"],3:["Common","com","t-com"]};
+const KEY="s1-pack-game-v2";
+const $=i=>document.getElementById(i);
+const src=c=>"cards/"+String(c.id).padStart(2,"0")+".webp";
+const label=c=>c.role?`${c.name}, ${c.role}`:c.name;
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+let S={day:today(),opened:0,owned:{},total:0};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.owned)S=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const left=()=>Infinity;
+let busy=false;
+
+
+function renderDaily(){
+  const t=S.total||0;
+  $("left").textContent=`${t} pack${t===1?"":"s"} opened`;
+  $("pack").disabled=busy;$("openBtn").disabled=busy;
+}
+function renderBook(fresh){
+  const got=CARDS.filter(c=>S.owned[c.id]).length;
+  const slot=id=>{const c=CARDS.find(x=>x.id===id),i=CARDS.indexOf(c),n=S.owned[id]||0,rr=RAR[c.r];
+    return n?`<button class="slot got ${rr[1]}${fresh===id?" pop":""}" data-id="${id}" aria-label="${label(c)}, ${rr[0]}, owned ${n}"><img src="${src(c)}" alt="">${n>1?`<span class="cnt">×${n}</span>`:""}</button>`
+      :`<div class="slot" aria-label="Empty slot ${c.id}: ${rr[0]}"><div><div class="num">${String(c.id).padStart(2,"0")}</div><div class="who">${rr[0]}</div></div></div>`};
+  const head=t=>t.unit?`<span class="unit${t.top?" top":""}">${t.dot?`<i class="dot" style="background:${t.dot}"></i>`:""}${t.unit}${t.ids?` <em>${t.ids.filter(i=>S.owned[i]).length}/${t.ids.length}</em>`:""}</span>`:"";
+  const li=t=>`<li><div class="node">${head(t)}${t.ids?`<div class="grid" style="--cols:${Math.min(2,t.ids.length)}">${t.ids.map(slot).join("")}</div>`:slot(t.id)}</div>${t.kids?`<ul>${t.kids.map(li).join("")}</ul>`:""}</li>`;
+  const pg=$("pages"),first=!pg.firstChild;
+  const all=t=>[...(t.id?[t.id]:[]),...(t.ids||[]),...(t.kids||[]).flatMap(all)];
+  pg.innerHTML=TREES.map(t=>{const ids=all(t);return `<div class="treeh">${t.title} <em>${ids.filter(i=>S.owned[i]).length}/${ids.length}</em></div><div class="tree"><ul>${li(t)}</ul></div>`}).join(`<hr class="tsep">`);
+  if(first)requestAnimationFrame(()=>{pg.scrollLeft=(pg.scrollWidth-pg.clientWidth)/2});
+  $("progTxt").textContent=`${got} of ${CARDS.length} collected`;
+  $("progBar").style.width=(got/CARDS.length*100)+"%";
+  $("progPct").textContent=Math.round(got/CARDS.length*100)+"%";
+  $("chipGot").textContent=`${got}/${CARDS.length} collected`;
+  $("done").classList.toggle("on",got===CARDS.length);
+  $("stats").textContent=`Packs opened: ${S.total||0} · Duplicates: ${Object.values(S.owned).reduce((a,n)=>a+Math.max(0,n-1),0)}`;
+}
+function pick(){const w=CARDS.map(c=>W[c.r]);let t=w.reduce((a,b)=>a+b,0),x=Math.random()*t;for(let i=0;i<CARDS.length;i++){x-=w[i];if(x<0)return CARDS[i]}return CARDS[CARDS.length-1]}
+
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+// skip: tapping the stage during an opening jumps straight to the revealed card
+let skipping=false;
+const wait=ms=>new Promise(r=>setTimeout(r,reduce||skipping?0:ms));
+function skipNow(){
+  if(!busy||skipping)return;skipping=true;
+  document.getAnimations().forEach(a=>{try{if(a.effect&&a.effect.getComputedTiming().iterations!==Infinity)a.finish()}catch(e){}});
+}
+
+const cv=$("fx"),cx=cv.getContext("2d");let parts=[],raf=0;
+function sparks(n,colors,speed){
+  const st=$("stage"),a=document.querySelector(".arena"),sr=st.getBoundingClientRect(),ar=a.getBoundingClientRect(),d=devicePixelRatio||1;
+  if(cv.width!==Math.round(sr.width*d)||cv.height!==Math.round(sr.height*d)){cv.width=sr.width*d;cv.height=sr.height*d}
+  const ox=(ar.left-sr.left+ar.width/2)*d,oy=(ar.top-sr.top+ar.height/2)*d;
+  for(let k=0;k<n;k++){const an=Math.random()*Math.PI*2,v=(2+Math.random()*speed)*d;
+    parts.push({x:ox,y:oy,vx:Math.cos(an)*v,vy:Math.sin(an)*v-3*d,s:(2+Math.random()*4)*d,c:colors[k%colors.length],l:1,dl:.008+Math.random()*.012,r:Math.random()<.5})}
+  if(!raf)raf=requestAnimationFrame(tick);
+}
+// energy streaks pulled in towards the pack from all around
+function suck(n,colors){
+  if(skipping)return;
+  const st=$("stage"),a=document.querySelector(".arena"),sr=st.getBoundingClientRect(),ar=a.getBoundingClientRect(),d=devicePixelRatio||1;
+  if(cv.width!==Math.round(sr.width*d)||cv.height!==Math.round(sr.height*d)){cv.width=sr.width*d;cv.height=sr.height*d}
+  const ox=(ar.left-sr.left+ar.width/2)*d,oy=(ar.top-sr.top+ar.height/2)*d;
+  for(let k=0;k<n;k++){const an=Math.random()*Math.PI*2,rad=(260+Math.random()*320)*d;
+    parts.push({in:1,x:ox+Math.cos(an)*rad,y:oy+Math.sin(an)*rad,tx:ox,ty:oy,s:(1.5+Math.random()*2.5)*d,c:colors[k%colors.length],l:1,dl:.012,r:false})}
+  if(!raf)raf=requestAnimationFrame(tick);
+}
+// expanding shockwave ring from the centre of the arena
+function ring(color,ms,size){
+  if(skipping)return;
+  const e=document.createElement("div");e.className="ring";e.style.borderColor=color;
+  document.querySelector(".arena").appendChild(e);
+  e.animate([{transform:"translate(-50%,-50%) scale(.2)",opacity:1,borderWidth:"14px"},{transform:`translate(-50%,-50%) scale(${size||14})`,opacity:0,borderWidth:"1px"}],{duration:ms||800,easing:"cubic-bezier(.1,.7,.3,1)"}).finished.then(()=>e.remove());
+}
+// beam of light from above, in the rarity colour
+function pillar(color,on){const p=$("pillar");p.style.setProperty("--pc",color);p.classList.toggle("on",on)}
+function tick(){
+  const d=devicePixelRatio||1;cx.clearRect(0,0,cv.width,cv.height);
+  parts=parts.filter(p=>p.l>0);
+  for(const p of parts){
+    if(p.cf){ // confetti piece: falls, sways, spins and flips like paper
+      p.t+=p.w;p.vy=Math.min(p.vy+p.g,p.max);p.vx*=.985;p.x+=p.vx+Math.sin(p.t)*p.sw;p.y+=p.vy;p.rot+=p.vr;p.l-=.0015;
+      if(p.y>cv.height+30*d)p.l=0;
+      cx.globalAlpha=Math.max(0,Math.min(1,p.l*4));cx.fillStyle=p.c;cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.scale(1,Math.cos(p.t*1.3));
+      const s=p.s;
+      if(p.sh==="rect")cx.fillRect(-s,-s*.6,s*2,s*1.2);
+      else if(p.sh==="dot"){cx.beginPath();cx.arc(0,0,s*.75,0,7);cx.fill()}
+      else if(p.sh==="ribbon")cx.fillRect(-s*.35,-s*2.4,s*.7,s*4.8);
+      else{cx.beginPath();for(let i=0;i<10;i++){const r=i%2?s*.5:s*1.25,a=i*Math.PI/5-Math.PI/2;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}cx.closePath();cx.fill()}
+      cx.restore();continue}
+    if(p.in){p.x+=(p.tx-p.x)*.085;p.y+=(p.ty-p.y)*.085;p.l-=p.dl;if(Math.hypot(p.tx-p.x,p.ty-p.y)<8*d)p.l=0}else{p.x+=p.vx;p.y+=p.vy;p.vy+=.12*d;p.vx*=.99;p.l-=p.dl}cx.globalAlpha=Math.max(0,p.l);cx.fillStyle=p.c;
+    if(p.r){cx.save();cx.translate(p.x,p.y);cx.rotate(p.l*12);cx.fillRect(-p.s,-p.s/3,p.s*2,p.s/1.5);cx.restore()}else{cx.beginPath();cx.arc(p.x,p.y,p.s/1.4,0,7);cx.fill()}}
+  cx.globalAlpha=1;raf=parts.length?requestAnimationFrame(tick):0;
+}
+// ---------- confetti and background per rarity ----------
+const CONF={
+  3:{col:["#fff4c2","#ffffff","#f0b429","#e8dcc0"],sh:["rect","dot"]},
+  2:{col:["#4cc3ff","#9be3ff","#ffffff","#2f7dff","#c9d6ff"],sh:["rect","star","dot"]},
+  1:{col:["#ffb020","#ffd56a","#ffffff","#ff6b2c","#fff0b8"],sh:["rect","ribbon","star"]}
+};
+let rainTimers=[];
+function confetti(n,r,how){
+  if(reduce)return;
+  const st=$("stage"),sr=st.getBoundingClientRect(),d=devicePixelRatio||1,W=sr.width*d,H=sr.height*d,k=CONF[r];
+  if(cv.width!==Math.round(W)||cv.height!==Math.round(H)){cv.width=W;cv.height=H}
+  for(let i=0;i<n;i++){
+    const p={cf:1,c:k.col[i%k.col.length],sh:k.sh[Math.floor(Math.random()*k.sh.length)],s:(4+Math.random()*5)*d,l:1,
+      t:Math.random()*6,w:.05+Math.random()*.08,sw:(.4+Math.random()*1.2)*d,rot:Math.random()*6,vr:(Math.random()-.5)*.2,max:(2+Math.random()*2.5)*d};
+    if(how==="rain"){p.x=Math.random()*W;p.y=-Math.random()*H*.18-10*d;p.vx=(Math.random()-.5)*d;p.vy=(2+Math.random()*2.5)*d;p.g=.03*d}
+    else{const left=how==="left";p.x=left?-10*d:W+10*d;p.y=H*(.75+Math.random()*.2);
+      p.vx=(left?1:-1)*(4+Math.random()*9)*d;p.vy=-(9+Math.random()*11)*d;p.g=.26*d;p.max=(2.5+Math.random()*2)*d}
+    parts.push(p)}
+  if(!raf)raf=requestAnimationFrame(tick);
+}
+function celebrate(r){
+  rainTimers.forEach(clearTimeout);rainTimers=[];
+  if(r===3){confetti(80,3,"rain");rainTimers.push(setTimeout(()=>confetti(40,3,"rain"),800))}
+  else if(r===2){confetti(70,2,"left");confetti(70,2,"right");confetti(90,2,"rain");
+    rainTimers.push(setTimeout(()=>confetti(60,2,"rain"),900))}
+  else{confetti(130,1,"left");confetti(130,1,"right");confetti(160,1,"rain");
+    [500,1000].forEach(ms=>rainTimers.push(setTimeout(()=>{confetti(90,1,"left");confetti(90,1,"right")},ms)));
+    [700,1500,2300,3100,3900].forEach(ms=>rainTimers.push(setTimeout(()=>confetti(110,1,"rain"),ms)))}
+}
+// 0 = normal, 3 = common, 2 = rare, 1 = legendary
+// ---------- camp night scene: built once at load, with a fixed seed so it looks the same every visit ----------
+(function buildCamp(){
+  let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  // pine tree: three stacked tiers and a short trunk
+  const pine=(x,b,h,w)=>{const T=[[.36,.34],[.66,.66],[.93,1]],R=[[x,b-h]];
+    T.forEach(([t,f],i)=>{const y=b-h+h*t,hw=w/2*f;R.push([x+hw,y]);if(i<2)R.push([x+hw*.32,y-h*.03])});
+    R.push([x+w*.07,b-h*.05],[x+w*.07,b]);
+    const L=R.slice(1).reverse().map(([px,py])=>[2*x-px,py]);
+    return "M"+R.concat(L).map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join("L")+"Z"};
+  // far mountains
+  let m="M0,400 L0,250";for(let x=0;x<=1600;x+=40)m+=` L${x},${(175+rnd()*80+Math.sin(x/170)*30).toFixed(0)}`;m+=" L1600,400Z";
+  // back forest: a full row of small pines
+  let back="";for(let x=-10;x<1620;x+=16+rnd()*16)back+=pine(x,372,70+rnd()*70,34+rnd()*18);
+  // front forest: big pines only at the sides, leaving the middle open for the camp
+  let front="";for(let x=-30;x<1630;x+=30+rnd()*34){const c=x/1600;if(c>.17&&c<.86&&rnd()<.92)continue;front+=pine(x,402,150+rnd()*130,60+rnd()*36)}
+  $("land").innerHTML=`<path d="${m}" fill="#141d36"/><path d="M0,400 L0,300 Q300,250 650,290 T1300,280 T1600,290 L1600,400Z" fill="#0f1a24"/>`+
+    `<path d="${back}" fill="#0b1619"/><path d="M0,400 L0,362 Q400,340 800,356 T1600,352 L1600,400Z" fill="#081110"/><path d="${front}" fill="#050b0a"/>`;
+  // stars: two layers twinkling out of step, only in the upper sky
+  const st=(n,big)=>{const a=[];for(let i=0;i<n;i++){const op=(.4+rnd()*.6).toFixed(2);a.push(`${(rnd()*100).toFixed(2)}vw ${(rnd()*330).toFixed(0)}px ${big&&rnd()<.3?"1px":"0"} rgba(255,250,230,${op})`)}return a.join(",")};
+  $("stars1").style.boxShadow=st(110,1);$("stars2").style.boxShadow=st(70,0);
+  $("stars1").style.background=$("stars2").style.background="transparent";
+  $("stars1").style.width=$("stars2").style.width="2px";$("stars1").style.height=$("stars2").style.height="2px";
+  // embers rising from the fire
+  let e="";for(let i=0;i<12;i++)e+=`<i class="ember" style="--d:${(2.2+rnd()*2.4).toFixed(1)}s;--w:${(-rnd()*4).toFixed(1)}s;--x:${(rnd()*80-40).toFixed(0)}px;margin-left:${(rnd()*24-12).toFixed(0)}px"></i>`;
+  $("embers").innerHTML=e;
+  // fireflies drifting near the trees
+  let f="";for(let i=0;i<14;i++){const left=rnd()<.5?rnd()*18:82+rnd()*16;
+    f+=`<i class="fly" style="left:${left.toFixed(1)}%;bottom:${(30+rnd()*170).toFixed(0)}px;--d:${(5+rnd()*6).toFixed(1)}s;--w:${(-rnd()*6).toFixed(1)}s;--x:${(rnd()*90-45).toFixed(0)}px;--y:${(rnd()*70-35).toFixed(0)}px"></i>`}
+  $("flies").innerHTML=f;
+})();
+function setBg(r){const st=$("stage");st.classList.remove("bg-1","bg-2","bg-3");if(r)st.classList.add("bg-"+r)}
+const anim=(el,k,o)=>{const a=el.animate(k,Object.assign({fill:"forwards"},o));if(skipping)a.finish();return a.finished};
+function flash(op,col,ms){const f=$("flash");f.style.background=col||"#fff";return anim(f,[{opacity:0},{opacity:op,offset:.25},{opacity:0}],{duration:ms||300})}
+function quake(ms,amp){const w=document.querySelector(".stage .wrap"),k=[];for(let t=0;t<=20;t++){const a=amp*(1-t/20);k.push({transform:`translate(${(t%2?1:-1)*a}px,${(t%3-1)*a}px)`})}return w.animate(k,{duration:ms})}
+
+// ---------- opening a pack ----------
+// Two ways in: tear it yourself (swipe across the pack, then press and hold the card), or "Open it for me" (fully automatic).
+const PK=$("pack"),RV=$("reveal"),ST=$("stage"),BU=$("burst"),AR=document.querySelector(".arena");
+const CW="#ffffff",BLUE="#4cc3ff",GOLD="#ffb020";
+const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+let waiting=false;   // true while the game waits for the player's hands: no tap-to-skip then
+const setWaiting=v=>{waiting=v;ST.classList.toggle("waiting",v)};
+
+async function openPack(mode){
+  if(busy)return;
+  busy=true;skipping=false;ST.classList.add("busy");renderDaily();
+  const c=pick(),isNew=!S.owned[c.id];
+  S.total=(S.total||0)+1;S.owned[c.id]=(S.owned[c.id]||0)+1;save();
+  const rr=RAR[c.r];
+  $("tags").innerHTML="";$("title").textContent="Opening…";$("desc").textContent="";$("againBtn").hidden=true;$("openBtn").hidden=true;
+  $("revImg").src=src(c);$("revImg").alt=c.role?c.name+", "+c.role:c.name;
+  RV.className="reveal r-"+rr[1];ST.style.setProperty("--ray",CW);
+  if(reduce){RV.style.opacity=1;PK.style.opacity=0;BU.classList.add("on")}
+  else{
+    if(mode==="auto")await autoCharge(c);
+    await rip();
+    await rise();
+    if(mode==="auto")await autoSuspense(c);else await holdToReveal(c);
+    await finale(c);
+  }
+  $("title").animate([{transform:"translateY(16px)",opacity:0},{transform:"none",opacity:1}],{duration:450,easing:"ease-out"});
+  $("tags").innerHTML=`<span class="tag ${rr[2]}">${rr[0]}</span><span class="tag ${isNew?"t-new":"t-dup"}">${isNew?"New card!":"Duplicate ×"+S.owned[c.id]}</span>`;
+  $("title").textContent=c.name;
+  const got=CARDS.filter(x=>S.owned[x.id]).length;
+  $("desc").textContent=`${c.role?c.role+". ":""}${isNew?"Added to your booklet":"Already in your booklet"} — ${got} of ${CARDS.length} collected.`;
+  renderBook(isNew?c.id:null);
+  busy=false;skipping=false;ST.classList.remove("busy");$("againBtn").hidden=false;renderDaily();
+}
+
+// automatic build-up: energy is sucked into the pack, light leaks from the seam, shaking gets violent
+async function autoCharge(c){
+  ST.classList.add("charging");
+  AR.animate([{transform:"scale(1)"},{transform:"scale(1.14)"}],{duration:2600,easing:"ease-in",fill:"forwards"});
+  const chargeMs=c.r===1?2800:c.r===2?2300:1900;
+  PK.style.setProperty("--lk",chargeMs+"ms");PK.classList.add("leak");
+  let el=0;const iv=setInterval(()=>{el+=80;suck(3+Math.floor(el/250),[CW,"#ffe28a"])},80);
+  const k=[],N=40;
+  for(let t=0;t<=N;t++){const f=t/N,a=f<.15?0:1+f*f*14;
+    k.push({transform:`translate(${(t%2?1:-1)*a}px,${((t*7)%3-1)*a*.6}px) rotate(${(t%2?-1:1)*a*.45}deg) scale(${1+f*.12})`,boxShadow:`0 0 ${10+f*90}px ${f*28}px #fff`})}
+  await anim(PK,k,{duration:chargeMs,easing:"ease-in"});
+  clearInterval(iv);
+}
+// RIP: white-out, shockwave, top flies off, pack drops away
+async function rip(){
+  ST.classList.add("charging");
+  flash(1,"#fff",420);quake(500,18);ring("#fff",900,16);buzz(60);
+  PK.querySelector(".top").animate([{transform:getComputedStyle(PK.querySelector(".top")).transform.replace("none","translate(0,0)"),opacity:1},{transform:"translate(140px,-260px) rotate(70deg)",opacity:0}],{duration:700,easing:"cubic-bezier(.2,.9,.3,1)",fill:"forwards"});
+  $("tear").style.opacity=0;
+  BU.classList.add("on");sparks(90,["#fff","#ffe28a","#f0b429"],11);
+  await anim(PK,[{transform:"scale(1.15)",opacity:1},{transform:"translateY(260px) scale(.7) rotate(10deg)",opacity:0}],{duration:480,easing:"ease-in"});
+  PK.classList.remove("leak");PK.style.transform="";
+}
+// card blasts up face-down, spinning hard, and lands with a thud
+async function rise(){
+  RV.style.opacity=1;RV.style.setProperty("--bg-glow","18px");
+  await anim(RV,[{transform:"translateY(240px) scale(.2) rotateY(1260deg) rotateZ(-20deg)"},{transform:"translateY(-30px) scale(1.12) rotateY(200deg) rotateZ(3deg)",offset:.75},{transform:"translateY(0) scale(1) rotateY(180deg)"}],{duration:1150,easing:"cubic-bezier(.15,.85,.25,1)"});
+  quake(260,8);ring("#fff",600,8);buzz(30);
+}
+// the rarity stages: white, then blue for rare and legendary, then gold for legendary
+function goBlue(){ST.style.setProperty("--ray",BLUE);RV.style.setProperty("--bg-glow","40px");pillar(BLUE,true);BU.classList.add("hot");
+  flash(.55,BLUE,350);ring(BLUE,800,12);quake(700,5);sparks(40,[BLUE,"#fff"],5);buzz(40)}
+function goGold(){ST.style.setProperty("--ray",GOLD);RV.style.setProperty("--bg-glow","80px");pillar(GOLD,true);
+  flash(1,GOLD,600);ring(GOLD,1000,18);ring("#fff",1300,22);quake(1300,12);sparks(90,[GOLD,"#fff","#ffe28a"],9);buzz([60,40,90])}
+async function autoSuspense(c){
+  await anim(RV,[{transform:"rotateY(180deg) scale(1)"},{transform:"rotateY(180deg) scale(1.05)"},{transform:"rotateY(180deg) scale(1)"}],{duration:650,easing:"ease-in-out"});
+  if(c.r<3){goBlue();
+    await anim(RV,[{transform:"rotateY(180deg) scale(1)"},{transform:"rotateY(180deg) scale(1.09)"},{transform:"rotateY(180deg) scale(1.02)"},{transform:"rotateY(180deg) scale(1.1)"}],{duration:1000,easing:"ease-in-out"})}
+  if(c.r===1){
+    await anim(RV,[{transform:"rotateY(180deg) scale(1.1)"},{transform:"rotateY(180deg) scale(.92)"}],{duration:500,easing:"ease-in"});
+    goGold();
+    await anim(RV,[{transform:"rotateY(180deg) scale(.92)"},{transform:"rotateY(180deg) scale(1.16)"},{transform:"rotateY(180deg) scale(1.06)"},{transform:"rotateY(180deg) scale(1.18)"}],{duration:1400,easing:"ease-in-out"})}
+}
+// PRESS AND HOLD: the card charges while held (and cools down if let go); rarity stages fire as the charge passes them
+function holdToReveal(c){
+  return new Promise(done=>{
+    RV.getAnimations().forEach(a=>a.cancel());RV.style.transform="rotateY(180deg)";
+    ST.classList.remove("charging");setWaiting(true);
+    const hold=$("hold"),bar=$("holdBar"),txt=$("holdTxt");hold.classList.add("on");AR.classList.add("holdable");
+    txt.textContent="Press and hold to reveal";
+    const need=c.r===1?2600:c.r===2?1800:1100;   // rarer cards take longer to charge
+    let p=0,held=false,stage=0,last=performance.now(),acc=0,raf2=0;
+    const down=e=>{if(e.type==="keydown"&&e.key!==" "&&e.key!=="Enter")return;if(e.cancelable)e.preventDefault();held=true;ST.classList.add("charging");txt.textContent="Keep holding…"};
+    const up=e=>{if(e.type==="keyup"&&e.key!==" "&&e.key!=="Enter")return;held=false;ST.classList.remove("charging");if(p<1)txt.textContent="Hold it longer!"};
+    AR.addEventListener("pointerdown",down);addEventListener("pointerup",up);addEventListener("pointercancel",up);addEventListener("keydown",down);addEventListener("keyup",up);
+    const loop=now=>{
+      const dt=Math.min(50,now-last);last=now;
+      p=held?Math.min(1,p+dt/need):Math.max(0,p-dt/900);
+      const a=p*p*7;   // shaking grows with the charge
+      RV.style.transform=`translate(${(Math.random()-.5)*a}px,${(Math.random()-.5)*a}px) rotateY(180deg) rotateZ(${(Math.random()-.5)*a*.4}deg) scale(${1+p*.14})`;
+      if(stage===0)RV.style.setProperty("--bg-glow",(14+p*30)+"px");
+      bar.style.width=(p*100)+"%";
+      if(held){acc+=dt;if(acc>90){acc=0;suck(2+Math.round(p*8),[getComputedStyle(ST).getPropertyValue("--ray").trim()||CW,"#fff"])}}
+      if(stage<1&&c.r<3&&p>=.42){stage=1;goBlue()}
+      if(stage<2&&c.r===1&&p>=.78){stage=2;goGold()}
+      if(p>=1){
+        cancelAnimationFrame(raf2);hold.classList.remove("on");AR.classList.remove("holdable");setWaiting(false);
+        AR.removeEventListener("pointerdown",down);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);removeEventListener("keydown",down);removeEventListener("keyup",up);
+        RV.style.transform="rotateY(180deg) scale(1.1)";done();return}
+      raf2=requestAnimationFrame(loop)};
+    raf2=requestAnimationFrame(loop);
+  });
+}
+// flip and explode in the rarity colour
+async function finale(c){
+  const fl=anim(RV,[{transform:"rotateY(180deg) scale(1.1)"},{transform:"rotateY(90deg) scale(1.3)",offset:.45},{transform:"rotateY(0) scale(1.18)",offset:.75},{transform:"rotateY(0) scale(1)"}],{duration:760,easing:"ease-out"});
+  await wait(330);
+  ST.classList.remove("charging");RV.style.transform="";
+  setBg(c.r);celebrate(c.r);
+  if(c.r===1){flash(1,GOLD,800);quake(1100,20);ring(GOLD,1200,24);ring("#fff",900,14);sparks(260,[GOLD,"#ffe28a","#fff","#ff6b2c"],14);buzz([80,50,120]);
+    if(!skipping)[700,1400,2100].forEach(ms=>setTimeout(()=>sparks(110,[GOLD,"#fff","#ff6b2c","#ffe28a"],12),ms))}
+  else if(c.r===2){flash(.85,BLUE,500);quake(600,10);ring(BLUE,1000,18);sparks(150,[BLUE,"#fff","#b8e8ff"],11);buzz(80);
+    if(!skipping)setTimeout(()=>sparks(70,[BLUE,"#fff"],9),700)}
+  else{flash(.6,"#fff",300);quake(250,5);ring("#fff",700,10);sparks(70,["#ffe28a","#fff","#f0b429"],8);buzz(40)}
+  if(c.r<3){const sl=$("slam");sl.textContent=c.r===1?"LEGENDARY!":"RARE!";
+    sl.animate([{transform:"scale(4) rotate(-6deg)",opacity:0},{transform:"scale(.9) rotate(-3deg)",opacity:1,offset:.15},{transform:"scale(1) rotate(-3deg)",opacity:1,offset:.25},{transform:"scale(1.06) rotate(-3deg)",opacity:1,offset:.85},{transform:"scale(1.4) rotate(-3deg)",opacity:0}],{duration:c.r===1?2400:1600,easing:"ease-out"})}
+  await fl;
+  RV.classList.add("shine");if(c.r===1)RV.classList.add("float");
+  AR.animate([{transform:getComputedStyle(AR).transform.replace("none","scale(1)")},{transform:"scale(1)"}],{duration:700,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"});
+  BU.classList.remove("hot");
+  if(c.r===3)BU.classList.remove("on");
+}
+
+// SWIPE TO TEAR: drag sideways across the pack; the seam lights up as you go; let go too early and it snaps back
+{
+  let sx=0,sy=0,dir=0,prog=0,on=false,moved=false,acc=0;
+  const top=PK.querySelector(".top"),tear=$("tear");
+  const show=()=>{
+    const w=PK.clientWidth;
+    tear.style.opacity=prog>0?1:0;tear.style.width=(prog*w)+"px";tear.style.left=dir<0?(w-prog*w)+"px":"0px";
+    top.style.transform=`translateY(${-prog*12}px) rotate(${dir*prog*6}deg)`;
+    const a=prog*prog*5;
+    PK.style.transform=prog>0?`translate(${(Math.random()-.5)*a}px,${(Math.random()-.5)*a}px) rotate(${(Math.random()-.5)*a*.5}deg) scale(${1+prog*.05})`:"";
+    PK.style.boxShadow=prog>0?`0 0 ${20+prog*70}px ${prog*20}px rgba(255,255,255,.8)`:"";
+  };
+  const reset=()=>{prog=0;dir=0;PK.classList.remove("tearing");top.style.transition="transform .35s cubic-bezier(.2,1.6,.4,1)";show();setTimeout(()=>top.style.transition="",400)};
+  PK.addEventListener("pointerdown",e=>{if(busy||e.button>0)return;on=true;moved=false;sx=e.clientX;sy=e.clientY;prog=0;dir=0;acc=0;try{PK.setPointerCapture(e.pointerId)}catch(_){} });
+  PK.addEventListener("pointermove",e=>{
+    if(busy)return;
+    if(!on){ // gentle 3D tilt towards the pointer while hovering
+      const b=PK.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;
+      PK.classList.add("tilt");PK.style.transform=`perspective(700px) rotateY(${x*16}deg) rotateX(${-y*16}deg) translateY(-6px)`;return}
+    const dx=e.clientX-sx;
+    if(!moved&&Math.abs(dx)<8)return;
+    if(!moved&&Math.abs(e.clientY-sy)>Math.abs(dx)){on=false;return}   // vertical drag: let the page scroll
+    moved=true;PK.classList.add("tearing");
+    if(!dir)dir=Math.sign(dx);
+    const np=Math.max(0,Math.min(1,dx*dir/(PK.clientWidth*.8)));
+    if(Math.floor(np*10)>Math.floor(prog*10))buzz(8);
+    prog=np;acc++;if(acc%3===0)suck(1+Math.round(prog*4),["#fff","#ffe28a"]);
+    show();
+    if(prog>=1){on=false;PK.classList.remove("tearing","tilt");openPack("tear")}
+  });
+  const end=()=>{if(!on)return;on=false;
+    if(!moved){PK.classList.remove("nudge");void PK.offsetWidth;PK.classList.add("nudge");$("badge").textContent="← Swipe across me →";return}
+    if(prog<1)reset()};
+  PK.addEventListener("pointerup",end);PK.addEventListener("pointercancel",()=>{on=false;reset()});
+  PK.addEventListener("pointerleave",()=>{if(!on&&!busy){PK.classList.remove("tilt");PK.style.transform=""}});
+  PK.addEventListener("animationend",e=>{if(e.animationName==="nudge")PK.classList.remove("nudge")});
+  // keyboard: Enter or Space on the pack opens it for you
+  PK.addEventListener("click",e=>{if(e.detail===0&&!busy)openPack("auto")});
+}
+
+function resetStage(){
+  const r=RV;
+  [PK,r,PK.querySelector(".top"),AR].forEach(e=>e.getAnimations().forEach(a=>a.cancel()));
+  pillar("#fff",false);PK.classList.remove("leak","tearing","tilt");
+  PK.style.transform="";PK.style.boxShadow="";PK.querySelector(".top").style.transform="";$("tear").style.width="0";$("tear").style.opacity=0;
+  r.className="reveal";r.style.opacity="";r.style.transform="";r.style.removeProperty("--bg-glow");PK.style.opacity="";
+  BU.classList.remove("on","hot");ST.classList.remove("charging");
+  setBg(0);rainTimers.forEach(clearTimeout);rainTimers=[];parts=parts.filter(p=>!p.cf);
+  $("againBtn").hidden=true;$("openBtn").hidden=false;$("tags").innerHTML="";
+  $("badge").textContent="← Swipe to tear →";
+  $("title").textContent="Ready for the next pack";
+  $("desc").textContent="Swipe across the pack to tear it, then hold the card. Keep going to find the rare and legendary leaders.";
+  PK.animate([{transform:"translateY(240px) scale(.8)",opacity:0},{transform:"none",opacity:1}],{duration:500,easing:"cubic-bezier(.2,1.3,.4,1)"});
+  renderDaily();
+}
+$("stage").addEventListener("click",e=>{if(busy&&!waiting&&!e.target.closest("#pack,#openBtn,#againBtn"))skipNow()});
+addEventListener("keydown",e=>{if(busy&&!waiting&&(e.key===" "||e.key==="Enter"))skipNow()});
+$("openBtn").addEventListener("click",()=>openPack("auto"));
+$("againBtn").addEventListener("click",resetStage);
+$("pages").addEventListener("click",e=>{const b=e.target.closest(".slot.got");if(!b)return;const c=CARDS.find(x=>x.id==b.dataset.id);
+  $("viewImg").src=src(c);$("viewImg").alt=c.name;$("viewTxt").textContent=[c.name,c.role,RAR[c.r][0],"owned ×"+S.owned[c.id]].filter(Boolean).join(" · ");$("view").classList.add("on")});
+document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m||e.target.hasAttribute("data-close"))m.classList.remove("on")}));
+addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal.on").forEach(m=>m.classList.remove("on"))});
+$("resetBtn").addEventListener("click",()=>$("confirm").classList.add("on"));
+$("yesReset").addEventListener("click",()=>{S.owned={};S.total=0;save();$("confirm").classList.remove("on");renderBook();resetStage()});
+window.claude?.hot?.snapshot?.(()=>S);
+
+if(S.total){$("title").textContent="Welcome back";$("desc").textContent="Your booklet is right where you left it. Open another pack."}
+// odds panel, worked out from the weights so it always matches the card list
+{const tot=CARDS.reduce((a,c)=>a+W[c.r],0),cols={1:"var(--leg)",2:"var(--rare)",3:"#e9dfd8"};
+ $("oddsRows").innerHTML=[1,2,3].map(r=>{const n=CARDS.filter(c=>c.r===r).length,each=W[r]/tot*100;
+  return `<div class="orow"><b style="color:${r<3?cols[r]:"inherit"}">${RAR[r][0]}</b><div class="ob"><i style="width:${Math.max(2,n*each)}%;background:${cols[r]}"></i></div><span>${each.toFixed(1)}% each · ${n}</span></div>`}).join("")}
+renderDaily();renderBook();
+}
+</script>
+</body>
+</html>

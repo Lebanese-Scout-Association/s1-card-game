@@ -127,7 +127,7 @@ const when=t=>{if(!t)return "";const d=new Date(t);return isNaN(d)?"":d.toLocale
 const pretty=c=>c.length===10?c.slice(0,5)+"-"+c.slice(5):c;
 // Where players open the game. On the real site this is the folder admin.html sits in;
 // opened from a file or from a local test server, it falls back to the published game.
-const LIVE="https://saida01-code.github.io/s1-card-game/";
+const LIVE="https://ace-of-leaders.saidaone.space/";
 const GAME=(()=>{try{if(/^https?:$/.test(location.protocol)&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))return new URL("./",location.href).href}catch(e){}return LIVE})();
 const gameLink=c=>GAME+"?code="+encodeURIComponent(c);
 let TOKEN="";try{TOKEN=sessionStorage.getItem(TKEY)||""}catch(e){}

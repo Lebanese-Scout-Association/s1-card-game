@@ -222,13 +222,43 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justif
 .modal .box{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:22px;padding:24px;max-width:420px;width:100%;text-align:center;box-shadow:0 40px 80px rgba(0,0,0,.5)}
 .modal img{width:min(320px,70vw);border-radius:5.9%/4.2%;display:block;margin:0 auto 16px}
 .modal p{margin:0 0 18px}
+/* login gate: covers the game until someone is logged in */
+[hidden]{display:none!important}
+.auth{position:fixed;inset:0;z-index:40;display:none;overflow:auto;padding:24px 20px;background:radial-gradient(70% 50% at 50% 108%,rgba(255,138,46,.32),transparent 70%),linear-gradient(180deg,#060a1a 0%,#0b1430 45%,#18203d 75%,#2e2230 100%)}
+body.locked{overflow:hidden}
+body.locked .auth{display:grid;place-items:center}
+.abox{width:100%;max-width:400px;background:rgba(19,33,27,.92);border:1px solid var(--line);border-radius:24px;padding:28px 24px;box-shadow:0 40px 80px rgba(0,0,0,.5);display:grid;gap:14px}
+.abox .logo{margin:0 auto}
+.abox h1{margin:0;text-align:center;font-size:30px;line-height:1.1}
+.asub{margin:-6px 0 4px;text-align:center;color:var(--mute);font-size:15px}
+.fld{display:grid;gap:6px;font-size:14px;font-weight:600}
+.fld input{font:inherit;font-weight:500;color:var(--ink);background:rgba(0,0,0,.28);border:1.5px solid rgba(255,255,255,.16);border-radius:12px;padding:12px 14px;min-height:48px;width:100%}
+.fld input:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.fld small{font-weight:400;color:var(--mute)}
+.aerr{margin:0;min-height:1.4em;color:#ffb4a8;font-size:14px;text-align:center}
+.abox .btn{width:100%}
+.aswap{margin:0;text-align:center;font-size:14px;color:var(--mute)}
+.aswap .link{color:var(--gold);padding:0 4px;font-weight:600}
+.chip.me{padding-right:6px}
+.chip.me .link{padding:0 8px;min-height:30px;font-weight:500;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="locked">
+<div class="auth" id="auth"><form class="abox" id="authForm" novalidate>
+  <div class="logo">A<i>♠</i></div>
+  <h1 id="authTitle">Log in</h1>
+  <p class="asub" id="authSub">Log in to open packs and fill your booklet.</p>
+  <label class="fld">Username<input id="authUser" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required></label>
+  <label class="fld">Password<input id="authPass" name="password" type="password" autocomplete="current-password" maxlength="72" required></label>
+  <label class="fld" id="authPass2Fld" hidden>Repeat password<input id="authPass2" type="password" autocomplete="new-password" maxlength="72"></label>
+  <p class="aerr" id="authErr" role="alert"></p>
+  <button class="btn" id="authGo" type="submit">Log in</button>
+  <p class="aswap"><span id="authSwapTxt">New here?</span><button class="link" id="authSwap" type="button">Create an account</button></p>
+</form></div>
 <header><div class="wrap">
   <div class="brand"><div class="logo">A<i>♠</i></div><div><b>Ace of Leaders</b><small>Lebanese Scout Association · Saida 1 · South District · Saida 6</small></div></div>
-  <div class="chips" aria-live="polite"><div class="chip daily"><i></i><span id="left"></span></div><div class="chip c2"><i></i><span id="chipGot"></span></div></div>
+  <div class="chips" aria-live="polite"><div class="chip daily"><i></i><span id="left"></span></div><div class="chip c2"><i></i><span id="chipGot"></span></div><div class="chip me"><span id="who"></span><button class="link" id="outBtn" type="button">Log out</button></div></div>
 </div></header>
 
 <section class="stage" id="stage"><div class="camp" id="camp" aria-hidden="true">
@@ -371,8 +401,34 @@ const GROUP=c=>c.id<=21?["S1","Saida 1"]:c.id<=37?["SD","South District"]:["S6",
 const label=c=>c.role?`${c.name}, ${c.role}`:c.name;
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 let S={day:today(),opened:0,owned:{},total:0};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.owned)S=s}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// Accounts. Usernames, passwords and booklets live in a Supabase database (see supabase-setup.sql).
+// url = the project URL, key = its publishable (anon) key. That key is meant to be public.
+const API={url:"https://zjkbuvwusriczvnftyzv.supabase.co",key:"sb_publishable_EYxcT0O5PgHu9HcA3svZsA_YaizPkhv"};
+const AKEY="s1-auth";
+let AUTH=null;try{AUTH=JSON.parse(localStorage.getItem(AKEY))}catch(e){}
+const cacheKey=()=>KEY+":"+AUTH.username.toLowerCase();
+async function rpc(fn,args){
+  const h={"Content-Type":"application/json",apikey:API.key};
+  if(API.key.startsWith("eyJ"))h.Authorization="Bearer "+API.key;
+  const r=await fetch(API.url.replace(/\/+$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify(args),keepalive:true});
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  return r.json();
+}
+// save: keep a copy on this device straight away, then send it to the account (retried while offline)
+let dirty=false,saving=false,saveT=0;
+const cache=()=>{try{localStorage.setItem(cacheKey(),JSON.stringify({s:S,dirty}))}catch(e){}};
+const save=()=>{if(!AUTH)return;dirty=true;cache();clearTimeout(saveT);saveT=setTimeout(push,400)};
+async function push(){
+  if(saving||!dirty||!AUTH)return;
+  saving=true;dirty=false;let again=0;
+  try{const r=await rpc("s1_save",{p_token:AUTH.token,p_state:S});
+    if(r.ok){if(!dirty)cache()}
+    else if(r.error==="NO_SESSION"){dirty=true;cache();localStorage.removeItem(AKEY);location.reload();return}
+  }catch(e){dirty=true;again=4000}
+  saving=false;
+  if(dirty){clearTimeout(saveT);saveT=setTimeout(push,again||50)}
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden){clearTimeout(saveT);push()}});
 const left=()=>Infinity;
 let busy=false;
 
@@ -726,7 +782,74 @@ $("resetBtn").addEventListener("click",()=>$("confirm").classList.add("on"));
 $("yesReset").addEventListener("click",()=>{S.owned={};S.total=0;save();$("confirm").classList.remove("on");renderBook();resetStage()});
 window.claude?.hot?.snapshot?.(()=>S);
 
-if(S.total){$("title").textContent="Welcome back";$("desc").textContent="Your booklet is right where you left it. Open another pack."}
+// ---- login gate ----
+let signUp=false,authBusy=false;
+const authErr=t=>{$("authErr").textContent=t||""};
+const AUTH_ERR={USERNAME_TAKEN:"That username is already taken. Try another one.",BAD_USERNAME:"Usernames are 3 to 20 characters, with no spaces.",BAD_PASSWORD:"Passwords need 6 to 72 characters.",BAD_LOGIN:"Wrong username or password.",LOCKED:"Too many wrong tries. Wait 5 minutes, then try again."};
+function setMode(up){
+  signUp=up;authErr("");
+  $("authTitle").textContent=up?"Create your account":"Log in";
+  $("authSub").textContent=up?"Pick a username and a password to start your booklet.":"Log in to open packs and fill your booklet.";
+  $("authPass2Fld").hidden=!up;$("authPass").autocomplete=up?"new-password":"current-password";
+  $("authGo").textContent=up?"Create account":"Log in";
+  $("authSwapTxt").textContent=up?"Already have an account?":"New here?";
+  $("authSwap").textContent=up?"Log in":"Create an account";
+}
+function setAuthBusy(b,txt){authBusy=b;$("authGo").disabled=b;if(b)$("authGo").textContent=txt;else setModeLabel()}
+function setModeLabel(){$("authGo").textContent=signUp?"Create account":"Log in"}
+// let someone in: load their booklet and show the game
+function enter(username,token,state,fresh){
+  AUTH={username,token};try{localStorage.setItem(AKEY,JSON.stringify(AUTH))}catch(e){}
+  let s=state&&state.owned?state:null;dirty=false;
+  // changes made on this device that never reached the account
+  try{const c=JSON.parse(localStorage.getItem(cacheKey()));if(c&&c.dirty&&c.s&&c.s.owned){s=c.s;dirty=true}}catch(e){}
+  // a brand-new account takes over the booklet this device had before accounts existed
+  if(!s&&fresh){try{const g=JSON.parse(localStorage.getItem(KEY));if(g&&g.owned&&g.total){s=g;dirty=true;localStorage.removeItem(KEY)}}catch(e){}}
+  S=s||{day:today(),opened:0,owned:{},total:0};
+  if(dirty)save();else cache();
+  $("who").textContent=username;
+  $("authForm").reset();authErr("");
+  document.body.classList.remove("locked");
+  if(S.total){$("title").textContent="Welcome back";$("desc").textContent="Your booklet is right where you left it. Open another pack."}
+  renderDaily();renderBook();
+  const pg=$("pages");pg.scrollLeft=(pg.scrollWidth-pg.clientWidth)/2;
+}
+$("authSwap").addEventListener("click",()=>{if(!authBusy)setMode(!signUp)});
+$("authForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(authBusy)return;
+  const u=$("authUser").value.trim(),p=$("authPass").value;
+  if(!/^[\p{L}\p{N}_.-]{3,20}$/u.test(u)){authErr("Usernames are 3 to 20 letters or numbers. You can also use . _ and -");$("authUser").focus();return}
+  if(p.length<6){authErr(signUp?"Choose a password with at least 6 characters.":"Enter your password.");$("authPass").focus();return}
+  if(signUp&&p!==$("authPass2").value){authErr("The two passwords don't match.");$("authPass2").focus();return}
+  authErr("");setAuthBusy(true,signUp?"Creating account…":"Logging in…");
+  try{const r=await rpc(signUp?"s1_signup":"s1_login",{p_username:u,p_password:p});
+    if(r.ok){const up=signUp;setAuthBusy(false);enter(r.username,r.token,r.state,up);return}
+    authErr(AUTH_ERR[r.error]||"Something went wrong. Please try again.");
+  }catch(err){authErr("Can't reach the server. Check your connection and try again.")}
+  setAuthBusy(false);
+});
+$("outBtn").addEventListener("click",async()=>{
+  if(busy)return;$("outBtn").disabled=true;
+  clearTimeout(saveT);await push();
+  try{await rpc("s1_logout",{p_token:AUTH.token})}catch(e){}
+  localStorage.removeItem(AKEY);location.reload();
+});
+(async function boot(){
+  if(!API.url||!API.key){authErr("Accounts are not connected yet.");$("authGo").disabled=true;authBusy=true;return}
+  if(!AUTH||!AUTH.token||!AUTH.username){AUTH=null;return}
+  setAuthBusy(true,"Checking your account…");
+  try{const r=await rpc("s1_session",{p_token:AUTH.token});
+    setAuthBusy(false);
+    if(r.ok)return enter(r.username,AUTH.token,r.state);
+    localStorage.removeItem(AKEY);AUTH=null;
+  }catch(err){
+    // offline: carry on with the copy saved on this device
+    setAuthBusy(false);
+    let c=null;try{c=JSON.parse(localStorage.getItem(cacheKey()))}catch(e){}
+    if(c&&c.s)return enter(AUTH.username,AUTH.token,c.s);
+    AUTH=null;authErr("Can't reach the server. Check your connection and try again.");
+  }
+})();
 // odds panel, worked out from the weights so it always matches the card list
 {const tot=CARDS.reduce((a,c)=>a+W[c.r],0),cols={1:"var(--leg)",2:"var(--rare)",3:"#e9dfd8"};
  $("oddsRows").innerHTML=[1,2,3].map(r=>{const n=CARDS.filter(c=>c.r===r).length,each=W[r]/tot*100;

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>S1 leaders card collection</title>
-<meta name="claude:search" content="A pack-opening card collecting game. Players open as many packs as they like, each holding one random leader card, and fill a booklet tree, with branches by shoulder-stripe colour, until all 50 cards are collected (Saida 1 leaders, the South District council and the Saida 6 group council); legendary and rare cards are hard to find. Dark, polished trading-card look with a gold foil pack, a dramatic shaking, tearing and card flip reveal with sparks and rarity glows, like a sticker album or trading card game.">
+<meta name="claude:search" content="Ace of Leaders: a pack-opening card collecting game. Players open as many packs as they like, each holding one random leader card, and fill a booklet tree, with branches by shoulder-stripe colour, until all 50 cards are collected (Saida 1 leaders, the South District council and the Saida 6 group council); legendary and rare cards are hard to find. Dark, polished trading-card look with a gold foil pack, a dramatic shaking, tearing and card flip reveal with sparks and rarity glows, like a sticker album or trading card game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -73,8 +73,17 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justif
 .pack .top{position:absolute;left:0;right:0;top:0;height:46px;background:linear-gradient(180deg,rgba(26,15,0,.85),rgba(26,15,0,.7));border-bottom:2px dashed rgba(255,226,138,.7);transition:transform .5s,opacity .5s;display:grid;place-items:center;color:#ffe28a;font:600 12px Inter,sans-serif;letter-spacing:.08em}
 .pack .top::after{content:"TEAR HERE"}
 .pack .face{position:absolute;inset:46px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 18px 40px}
-.pack .emb{width:128px;height:128px;border-radius:50%;display:grid;place-items:center;background:rgba(26,15,0,.88);color:#ffd76a;font:700 62px/1 Oswald,sans-serif;box-shadow:0 0 0 6px rgba(255,255,255,.25),0 10px 24px rgba(0,0,0,.35)}
-.pack .lbl{font:700 22px/1.1 Oswald,sans-serif;margin-top:18px}
+.pack .emb{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:rgba(26,15,0,.88);color:#ffd76a;font:700 62px/1 Oswald,sans-serif;box-shadow:0 0 0 6px rgba(255,255,255,.25),0 10px 24px rgba(0,0,0,.35)}
+.pack .lbl{font:700 27px/1.05 Oswald,sans-serif;margin-top:14px;letter-spacing:.02em;text-transform:uppercase;color:#1a0f00;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+.pack .kick2{font:700 10px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin-bottom:12px}
+/* ace emblem: a big A with a small spade, like the corner of a playing card */
+.pack .emb{position:relative;flex-direction:column}
+.pack .emb span{display:block;font:700 66px/1 Oswald,sans-serif;margin-top:-16px}
+.pack .emb i{position:absolute;bottom:11px;font-style:normal;font-size:22px;line-height:1;color:#ffd76a}
+.logo{position:relative}.logo i{position:absolute;right:3px;bottom:1px;font-style:normal;font-size:11px;line-height:1}
+.reveal .back div{display:flex;flex-direction:column;align-items:center;line-height:1}
+.reveal .back b{font:700 86px/1 Oswald,sans-serif}
+.reveal .back small{font:600 15px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#d9c9a0;margin-top:10px}
 .pack .lbl2{font-size:13px;font-weight:600;opacity:.75;margin-top:4px}
 .pack .badge{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#1a0f00;color:#ffe28a;font-weight:700;font-size:13px;padding:6px 14px;border-radius:99px;white-space:nowrap}
 .reveal{position:absolute;width:280px;aspect-ratio:5/7;transform-style:preserve-3d;opacity:0;pointer-events:none;z-index:3}
@@ -218,7 +227,7 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justif
 </head>
 <body>
 <header><div class="wrap">
-  <div class="brand"><div class="logo">S1</div><div><b>S1 leaders card collection</b><small>Lebanese Scout Association · Saida 1</small></div></div>
+  <div class="brand"><div class="logo">A<i>♠</i></div><div><b>Ace of Leaders</b><small>Lebanese Scout Association · Saida 1 · South District · Saida 6</small></div></div>
   <div class="chips" aria-live="polite"><div class="chip daily"><i></i><span id="left"></span></div><div class="chip c2"><i></i><span id="chipGot"></span></div></div>
 </div></header>
 
@@ -234,12 +243,12 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justif
     <div class="pillar" id="pillar"></div><div class="burst" id="burst"></div>
     <button class="pack" id="pack" aria-label="Pack: swipe across the top to tear it open, or press Enter to open it">
       <div class="top"></div><div class="tear" id="tear"></div>
-      <div class="face"><div class="emb">S1</div><div class="lbl">Leaders pack</div><div class="lbl2">Season 1 · 1 card inside</div></div>
+      <div class="face"><div class="kick2">Lebanese Scout Association</div><div class="emb"><span>A</span><i>♠</i></div><div class="lbl">Ace of Leaders</div><div class="lbl2">1 leader inside · S1 · SD · S6</div></div>
       <div class="badge" id="badge">← Swipe to tear →</div>
     </button>
     <div class="reveal" id="reveal" aria-hidden="true">
       <div class="side front"><img id="revImg" alt=""></div>
-      <div class="side back">S1</div>
+      <div class="side back" id="revBack"><div><b>S1</b><small>Saida 1</small></div></div>
     </div>
     <div class="hold" id="hold" aria-live="polite"><b id="holdTxt">Press and hold to reveal</b><div class="hb"><i id="holdBar"></i></div></div>
   </div>
@@ -259,7 +268,7 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justif
 </div></section>
 
 <section class="book"><div class="rope" aria-hidden="true"></div><div class="wrap">
-  <div class="done" id="done"><b>Booklet complete!</b>You have collected every S1 leader. Well done, scout.</div>
+  <div class="done" id="done"><b>Booklet complete!</b>You have collected every leader. You are the Ace of Leaders. Well done, scout.</div>
   <div class="bookhead">
     <div><h2>Your booklet</h2><p class="sub">Every leader has a place in the group tree, under their unit.</p></div>
     <div class="prog"><div><span id="progTxt"></span><span id="progPct"></span></div><div class="bar"><i id="progBar"></i></div></div>
@@ -357,6 +366,8 @@ const RAR={1:["Legendary","leg","t-leg"],2:["Rare","rare","t-rare"],3:["Common",
 const KEY="s1-pack-game-v2";
 const $=i=>document.getElementById(i);
 const src=c=>"cards/"+String(c.id).padStart(2,"0")+".webp";
+// card groups: 1-21 Saida 1, 22-37 South District council, 38-50 Saida 6 group council
+const GROUP=c=>c.id<=21?["S1","Saida 1"]:c.id<=37?["SD","South District"]:["S6","Saida 6"];
 const label=c=>c.role?`${c.name}, ${c.role}`:c.name;
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 let S={day:today(),opened:0,owned:{},total:0};
@@ -374,7 +385,7 @@ function renderDaily(){
 function renderBook(fresh){
   const got=CARDS.filter(c=>S.owned[c.id]).length;
   const slot=id=>{const c=CARDS.find(x=>x.id===id),i=CARDS.indexOf(c),n=S.owned[id]||0,rr=RAR[c.r];
-    return n?`<button class="slot got ${rr[1]}${fresh===id?" pop":""}" data-id="${id}" aria-label="${label(c)}, ${rr[0]}, owned ${n}"><img src="${src(c)}" alt="">${n>1?`<span class="cnt">×${n}</span>`:""}</button>`
+    return n?`<button class="slot got ${rr[1]}${fresh===id?" pop":""}" data-id="${id}" aria-label="${label(c)}, ${rr[0]}, owned ${n}"><img src="${src(c)}" alt="" loading="lazy" decoding="async">${n>1?`<span class="cnt">×${n}</span>`:""}</button>`
       :`<div class="slot" aria-label="Empty slot ${c.id}: ${rr[0]}"><div><div class="num">${String(c.id).padStart(2,"0")}</div><div class="who">${rr[0]}</div></div></div>`};
   const head=t=>t.unit?`<span class="unit${t.top?" top":""}">${t.dot?`<i class="dot" style="background:${t.dot}"></i>`:""}${t.unit}${t.ids?` <em>${t.ids.filter(i=>S.owned[i]).length}/${t.ids.length}</em>`:""}</span>`:"";
   const li=t=>`<li><div class="node">${head(t)}${t.ids?`<div class="grid" style="--cols:${Math.min(2,t.ids.length)}">${t.ids.map(slot).join("")}</div>`:slot(t.id)}</div>${t.kids?`<ul>${t.kids.map(li).join("")}</ul>`:""}</li>`;
@@ -390,6 +401,13 @@ function renderBook(fresh){
   $("stats").textContent=`Packs opened: ${S.total||0} · Duplicates: ${Object.values(S.owned).reduce((a,n)=>a+Math.max(0,n-1),0)}`;
 }
 function pick(){const w=CARDS.map(c=>W[c.r]);let t=w.reduce((a,b)=>a+b,0),x=Math.random()*t;for(let i=0;i<CARDS.length;i++){x-=w[i];if(x<0)return CARDS[i]}return CARDS[CARDS.length-1]}
+// The next pack's card is drawn as soon as the pack is on screen, and its picture starts downloading right away,
+// so it is ready long before the flip. (Same odds: the draw just happens earlier.)
+let nextCard=null;const imgCache={};
+function warm(c){const u=src(c);if(!imgCache[u]){const im=new Image();im.decoding="async";im.src=u;imgCache[u]=im.decode?im.decode().catch(()=>{}):Promise.resolve()}return imgCache[u]}
+function prepNext(){nextCard=pick();warm(nextCard)}
+// after the page settles, quietly fetch the other cards one by one so every reveal and the booklet are instant
+function warmAll(){let i=0;const step=()=>{if(i>=CARDS.length)return;warm(CARDS[i++]).then(()=>setTimeout(step,60))};step()}
 
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 // skip: tapping the stage during an opening jumps straight to the revealed card
@@ -522,11 +540,13 @@ const setWaiting=v=>{waiting=v;ST.classList.toggle("waiting",v)};
 async function openPack(mode){
   if(busy)return;
   busy=true;skipping=false;ST.classList.add("busy");renderDaily();
-  const c=pick(),isNew=!S.owned[c.id];
+  const c=nextCard||pick(),isNew=!S.owned[c.id];nextCard=null;
   S.total=(S.total||0)+1;S.owned[c.id]=(S.owned[c.id]||0)+1;save();
   const rr=RAR[c.r];
   $("tags").innerHTML="";$("title").textContent="Opening…";$("desc").textContent="";$("againBtn").hidden=true;$("openBtn").hidden=true;
   $("revImg").src=src(c);$("revImg").alt=c.role?c.name+", "+c.role:c.name;
+  // the face-down card shows which group the leader is from (same mark as on the card itself)
+  const gp=GROUP(c);$("revBack").innerHTML=`<div><b>${gp[0]}</b><small>${gp[1]}</small></div>`;
   RV.className="reveal r-"+rr[1];ST.style.setProperty("--ray",CW);
   if(reduce){RV.style.opacity=1;PK.style.opacity=0;BU.classList.add("on")}
   else{
@@ -620,6 +640,7 @@ function holdToReveal(c){
 }
 // flip and explode in the rarity colour
 async function finale(c){
+  await Promise.race([warm(c),new Promise(r=>setTimeout(r,2500))]);   // never flip to an empty card
   const fl=anim(RV,[{transform:"rotateY(180deg) scale(1.1)"},{transform:"rotateY(90deg) scale(1.3)",offset:.45},{transform:"rotateY(0) scale(1.18)",offset:.75},{transform:"rotateY(0) scale(1)"}],{duration:760,easing:"ease-out"});
   await wait(330);
   ST.classList.remove("charging");RV.style.transform="";
@@ -691,7 +712,7 @@ function resetStage(){
   $("title").textContent="Ready for the next pack";
   $("desc").textContent="Swipe across the pack to tear it, then hold the card. Keep going to find the rare and legendary leaders.";
   PK.animate([{transform:"translateY(240px) scale(.8)",opacity:0},{transform:"none",opacity:1}],{duration:500,easing:"cubic-bezier(.2,1.3,.4,1)"});
-  renderDaily();
+  renderDaily();prepNext();
 }
 $("stage").addEventListener("click",e=>{if(busy&&!waiting&&!e.target.closest("#pack,#openBtn,#againBtn"))skipNow()});
 addEventListener("keydown",e=>{if(busy&&!waiting&&(e.key===" "||e.key==="Enter"))skipNow()});
@@ -710,7 +731,8 @@ if(S.total){$("title").textContent="Welcome back";$("desc").textContent="Your bo
 {const tot=CARDS.reduce((a,c)=>a+W[c.r],0),cols={1:"var(--leg)",2:"var(--rare)",3:"#e9dfd8"};
  $("oddsRows").innerHTML=[1,2,3].map(r=>{const n=CARDS.filter(c=>c.r===r).length,each=W[r]/tot*100;
   return `<div class="orow"><b style="color:${r<3?cols[r]:"inherit"}">${RAR[r][0]}</b><div class="ob"><i style="width:${Math.max(2,n*each)}%;background:${cols[r]}"></i></div><span>${each.toFixed(1)}% each · ${n}</span></div>`}).join("")}
-renderDaily();renderBook();
+renderDaily();renderBook();prepNext();
+addEventListener("load",()=>setTimeout(warmAll,1200));
 }
 </script>
 </body>

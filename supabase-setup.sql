@@ -1,18 +1,23 @@
--- Ace of Leaders: accounts and saved booklets.
--- Run this once in the Supabase SQL Editor (it is safe to run again).
+-- Ace of Leaders: accounts, saved booklets, pack limits, one-time codes and the admin dashboard.
+-- Run the whole file in the Supabase SQL Editor. It is safe to run again: it keeps all accounts and booklets.
 --
--- The game never reads the tables directly. It only calls the five functions below,
--- so usernames, password hashes and other people's booklets stay private.
--- Passwords are stored as bcrypt hashes, never as plain text.
+-- The game never reads the tables directly. It only calls the functions below, so usernames,
+-- password hashes and other people's data stay private. Passwords are stored as bcrypt hashes.
+--
+-- The admin password is NOT in this file (the file is public). Set it once, in the SQL Editor only:
+--     select public.s1_admin_set_password('your password here');
 
 create extension if not exists pgcrypto with schema extensions;
+
+-- ---------------------------------------------------------------- tables
 
 create table if not exists public.s1_accounts (
   id           uuid primary key default gen_random_uuid(),
   username     text not null,
   username_key text not null unique,          -- lower-case copy: "Ali" and "ali" are the same account
   pass_hash    text not null,
-  state        jsonb not null default '{}'::jsonb,  -- the booklet: owned cards and packs opened
+  state        jsonb not null default '{}'::jsonb,  -- the booklet: {"owned": {"<card id>": copies}, "total": packs opened}
+  bonus        int  not null default 0,       -- extra packs on top of the 5 everyone starts with
   failed       int  not null default 0,       -- wrong passwords in a row
   locked_until timestamptz,
   created_at   timestamptz not null default now(),
@@ -25,17 +30,128 @@ create table if not exists public.s1_sessions (
   expires_at timestamptz not null default now() + interval '90 days'
 );
 
--- Row level security on, with no policies: nobody can touch the tables through the API.
-alter table public.s1_accounts enable row level security;
-alter table public.s1_sessions enable row level security;
-revoke all on public.s1_accounts, public.s1_sessions from anon, authenticated;
+-- The cards and their rarity (1 legendary, 2 rare, 3 common). Must match the CARDS list in index.html.
+create table if not exists public.s1_cards (
+  id int primary key,
+  r  smallint not null check (r between 1 and 3)
+);
 
--- Create an account and log it in.
+-- One-time codes. Each adds packs to the first account that uses it.
+create table if not exists public.s1_codes (
+  code         text primary key,
+  packs        int not null default 6,
+  created_at   timestamptz not null default now(),
+  used_by      uuid references public.s1_accounts(id) on delete set null,
+  used_by_name text,
+  used_at      timestamptz
+);
+
+-- Players asking the admin for more packs.
+create table if not exists public.s1_requests (
+  id         bigint generated always as identity primary key,
+  account_id uuid not null references public.s1_accounts(id) on delete cascade,
+  status     text not null default 'pending' check (status in ('pending', 'granted', 'declined')),
+  created_at timestamptz not null default now(),
+  decided_at timestamptz
+);
+create unique index if not exists s1_requests_one_pending on public.s1_requests (account_id) where status = 'pending';
+
+-- The single admin login.
+create table if not exists public.s1_admin (
+  id           boolean primary key default true check (id),
+  pass_hash    text not null,
+  failed       int not null default 0,
+  locked_until timestamptz
+);
+create table if not exists public.s1_admin_sessions (
+  token_hash text primary key,
+  expires_at timestamptz not null default now() + interval '12 hours'
+);
+
+-- Row level security on, with no policies: nobody can touch the tables through the API.
+alter table public.s1_accounts       enable row level security;
+alter table public.s1_sessions       enable row level security;
+alter table public.s1_cards          enable row level security;
+alter table public.s1_codes          enable row level security;
+alter table public.s1_requests       enable row level security;
+alter table public.s1_admin          enable row level security;
+alter table public.s1_admin_sessions enable row level security;
+revoke all on public.s1_accounts, public.s1_sessions, public.s1_cards, public.s1_codes,
+              public.s1_requests, public.s1_admin, public.s1_admin_sessions from anon, authenticated;
+
+-- ---------------------------------------------------------------- helpers (not callable from the game)
+
+-- A json number as a safe whole number (anything else counts as 0).
+create or replace function public.s1_int(x jsonb)
+returns int language sql immutable as $$
+  select case when jsonb_typeof(x) = 'number'
+              then least(greatest(x::text::numeric, 0), 1000000000)::int else 0 end;
+$$;
+
+-- Upgrade from the first version: add the bonus column. Players who already opened packs keep
+-- their cards and start with a fresh 5 packs from now on.
+do $$
+begin
+  if not exists (select 1 from information_schema.columns
+                 where table_schema = 'public' and table_name = 's1_accounts' and column_name = 'bonus') then
+    alter table public.s1_accounts add column bonus int not null default 0;
+    update public.s1_accounts set bonus = public.s1_int(state -> 'total') where true;
+  end if;
+end $$;
+
+insert into public.s1_cards (id, r)
+select id, case when id in (16, 33, 34, 35) then 1
+                when id in (1, 3, 9, 10, 18, 21, 22, 23, 24, 25, 27, 28, 29, 30, 31, 32, 38, 40, 42, 46, 48) then 2
+                else 3 end
+from generate_series(1, 50) as id
+on conflict (id) do update set r = excluded.r;
+
+create or replace function public.s1_hash(p text)
+returns text language sql immutable set search_path = public, extensions as $$
+  select encode(digest(coalesce(p, ''), 'sha256'), 'hex');
+$$;
+
+create or replace function public.s1_account_by_token(p_token text)
+returns uuid language sql stable security definer set search_path = public, extensions as $$
+  select account_id from s1_sessions where token_hash = s1_hash(p_token) and expires_at > now();
+$$;
+
+-- What the game is told about an account: booklet, pack limit, and whether a request is waiting.
+create or replace function public.s1_account_json(a public.s1_accounts)
+returns jsonb language sql stable security definer set search_path = public, extensions as $$
+  select jsonb_build_object(
+    'ok', true,
+    'username', a.username,
+    'state', a.state,
+    'limit', 5 + a.bonus,
+    'pending', exists (select 1 from s1_requests q where q.account_id = a.id and q.status = 'pending'));
+$$;
+
+create or replace function public.s1_admin_ok(p_admin text)
+returns boolean language sql stable security definer set search_path = public, extensions as $$
+  select exists (select 1 from s1_admin_sessions where token_hash = s1_hash(p_admin) and expires_at > now());
+$$;
+
+-- Set (or change) the admin password. Only runs from the SQL Editor.
+create or replace function public.s1_admin_set_password(p_password text)
+returns text language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if char_length(coalesce(p_password, '')) < 6 then
+    return 'Password too short: use at least 6 characters.';
+  end if;
+  insert into s1_admin (id, pass_hash) values (true, crypt(p_password, gen_salt('bf', 10)))
+  on conflict (id) do update set pass_hash = excluded.pass_hash, failed = 0, locked_until = null;
+  delete from s1_admin_sessions where true;
+  return 'Admin password set.';
+end $$;
+
+-- ---------------------------------------------------------------- accounts
+
 create or replace function public.s1_signup(p_username text, p_password text)
 returns json language plpgsql security definer set search_path = public, extensions as $$
 declare
   v_name  text := btrim(coalesce(p_username, ''));
-  v_id    uuid;
+  a       s1_accounts%rowtype;
   v_token text;
 begin
   if char_length(v_name) < 3 or char_length(v_name) > 20 or v_name ~ '\s' then
@@ -45,16 +161,15 @@ begin
     return json_build_object('ok', false, 'error', 'BAD_PASSWORD');
   end if;
   begin
-    insert into s1_accounts (username, username_key, pass_hash)
-    values (v_name, lower(v_name), crypt(p_password, gen_salt('bf', 10)))
-    returning id into v_id;
+    insert into s1_accounts (username, username_key, pass_hash, state)
+    values (v_name, lower(v_name), crypt(p_password, gen_salt('bf', 10)), '{"owned":{},"total":0}'::jsonb)
+    returning * into a;
   exception when unique_violation then
     return json_build_object('ok', false, 'error', 'USERNAME_TAKEN');
   end;
   v_token := encode(gen_random_bytes(32), 'hex');
-  insert into s1_sessions (token_hash, account_id)
-  values (encode(digest(v_token, 'sha256'), 'hex'), v_id);
-  return json_build_object('ok', true, 'token', v_token, 'username', v_name, 'state', null);
+  insert into s1_sessions (token_hash, account_id) values (s1_hash(v_token), a.id);
+  return (s1_account_json(a) || jsonb_build_object('token', v_token))::json;
 end $$;
 
 -- Log in. Eight wrong passwords in a row lock the account for 5 minutes.
@@ -83,9 +198,8 @@ begin
   update s1_accounts set failed = 0, locked_until = null where id = a.id;
   delete from s1_sessions where account_id = a.id and expires_at < now();
   v_token := encode(gen_random_bytes(32), 'hex');
-  insert into s1_sessions (token_hash, account_id)
-  values (encode(digest(v_token, 'sha256'), 'hex'), a.id);
-  return json_build_object('ok', true, 'token', v_token, 'username', a.username, 'state', a.state);
+  insert into s1_sessions (token_hash, account_id) values (s1_hash(v_token), a.id);
+  return (s1_account_json(a) || jsonb_build_object('token', v_token))::json;
 end $$;
 
 -- Coming back to the game: check the saved login token and load the booklet.
@@ -94,47 +208,301 @@ returns json language plpgsql security definer set search_path = public, extensi
 declare
   a s1_accounts%rowtype;
 begin
-  select acc.* into a from s1_sessions s join s1_accounts acc on acc.id = s.account_id
-  where s.token_hash = encode(digest(coalesce(p_token, ''), 'sha256'), 'hex') and s.expires_at > now();
+  select * into a from s1_accounts where id = s1_account_by_token(p_token);
   if not found then
     return json_build_object('ok', false, 'error', 'NO_SESSION');
   end if;
-  return json_build_object('ok', true, 'username', a.username, 'state', a.state);
+  return s1_account_json(a)::json;
 end $$;
 
--- Save the booklet of the logged-in account.
-create or replace function public.s1_save(p_token text, p_state jsonb)
-returns json language plpgsql security definer set search_path = public, extensions as $$
-declare
-  v_id uuid;
-begin
-  if p_state is null or jsonb_typeof(p_state) <> 'object' or length(p_state::text) > 20000 then
-    return json_build_object('ok', false, 'error', 'BAD_STATE');
-  end if;
-  select account_id into v_id from s1_sessions
-  where token_hash = encode(digest(coalesce(p_token, ''), 'sha256'), 'hex') and expires_at > now();
-  if not found then
-    return json_build_object('ok', false, 'error', 'NO_SESSION');
-  end if;
-  update s1_accounts set state = p_state, updated_at = now() where id = v_id;
-  return json_build_object('ok', true);
-end $$;
-
--- Log out: the token stops working.
 create or replace function public.s1_logout(p_token text)
 returns json language plpgsql security definer set search_path = public, extensions as $$
 begin
-  delete from s1_sessions where token_hash = encode(digest(coalesce(p_token, ''), 'sha256'), 'hex');
+  delete from s1_sessions where token_hash = s1_hash(p_token);
   return json_build_object('ok', true);
 end $$;
 
+-- ---------------------------------------------------------------- playing
+
+-- Open one pack. The database checks the limit and draws the card, so neither can be faked.
+-- Odds per card: legendary 1, rare 2, common 3 (the same weights the game shows).
+create or replace function public.s1_open(p_token text)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare
+  a       s1_accounts%rowtype;
+  v_total int;
+  v_card  int;
+  v_owned jsonb;
+begin
+  select * into a from s1_accounts where id = s1_account_by_token(p_token) for update;
+  if not found then
+    return json_build_object('ok', false, 'error', 'NO_SESSION');
+  end if;
+  v_total := s1_int(a.state -> 'total');
+  if v_total >= 5 + a.bonus then
+    return (s1_account_json(a) || jsonb_build_object('ok', false, 'error', 'NO_PACKS'))::json;
+  end if;
+  select c.id into v_card from s1_cards c order by -ln(1.0 - random()) / (4 - c.r) limit 1;
+  v_owned := case when jsonb_typeof(a.state -> 'owned') = 'object' then a.state -> 'owned' else '{}'::jsonb end;
+  v_owned := v_owned || jsonb_build_object(v_card::text, s1_int(v_owned -> v_card::text) + 1);
+  update s1_accounts
+  set state = jsonb_build_object('owned', v_owned, 'total', v_total + 1), updated_at = now()
+  where id = a.id returning * into a;
+  return (s1_account_json(a) || jsonb_build_object('card', v_card))::json;
+end $$;
+
+-- Start a new booklet: the cards go, but the packs already opened still count against the limit.
+create or replace function public.s1_reset(p_token text)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare
+  a s1_accounts%rowtype;
+begin
+  update s1_accounts
+  set state = jsonb_build_object('owned', '{}'::jsonb, 'total', s1_int(state -> 'total')), updated_at = now()
+  where id = s1_account_by_token(p_token) returning * into a;
+  if not found then
+    return json_build_object('ok', false, 'error', 'NO_SESSION');
+  end if;
+  return s1_account_json(a)::json;
+end $$;
+
+-- Use a one-time code. Works once, for one account.
+create or replace function public.s1_redeem(p_token text, p_code text)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare
+  a       s1_accounts%rowtype;
+  v_code  text := regexp_replace(upper(coalesce(p_code, '')), '[^A-Z0-9]', '', 'g');
+  v_packs int;
+begin
+  select * into a from s1_accounts where id = s1_account_by_token(p_token) for update;
+  if not found then
+    return json_build_object('ok', false, 'error', 'NO_SESSION');
+  end if;
+  update s1_codes set used_by = a.id, used_by_name = a.username, used_at = now()
+  where code = v_code and used_at is null returning packs into v_packs;
+  if not found then
+    return json_build_object('ok', false, 'error',
+      case when exists (select 1 from s1_codes where code = v_code) then 'CODE_USED' else 'BAD_CODE' end);
+  end if;
+  update s1_accounts set bonus = bonus + v_packs where id = a.id returning * into a;
+  return (s1_account_json(a) || jsonb_build_object('added', v_packs))::json;
+end $$;
+
+-- Ask the admin for more packs (one request at a time).
+create or replace function public.s1_request(p_token text)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare
+  a s1_accounts%rowtype;
+begin
+  select * into a from s1_accounts where id = s1_account_by_token(p_token);
+  if not found then
+    return json_build_object('ok', false, 'error', 'NO_SESSION');
+  end if;
+  insert into s1_requests (account_id) values (a.id) on conflict do nothing;
+  return s1_account_json(a)::json;
+end $$;
+
+-- Leaderboard: every player who owns at least one card, with their username, owned cards and pack count.
+create or replace function public.s1_leaderboard()
+returns json language sql stable security definer set search_path = public as $$
+  select coalesce(json_agg(r), '[]'::json) from (
+    select a.username, a.state -> 'owned' as owned, s1_int(a.state -> 'total') as total, a.updated_at
+    from s1_accounts a
+    where jsonb_typeof(a.state -> 'owned') = 'object' and a.state -> 'owned' <> '{}'::jsonb
+    order by a.updated_at desc
+    limit 500
+  ) r;
+$$;
+
+-- ---------------------------------------------------------------- admin
+
+-- Admin login. Five wrong passwords in a row lock the dashboard for 5 minutes.
+create or replace function public.s1_admin_login(p_password text)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare
+  ad      s1_admin%rowtype;
+  v_token text;
+begin
+  select * into ad from s1_admin where id for update;
+  if not found then
+    return json_build_object('ok', false, 'error', 'NO_ADMIN');
+  end if;
+  if ad.locked_until is not null and ad.locked_until > now() then
+    return json_build_object('ok', false, 'error', 'LOCKED');
+  end if;
+  if ad.pass_hash <> crypt(coalesce(p_password, ''), ad.pass_hash) then
+    update s1_admin set
+      failed       = case when failed + 1 >= 5 then 0 else failed + 1 end,
+      locked_until = case when failed + 1 >= 5 then now() + interval '5 minutes' else null end
+    where id;
+    return json_build_object('ok', false, 'error', 'BAD_LOGIN');
+  end if;
+  update s1_admin set failed = 0, locked_until = null where id;
+  delete from s1_admin_sessions where expires_at < now();
+  v_token := encode(gen_random_bytes(32), 'hex');
+  insert into s1_admin_sessions (token_hash) values (s1_hash(v_token));
+  return json_build_object('ok', true, 'token', v_token);
+end $$;
+
+create or replace function public.s1_admin_logout(p_admin text)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+begin
+  delete from s1_admin_sessions where token_hash = s1_hash(p_admin);
+  return json_build_object('ok', true);
+end $$;
+
+-- Everything the dashboard shows: totals, players, waiting requests and codes.
+create or replace function public.s1_admin_dashboard(p_admin text)
+returns json language plpgsql stable security definer set search_path = public, extensions as $$
+declare
+  v_cards int;
+  v_out   json;
+begin
+  if not s1_admin_ok(p_admin) then
+    return json_build_object('ok', false, 'error', 'NO_ADMIN_SESSION');
+  end if;
+  select count(*) into v_cards from s1_cards;
+  with p as (
+    select a.id, a.username, s1_int(a.state -> 'total') as used, 5 + a.bonus as lim, a.bonus,
+           (select count(*) from jsonb_each(case when jsonb_typeof(a.state -> 'owned') = 'object'
+                                                 then a.state -> 'owned' else '{}'::jsonb end))::int as cards,
+           a.created_at, a.updated_at
+    from s1_accounts a
+  )
+  select json_build_object(
+    'ok', true,
+    'stats', json_build_object(
+      'players',       (select count(*) from p),
+      'active7',       (select count(*) from p where updated_at > now() - interval '7 days' and used > 0),
+      'packs_opened',  (select coalesce(sum(used), 0) from p),
+      'packs_left',    (select coalesce(sum(greatest(lim - used, 0)), 0) from p),
+      'packs_granted', (select coalesce(sum(bonus), 0) from p),
+      'full_booklets', (select count(*) from p where cards >= v_cards),
+      'card_count',    v_cards,
+      'codes_unused',  (select count(*) from s1_codes where used_at is null),
+      'codes_used',    (select count(*) from s1_codes where used_at is not null),
+      'pending',       (select count(*) from s1_requests where status = 'pending')),
+    'players', (select coalesce(json_agg(json_build_object(
+                  'username', username, 'used', used, 'limit', lim, 'left', greatest(lim - used, 0),
+                  'cards', cards, 'created_at', created_at, 'updated_at', updated_at)
+                  order by used desc, username), '[]'::json) from p),
+    'requests', (select coalesce(json_agg(json_build_object(
+                  'id', q.id, 'username', p.username, 'created_at', q.created_at,
+                  'used', p.used, 'limit', p.lim) order by q.created_at), '[]'::json)
+                 from s1_requests q join p on p.id = q.account_id where q.status = 'pending'),
+    'codes', (select coalesce(json_agg(c order by c.used_at is not null, c.created_at desc), '[]'::json)
+              from (select code, packs, created_at, used_by_name, used_at
+                    from s1_codes order by used_at is not null, created_at desc limit 300) c)
+  ) into v_out;
+  return v_out;
+end $$;
+
+-- Make new one-time codes (10 characters, no look-alike letters).
+create or replace function public.s1_admin_new_codes(p_admin text, p_count int, p_packs int)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare
+  v_alpha text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  v_bytes bytea;
+  v_code  text;
+  v_codes text[] := '{}';
+  v_n     int := least(greatest(coalesce(p_count, 1), 1), 50);
+  v_packs int := least(greatest(coalesce(p_packs, 6), 1), 100);
+begin
+  if not s1_admin_ok(p_admin) then
+    return json_build_object('ok', false, 'error', 'NO_ADMIN_SESSION');
+  end if;
+  while coalesce(array_length(v_codes, 1), 0) < v_n loop
+    v_bytes := gen_random_bytes(10);
+    v_code := '';
+    for i in 0..9 loop
+      v_code := v_code || substr(v_alpha, get_byte(v_bytes, i) % 32 + 1, 1);
+    end loop;
+    begin
+      insert into s1_codes (code, packs) values (v_code, v_packs);
+      v_codes := v_codes || v_code;
+    exception when unique_violation then null;
+    end;
+  end loop;
+  return json_build_object('ok', true, 'codes', v_codes, 'packs', v_packs);
+end $$;
+
+-- Delete a code that has not been used yet (for example one sent to the wrong person).
+create or replace function public.s1_admin_delete_code(p_admin text, p_code text)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if not s1_admin_ok(p_admin) then
+    return json_build_object('ok', false, 'error', 'NO_ADMIN_SESSION');
+  end if;
+  delete from s1_codes where code = p_code and used_at is null;
+  return json_build_object('ok', found);
+end $$;
+
+-- Give a player extra packs directly (a negative number takes packs away).
+create or replace function public.s1_admin_grant(p_admin text, p_username text, p_packs int)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if not s1_admin_ok(p_admin) then
+    return json_build_object('ok', false, 'error', 'NO_ADMIN_SESSION');
+  end if;
+  if p_packs is null or p_packs = 0 or abs(p_packs) > 1000 then
+    return json_build_object('ok', false, 'error', 'BAD_PACKS');
+  end if;
+  update s1_accounts set bonus = greatest(bonus + p_packs, 0)
+  where username_key = lower(btrim(coalesce(p_username, '')));
+  if not found then
+    return json_build_object('ok', false, 'error', 'NO_PLAYER');
+  end if;
+  return json_build_object('ok', true);
+end $$;
+
+-- Answer a request: grant it (adds packs) or decline it.
+create or replace function public.s1_admin_decide(p_admin text, p_request bigint, p_grant boolean, p_packs int)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare
+  v_account uuid;
+  v_packs   int := least(greatest(coalesce(p_packs, 6), 1), 1000);
+begin
+  if not s1_admin_ok(p_admin) then
+    return json_build_object('ok', false, 'error', 'NO_ADMIN_SESSION');
+  end if;
+  update s1_requests set status = case when p_grant then 'granted' else 'declined' end, decided_at = now()
+  where id = p_request and status = 'pending' returning account_id into v_account;
+  if not found then
+    return json_build_object('ok', false, 'error', 'NO_REQUEST');
+  end if;
+  if p_grant then
+    update s1_accounts set bonus = bonus + v_packs where id = v_account;
+  end if;
+  return json_build_object('ok', true);
+end $$;
+
+-- ---------------------------------------------------------------- permissions
+
+-- The old "save whatever the browser sends" function is gone: packs are opened by s1_open now.
+drop function if exists public.s1_save(text, jsonb);
+
+-- Helpers: never callable through the API.
 revoke execute on function
-  public.s1_signup(text, text), public.s1_login(text, text), public.s1_session(text),
-  public.s1_save(text, jsonb), public.s1_logout(text)
+  public.s1_int(jsonb), public.s1_hash(text), public.s1_account_by_token(text),
+  public.s1_account_json(public.s1_accounts), public.s1_admin_ok(text), public.s1_admin_set_password(text)
+from public, anon, authenticated;
+
+-- What the game and the admin page may call.
+revoke execute on function
+  public.s1_signup(text, text), public.s1_login(text, text), public.s1_session(text), public.s1_logout(text),
+  public.s1_open(text), public.s1_reset(text), public.s1_redeem(text, text), public.s1_request(text),
+  public.s1_leaderboard(),
+  public.s1_admin_login(text), public.s1_admin_logout(text), public.s1_admin_dashboard(text),
+  public.s1_admin_new_codes(text, int, int), public.s1_admin_delete_code(text, text),
+  public.s1_admin_grant(text, text, int), public.s1_admin_decide(text, bigint, boolean, int)
 from public;
 grant execute on function
-  public.s1_signup(text, text), public.s1_login(text, text), public.s1_session(text),
-  public.s1_save(text, jsonb), public.s1_logout(text)
+  public.s1_signup(text, text), public.s1_login(text, text), public.s1_session(text), public.s1_logout(text),
+  public.s1_open(text), public.s1_reset(text), public.s1_redeem(text, text), public.s1_request(text),
+  public.s1_leaderboard(),
+  public.s1_admin_login(text), public.s1_admin_logout(text), public.s1_admin_dashboard(text),
+  public.s1_admin_new_codes(text, int, int), public.s1_admin_delete_code(text, text),
+  public.s1_admin_grant(text, text, int), public.s1_admin_decide(text, bigint, boolean, int)
 to anon, authenticated;
 
 -- Make the API notice the new functions straight away.

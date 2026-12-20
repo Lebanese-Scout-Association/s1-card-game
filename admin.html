@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ace of Leaders · Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a1210;--panel:#13211b;--line:rgba(255,255,255,.09);--ink:#f7efe9;--mute:#b4bfae;--gold:#f0b429;--orange:#ff6b2c;--rare:#4cc3ff;--good:#9be7a8;--bad:#ffb4a8}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Oswald,Impact,sans-serif;font-weight:600;margin:0}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:10;background:rgba(8,17,13,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;min-height:64px;padding-top:8px;padding-bottom:8px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:700 18px Oswald,sans-serif;color:#1a0f00;background:linear-gradient(140deg,#ffd76a,#f0b429 45%,#ff6b2c)}
+.brand b{display:block;font:600 19px/1.1 Oswald,sans-serif}
+.brand small{color:var(--mute);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{background:linear-gradient(180deg,#ffcc4d,#f0b429);color:#1a0f00;border:0;border-radius:12px;padding:10px 18px;min-height:44px;font-weight:700;font-size:15px}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3)}
+.btn.small{min-height:36px;padding:6px 12px;font-size:14px;border-radius:10px}
+.btn.danger{background:transparent;color:var(--bad);box-shadow:inset 0 0 0 1.5px rgba(255,180,168,.5)}
+.btn:disabled{opacity:.45;cursor:default}
+main{padding:28px 0 60px;display:grid;gap:34px}
+section>h2{font-size:26px;margin-bottom:4px}
+section>.sub{color:var(--mute);margin:0 0 14px;font-size:15px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px}
+.tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.tile b{display:block;font:600 30px/1.1 Oswald,sans-serif;font-variant-numeric:tabular-nums}
+.tile span{color:var(--mute);font-size:14px}
+.tile.hot b{color:var(--gold)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th{font-size:13px;font-weight:600;color:var(--mute);text-align:left;padding:14px 14px 10px;white-space:nowrap}
+td{padding:10px 14px;border-top:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+td.num,th.num{text-align:right}
+td .mono,.mono{font-family:ui-monospace,Consolas,monospace;letter-spacing:.06em}
+.muted{color:var(--mute)}
+.empty{padding:22px 20px;color:var(--mute);margin:0}
+.give{display:flex;gap:6px;justify-content:flex-end}
+input[type=number],input[type=password],input[type=search]{color:var(--ink);background:rgba(0,0,0,.28);border:1.5px solid rgba(255,255,255,.16);border-radius:10px;padding:8px 10px;min-height:40px}
+input[type=number]{width:76px}
+.make{padding:18px 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:end}
+.make label{display:grid;gap:6px;font-size:14px;font-weight:600}
+.fresh{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin-top:14px}
+.qcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:10px;justify-items:center;text-align:center}
+.qcard canvas,.qcard img{width:100%;max-width:230px;height:auto;border-radius:12px;display:block}
+.qcard .btn{width:100%}
+.msg{min-height:1.4em;margin:8px 0 0;font-size:14px;color:var(--bad)}
+.msg.good{color:var(--good)}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:rgba(155,231,168,.16);color:var(--good)}
+.pill.used{background:rgba(255,255,255,.08);color:var(--mute)}
+/* login */
+.gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 20px}
+.gbox{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:28px 24px;display:grid;gap:14px;text-align:center}
+.gbox .logo{margin:0 auto}
+.gbox label{display:grid;gap:6px;font-size:14px;font-weight:600;text-align:left}
+.gbox input{width:100%;min-height:48px}
+.gbox .btn{width:100%;min-height:50px}
+.modal{position:fixed;inset:0;background:rgba(6,3,8,.82);display:none;place-items:center;z-index:30;padding:20px;overflow:auto}
+.modal.on{display:grid}
+.modal .qcard{max-width:300px;width:100%}
+@media(max-width:640px){.hm{display:none}}
+</style>
+</head>
+<body>
+<div class="gate" id="gate"><form class="gbox" id="gateForm">
+  <div class="logo">A</div>
+  <h1>Admin dashboard</h1>
+  <label>Admin password<input id="gatePass" type="password" autocomplete="current-password" required></label>
+  <p class="msg" id="gateMsg" role="alert"></p>
+  <button class="btn" id="gateGo" type="submit">Open dashboard</button>
+  <a class="muted" href="./">Back to the game</a>
+</form></div>
+
+<div id="app" hidden>
+<header><div class="wrap">
+  <div class="brand"><div class="logo">A</div><div><b>Ace of Leaders</b><small>Admin dashboard</small></div></div>
+  <div class="row"><span class="muted" id="stamp"></span><button class="btn ghost small" id="refresh" type="button">Refresh</button><button class="btn ghost small" id="out" type="button">Log out</button></div>
+</div></header>
+<main class="wrap">
+  <section aria-labelledby="hStats"><h2 id="hStats">Statistics</h2><p class="sub">Everyone starts with 5 packs. Codes and grants add more.</p>
+    <div class="tiles" id="tiles"></div></section>
+
+  <section aria-labelledby="hReq"><h2 id="hReq">Requests for more packs</h2><p class="sub">Players who ran out and asked. Granting adds 6 packs.</p>
+    <div class="panel tw" id="reqBox"></div></section>
+
+  <section aria-labelledby="hCodes"><h2 id="hCodes">One-time codes</h2><p class="sub">Each code works once, for one player. Share it as a QR code; the player scans it, uploads it, or types the code.</p>
+    <form class="panel make" id="makeForm">
+      <label>How many codes<input id="mkCount" type="number" min="1" max="50" value="1" required></label>
+      <label>Packs per code<input id="mkPacks" type="number" min="1" max="100" value="6" required></label>
+      <button class="btn" id="mkGo" type="submit">Make codes</button>
+    </form>
+    <p class="msg" id="codeMsg" role="status"></p>
+    <div class="fresh" id="fresh"></div>
+    <div class="panel tw" id="codeBox" style="margin-top:14px"></div></section>
+
+  <section aria-labelledby="hPlayers"><h2 id="hPlayers">Players</h2><p class="sub">Give packs straight to a player. A negative number takes packs away.</p>
+    <div class="row" style="margin-bottom:12px"><input id="find" type="search" placeholder="Find a player" aria-label="Find a player"></div>
+    <p class="msg" id="playMsg" role="status"></p>
+    <div class="panel tw" id="playBox"></div></section>
+</main>
+</div>
+
+<div class="modal" id="qrModal" role="dialog" aria-modal="true" aria-label="QR code"><div class="qcard" id="qrCard"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+// Same Supabase project as the game. The publishable key is meant to be public;
+// the admin password is checked by the database and is not in this file.
+const API={url:"https://zjkbuvwusriczvnftyzv.supabase.co",key:"sb_publishable_EYxcT0O5PgHu9HcA3svZsA_YaizPkhv"};
+const TKEY="s1-admin";
+const $=i=>document.getElementById(i);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=n=>(+n||0).toLocaleString("en");
+const when=t=>{if(!t)return "";const d=new Date(t);return isNaN(d)?"":d.toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})};
+const pretty=c=>c.length===10?c.slice(0,5)+"-"+c.slice(5):c;
+// Where players open the game. On the real site this is the folder admin.html sits in;
+// opened from a file or from a local test server, it falls back to the published game.
+const LIVE="https://saida01-code.github.io/s1-card-game/";
+const GAME=(()=>{try{if(/^https?:$/.test(location.protocol)&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))return new URL("./",location.href).href}catch(e){}return LIVE})();
+const gameLink=c=>GAME+"?code="+encodeURIComponent(c);
+let TOKEN="";try{TOKEN=sessionStorage.getItem(TKEY)||""}catch(e){}
+let DATA=null;
+
+async function rpc(fn,args){
+  const h={"Content-Type":"application/json",apikey:API.key};
+  if(API.key.startsWith("eyJ"))h.Authorization="Bearer "+API.key;
+  const r=await fetch(API.url.replace(/\/+$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify(args)});
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  return r.json();
+}
+// every admin call goes through here: a dead session sends you back to the password box
+async function admin(fn,args){
+  const r=await rpc(fn,Object.assign({p_admin:TOKEN},args||{}));
+  if(r&&r.error==="NO_ADMIN_SESSION"){signOut("Your session ended. Enter the password again.");throw new Error("session")}
+  return r;
+}
+const say=(id,t,good)=>{const m=$(id);m.textContent=t||"";m.classList.toggle("good",!!good)};
+
+function signOut(msg){
+  TOKEN="";try{sessionStorage.removeItem(TKEY)}catch(e){}
+  $("app").hidden=true;$("gate").hidden=false;say("gateMsg",msg||"");$("gatePass").value="";$("gatePass").focus();
+}
+const GATE_ERR={BAD_LOGIN:"Wrong password.",LOCKED:"Too many wrong tries. Wait 5 minutes, then try again.",NO_ADMIN:"No admin password has been set in the database yet."};
+$("gateForm").addEventListener("submit",async e=>{
+  e.preventDefault();const p=$("gatePass").value;if(!p)return;
+  $("gateGo").disabled=true;say("gateMsg","");
+  try{const r=await rpc("s1_admin_login",{p_password:p});
+    if(r.ok){TOKEN=r.token;try{sessionStorage.setItem(TKEY,TOKEN)}catch(e){}$("gatePass").value="";await openDash()}
+    else say("gateMsg",GATE_ERR[r.error]||"Something went wrong. Please try again.");
+  }catch(err){say("gateMsg","Can't reach the server. Check your connection and try again.")}
+  $("gateGo").disabled=false;
+});
+$("out").addEventListener("click",async()=>{try{await rpc("s1_admin_logout",{p_admin:TOKEN})}catch(e){}signOut("")});
+
+async function openDash(){
+  if(!await load())return;
+  $("gate").hidden=true;$("app").hidden=false;
+}
+async function load(){
+  $("refresh").disabled=true;
+  try{const r=await admin("s1_admin_dashboard");
+    if(r.ok){DATA=r;render();$("stamp").textContent="Updated "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});$("refresh").disabled=false;return true}
+  }catch(e){if(TOKEN)$("stamp").textContent="Couldn't refresh. Check your connection."}
+  $("refresh").disabled=false;return false;
+}
+$("refresh").addEventListener("click",load);
+setInterval(()=>{if(TOKEN&&!document.hidden&&!$("app").hidden)load()},60000);
+
+function render(){
+  const s=DATA.stats;
+  $("tiles").innerHTML=[
+    ["Players",s.players],["Played this week",s.active7],["Packs opened",s.packs_opened],["Packs left to open",s.packs_left],
+    ["Extra packs given",s.packs_granted],["Full booklets",s.full_booklets],["Codes not used yet",s.codes_unused],["Codes used",s.codes_used],
+    ["Requests waiting",s.pending,s.pending>0]
+  ].map(t=>`<div class="tile${t[2]?" hot":""}"><b>${num(t[1])}</b><span>${t[0]}</span></div>`).join("");
+
+  $("reqBox").innerHTML=DATA.requests.length?`<table><thead><tr><th scope="col">Player</th><th scope="col" class="num">Opened</th><th scope="col" class="num">Limit</th><th scope="col" class="hm">Asked</th><th scope="col"><span class="muted">Answer</span></th></tr></thead><tbody>`+
+    DATA.requests.map(q=>`<tr><td><b>${esc(q.username)}</b></td><td class="num">${num(q.used)}</td><td class="num">${num(q.limit)}</td><td class="hm muted">${when(q.created_at)}</td><td><div class="row"><button class="btn small" data-req="${q.id}" data-grant="1" type="button">Give 6 packs</button><button class="btn small danger" data-req="${q.id}" data-grant="0" type="button">Decline</button></div></td></tr>`).join("")+`</tbody></table>`
+    :`<p class="empty">No requests waiting.</p>`;
+
+  $("codeBox").innerHTML=DATA.codes.length?`<table><thead><tr><th scope="col">Code</th><th scope="col" class="num">Packs</th><th scope="col">Status</th><th scope="col" class="hm">Made</th><th scope="col"><span class="muted">Actions</span></th></tr></thead><tbody>`+
+    DATA.codes.map(c=>`<tr><td class="mono">${esc(pretty(c.code))}</td><td class="num">${num(c.packs)}</td><td>${c.used_at?`<span class="pill used">Used</span> <span class="muted">${esc(c.used_by_name||"deleted player")} · ${when(c.used_at)}</span>`:`<span class="pill">Not used</span>`}</td><td class="hm muted">${when(c.created_at)}</td><td>${c.used_at?"":`<div class="row"><button class="btn small ghost" data-qr="${esc(c.code)}" data-packs="${+c.packs}" type="button">Show QR</button><button class="btn small danger" data-del="${esc(c.code)}" type="button">Delete</button></div>`}</td></tr>`).join("")+`</tbody></table>`
+    :`<p class="empty">No codes yet. Make one above.</p>`;
+  renderPlayers();
+}
+function renderPlayers(){
+  const f=$("find").value.trim().toLowerCase(),list=DATA.players.filter(p=>!f||String(p.username).toLowerCase().includes(f));
+  $("playBox").innerHTML=list.length?`<table><thead><tr><th scope="col">Player</th><th scope="col" class="num">Cards</th><th scope="col" class="num">Opened</th><th scope="col" class="num hm">Limit</th><th scope="col" class="num">Left</th><th scope="col" class="hm">Last played</th><th scope="col" class="num"><span class="muted">Give packs</span></th></tr></thead><tbody>`+
+    list.map(p=>`<tr><td><b>${esc(p.username)}</b></td><td class="num">${num(p.cards)}/${num(DATA.stats.card_count)}</td><td class="num">${num(p.used)}</td><td class="num hm">${num(p.limit)}</td><td class="num">${num(p.left)}</td><td class="hm muted">${p.used?when(p.updated_at):"Not yet"}</td><td><div class="give"><input type="number" value="6" min="-1000" max="1000" aria-label="Packs to give ${esc(p.username)}"><button class="btn small" data-give="${esc(p.username)}" type="button">Give</button></div></td></tr>`).join("")+`</tbody></table>`
+    :`<p class="empty">${DATA.players.length?"No player matches that search.":"No players yet."}</p>`;
+}
+$("find").addEventListener("input",renderPlayers);
+
+// ---- actions ----
+$("reqBox").addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-req]");if(!b)return;b.disabled=true;
+  try{await admin("s1_admin_decide",{p_request:+b.dataset.req,p_grant:b.dataset.grant==="1",p_packs:6})}catch(err){}
+  load();
+});
+$("playBox").addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-give]");if(!b)return;
+  const n=Math.trunc(+b.parentNode.querySelector("input").value);
+  if(!n||Math.abs(n)>1000){say("playMsg","Enter a number of packs between -1000 and 1000, not 0.");return}
+  b.disabled=true;
+  try{const r=await admin("s1_admin_grant",{p_username:b.dataset.give,p_packs:n});
+    say("playMsg",r.ok?`${n>0?"Gave":"Took"} ${Math.abs(n)} pack${Math.abs(n)===1?"":"s"} ${n>0?"to":"from"} ${b.dataset.give}.`:"That didn't work. Refresh and try again.",r.ok);
+  }catch(err){say("playMsg","Can't reach the server. Check your connection and try again.")}
+  load();
+});
+$("makeForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const n=Math.min(50,Math.max(1,Math.trunc(+$("mkCount").value)||1)),k=Math.min(100,Math.max(1,Math.trunc(+$("mkPacks").value)||6));
+  $("mkGo").disabled=true;say("codeMsg","");
+  let r=null;
+  try{r=await admin("s1_admin_new_codes",{p_count:n,p_packs:k})}
+  catch(err){say("codeMsg","Can't reach the server. Check your connection and try again.")}
+  if(r&&r.ok){
+    say("codeMsg",`${r.codes.length} code${r.codes.length===1?"":"s"} made. Share each one with one player.`,true);
+    const box=$("fresh");
+    r.codes.forEach(c=>{try{box.prepend(qrCard(c,r.packs))}catch(err){say("codeMsg","The codes were made, but their QR cards couldn't be shown. Use Show QR in the list below.")}});
+    load();
+  }else if(r)say("codeMsg","That didn't work. Please try again.");
+  $("mkGo").disabled=false;
+});
+$("codeBox").addEventListener("click",async e=>{
+  const q=e.target.closest("button[data-qr]"),d=e.target.closest("button[data-del]");
+  if(q){const m=$("qrModal"),card=qrCard(q.dataset.qr,+q.dataset.packs,true);m.replaceChild(card,m.firstElementChild);m.classList.add("on")}
+  if(d){d.disabled=true;try{await admin("s1_admin_delete_code",{p_code:d.dataset.del})}catch(err){}
+    document.querySelectorAll(`#fresh [data-code="${d.dataset.del}"]`).forEach(x=>x.remove());load()}
+});
+$("qrModal").addEventListener("click",e=>{if(e.target===$("qrModal")||e.target.closest("[data-close]"))$("qrModal").classList.remove("on")});
+addEventListener("keydown",e=>{if(e.key==="Escape")$("qrModal").classList.remove("on")});
+
+// ---- QR codes ----
+// The QR code holds a link to the game with the code in it, so a phone camera opens the game and uses the code.
+function drawQR(code,packs){
+  const cv=document.createElement("canvas"),W=720,H=900;cv.width=W;cv.height=H;
+  const cx=cv.getContext("2d");
+  cx.fillStyle="#fff";cx.fillRect(0,0,W,H);
+  cx.fillStyle="#13211b";cx.fillRect(0,0,W,120);
+  cx.fillStyle="#f0b429";cx.font="600 46px Oswald, Impact, sans-serif";cx.textAlign="center";cx.textBaseline="middle";
+  cx.fillText("ACE OF LEADERS",W/2,62);
+  if(typeof qrcode!=="function")throw new Error("QR library missing");
+  const q=qrcode(0,"M");q.addData(gameLink(code));q.make();
+  const n=q.getModuleCount(),size=560,cell=Math.floor(size/(n+2)),real=cell*n,x0=Math.round((W-real)/2),y0=150+Math.round((size-real)/2);
+  cx.fillStyle="#0a1210";
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))cx.fillRect(x0+c*cell,y0+r*cell,cell,cell);
+  cx.fillStyle="#13211b";cx.font="700 44px Inter, system-ui, sans-serif";
+  cx.fillText(`+${packs} pack${packs===1?"":"s"}`,W/2,760);
+  cx.font="600 34px ui-monospace, Consolas, monospace";cx.fillText(pretty(code),W/2,815);
+  cx.fillStyle="#5b665c";cx.font="500 24px Inter, system-ui, sans-serif";cx.fillText("Scan in the game · works once",W/2,862);
+  return cv;
+}
+const toBlob=cv=>new Promise(res=>cv.toBlob(res,"image/png"));
+function qrCard(code,packs,closable){
+  const el=document.createElement("div");el.className="qcard";el.dataset.code=code;
+  let cv=null;
+  try{cv=drawQR(code,packs);cv.setAttribute("role","img");cv.setAttribute("aria-label","QR code for "+pretty(code));el.appendChild(cv)}
+  catch(e){const p=document.createElement("p");p.className="msg";p.textContent="The QR picture couldn't be drawn. The code still works when typed.";el.appendChild(p)}
+  const text=`Ace of Leaders: here are ${packs} extra pack${packs===1?"":"s"} for you. Open this link, or scan the QR code in the game. It works once.\n${gameLink(code)}\nCode: ${pretty(code)}`;
+  el.insertAdjacentHTML("beforeend",`<div><b class="mono">${esc(pretty(code))}</b><div class="muted">+${+packs} pack${+packs===1?"":"s"} · one use</div></div>
+    <button class="btn" data-act="share" type="button">Share on WhatsApp</button>
+    <button class="btn ghost" data-act="save" type="button"${cv?"":" disabled"}>Download QR</button>
+    <button class="btn ghost" data-act="copy" type="button">Copy link</button>${closable?`<button class="btn ghost" data-close type="button">Close</button>`:""}`);
+  el.addEventListener("click",async e=>{
+    const b=e.target.closest("button[data-act]");if(!b)return;const act=b.dataset.act,name=`ace-of-leaders-${code}.png`;
+    if(act==="copy"){try{await navigator.clipboard.writeText(gameLink(code));b.textContent="Link copied"}catch(err){b.textContent="Couldn't copy"}setTimeout(()=>b.textContent="Copy link",1800);return}
+    const blob=cv?await toBlob(cv):null;
+    if(act==="save"&&blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return}
+    if(act==="share"){
+      // phones: the share sheet sends the QR picture itself (pick WhatsApp). Elsewhere: WhatsApp opens with the link.
+      const file=blob?new File([blob],name,{type:"image/png"}):null;
+      if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+        try{await navigator.share({files:[file],text});return}catch(err){if(err&&err.name==="AbortError")return}
+      }
+      window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener");
+    }
+  });
+  return el;
+}
+
+if(TOKEN)openDash().then(()=>{if($("app").hidden)$("gate").hidden=false});
+}
+</script>
+</body>
+</html>

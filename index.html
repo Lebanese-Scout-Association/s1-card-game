@@ -233,6 +233,10 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 .tabbar button{flex:1 1 0;max-width:180px;display:grid;justify-items:center;gap:3px;padding:9px 4px 8px;min-height:66px;background:none;border:0;color:var(--mute);font-size:12px;font-weight:600}
 .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabbar button.on{color:var(--gold)}
+.tabbar button.qr{color:var(--ink)}
+.tabbar .qi{width:50px;height:50px;margin-top:-24px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#ffcc4d,#f0b429);color:#1a0f00;box-shadow:0 0 0 5px #0a130f,0 8px 18px rgba(0,0,0,.5)}
+.tabbar button.qr.on .qi{box-shadow:0 0 0 5px #0a130f,0 0 0 7px var(--gold),0 8px 18px rgba(0,0,0,.5)}
+.codepage{max-width:440px;margin:0 auto;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:24px}
 .tabbar button:focus-visible{outline-offset:-4px}
 body.locked .tabbar{display:none}
 .setgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
@@ -303,8 +307,8 @@ body.locked .auth{display:grid;place-items:center}
   html,body{height:100%}
   body{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-bottom:0;overflow:hidden}
   header{position:relative;flex:none}
-  .tabbar{position:static;flex:none}
-  .tabbar button{min-height:58px;padding:7px 4px 6px}
+  .tabbar{position:relative;flex:none}
+  .tabbar button{min-height:58px;padding:7px 2px 6px;font-size:11px;min-width:0}
   .page.on{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
   .wrap{padding:0 14px}
   header .wrap{flex-wrap:nowrap;gap:10px;min-height:52px}
@@ -325,9 +329,8 @@ body.locked .auth{display:grid;place-items:center}
   .info p{font-size:13px;line-height:1.4;margin:0 0 10px;max-width:none}
   .info #desc:empty{display:none}
   .tag{font-size:12px;padding:3px 10px;margin:0 6px 6px 0}
-  .info .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .info .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
   .info .row .btn{padding:8px 8px;min-height:46px;font-size:14px;line-height:1.15;border-radius:12px}
-  .info .row .btn:not([hidden]):last-child:nth-child(odd),.info .row #askBtn{grid-column:1/-1}
   .info .more{margin:8px 0 0;font-size:13px}
   .odds{margin-top:10px;padding-top:8px;gap:0}
   .odds .oh,.ob{display:none}
@@ -367,6 +370,8 @@ body.locked .auth{display:grid;place-items:center}
   .lb .nm span{max-width:46vw}
   .lbsub{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-top:1px}
   .lbnote{padding:20px 16px}
+  .codepage{padding:16px;border-radius:18px}.cbox h2{font-size:24px}
+  .cam video{aspect-ratio:auto;height:min(78vw,34vh);height:min(78vw,34dvh)}
   .setgrid{gap:10px}
   .setcard{padding:14px;gap:8px;border-radius:16px}
   .setcard h3{font-size:17px}.setcard p{font-size:14px;line-height:1.4}
@@ -425,7 +430,6 @@ body.locked .auth{display:grid;place-items:center}
     <div class="row">
       <button class="btn ghost" id="openBtn">Open it for me</button>
       <button class="btn ghost" id="againBtn" hidden>Next pack</button>
-      <button class="btn ghost" id="codeBtn" type="button">Add packs with a code</button>
       <button class="btn ghost" id="askBtn" type="button" hidden>Ask the admin for more</button>
     </div>
     <p class="more" id="moreNote" aria-live="polite"></p>
@@ -466,27 +470,28 @@ body.locked .auth{display:grid;place-items:center}
   <div class="bookhead"><div><h2>Settings</h2><p class="sub">Your account, your packs and your booklet.</p></div></div>
   <div class="setgrid">
     <div class="setcard"><h3>Account</h3><p>Logged in as <b id="who"></b></p><button class="btn ghost" id="outBtn" type="button">Log out</button></div>
-    <div class="setcard"><h3>Packs</h3><p id="setPacks"></p><button class="btn ghost" id="setCode" type="button">Add packs with a code</button></div>
+    <div class="setcard"><h3>Packs</h3><p id="setPacks"></p></div>
     <div class="setcard"><h3>Booklet</h3><p id="setBook"></p><button class="btn ghost" id="resetBtn" type="button">Start a new booklet</button></div>
   </div>
 </div></section>
 
+<section class="book page" data-page="code" id="codeBox" aria-labelledby="codeH"><div class="wrap"><div class="cbox codepage">
+  <h2 id="codeH">Add packs with a code</h2>
+  <p class="csub">Scan the QR code the admin gave you. Each code works once and adds packs to your account.</p>
+  <div class="cam" id="cam" hidden><video id="camVid" playsinline muted></video><button class="btn ghost" id="camStop" type="button">Stop camera</button></div>
+  <div class="row" id="codeActs"><button class="btn" id="scanBtn" type="button">Scan QR code</button></div>
+  <form id="codeForm" class="cform"><label class="fld">Or type the code<input id="codeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="300" placeholder="ABCDE-FGHJK"></label><p class="aerr" id="codeMsg" role="status"></p><button class="btn ghost" type="submit" id="codeGo">Use code</button></form>
+</div></div></section>
+
 <nav class="tabbar" aria-label="Pages">
   <button type="button" data-tab="packs" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M6 8h12M12 12.5v4M10 14.5h4"/></svg>Packs</button>
   <button type="button" data-tab="book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"/></svg>Booklet</button>
+  <button type="button" data-tab="code" class="qr"><span class="qi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18v2M18 18h2v2"/></svg></span>Code</button>
   <button type="button" data-tab="board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 3.5M16 6h3a3 3 0 0 1-3 3.5M12 13v4M8.5 20h7M10 17h4"/></svg>Leaderboard</button>
   <button type="button" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>Settings</button>
 </nav>
 
 <div class="modal" id="view" role="dialog" aria-modal="true" aria-label="Card"><div class="box"><img id="viewImg" alt=""><p id="viewTxt"></p><button class="btn" data-close>Close</button></div></div>
-<div class="modal" id="codeBox" role="dialog" aria-modal="true" aria-labelledby="codeH"><div class="box cbox">
-  <h2 id="codeH">Add packs with a code</h2>
-  <p class="csub">Each code works once and adds packs to your account.</p>
-  <div class="cam" id="cam" hidden><video id="camVid" playsinline muted></video><button class="btn ghost" id="camStop" type="button">Stop camera</button></div>
-  <div class="row" id="codeActs"><button class="btn" id="scanBtn" type="button">Scan QR code</button><button class="btn ghost" id="upBtn" type="button">Upload QR picture</button><input id="qrFile" type="file" accept="image/*" hidden></div>
-  <form id="codeForm" class="cform"><label class="fld">Or type the code<input id="codeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="300" placeholder="ABCDE-FGHJK"></label><p class="aerr" id="codeMsg" role="status"></p><button class="btn ghost" type="submit" id="codeGo">Use code</button></form>
-  <button class="btn ghost" data-close type="button">Close</button>
-</div></div>
 <div class="modal" id="confirm"role="dialog" aria-modal="true" aria-label="Start over"><div class="box"><p><b>Start a new booklet?</b><br>All your collected cards will be cleared. You don't get your packs back: the ones you have opened still count.</p><p class="aerr" id="resetMsg" role="alert"></p><div class="row" style="justify-content:center"><button class="btn" id="yesReset">Clear booklet</button><button class="btn ghost" data-close>Keep it</button></div></div></div>
 
 <script>
@@ -549,13 +554,13 @@ const CARDS=[
  {id:50,name:"Ch. Abdulrahman El Iskandarani",role:"Assistant Rovers Leader · Saida 6",r:3}];
 // weights follow the odds printed on the cards: legendary 1/24, rare 2/24, common 3/24 (per card)
 const W={1:1,2:2,3:3};
-// booklet: two trees. Saida 1: the legendary leader at the top, then one branch per unit (by shoulder-stripe colour, rare cards first)
-const TREE={title:"Saida 1 group",id:16,unit:"Legend",top:1,kids:[
+// booklet trees. Saida 1: the group leader (card 33, also in the council tree) at the top, the legendary leader under her, then one branch per unit (by shoulder-stripe colour, rare cards first)
+const TREE={title:"Saida 1 group",id:33,unit:"Group Leader",top:1,kids:[{id:16,unit:"Legend",kids:[
  {unit:"Boy Scouts & Girl Scouts",dot:"#2fa84f",ids:[1,10,8,11,14,19]},
  {unit:"Cubs",dot:"#f2d21b",ids:[18,2,4,13]},
  {unit:"Rovers & Pioneers",dot:"#e0262b",ids:[9,21,5,6,7]},
  {unit:"Beavers",dot:"#f2a7bf",ids:[3,20]},
- {unit:"Administration",dot:"#9a8f95",ids:[12,15,17]}]};
+ {unit:"Administration",dot:"#9a8f95",ids:[12,15,17]}]}]};
 // South District council: commissioner, then deputy, then the four teams
 const TREE2={title:"South District council 2026–27",id:22,unit:"Commissioner",top:1,kids:[
  {unit:"Deputy",id:23,kids:[
@@ -612,10 +617,9 @@ function renderDaily(){
   const n=left(),out=n<=0;
   $("left").innerHTML=`${n} pack${n===1?"":"s"}<span class="cw"> left</span>`;
   $("pack").disabled=busy||out||revealed;$("openBtn").disabled=busy||out;
-  $("resetBtn").disabled=busy;$("setCode").disabled=busy;
-  $("moreNote").textContent=out&&!busy?(PENDING?"You're out of packs. Your request is with the admin.":"You're out of packs. Use a code, or ask the admin for more."):"";
+  $("resetBtn").disabled=busy;
+  $("moreNote").textContent=out&&!busy?(PENDING?"You're out of packs. Your request is with the admin.":"You're out of packs. Scan a code, or ask the admin for more."):"";
   $("askBtn").hidden=!out||busy;$("askBtn").disabled=PENDING;$("askBtn").textContent=PENDING?"Request sent":"Ask the admin for more";
-  $("codeBtn").disabled=busy;
   $("setPacks").textContent=`${n} pack${n===1?"":"s"} left to open · ${S.total||0} opened so far`+(PENDING?" · Your request is with the admin":"");
 }
 function renderBook(fresh){
@@ -970,7 +974,7 @@ function resetStage(){
   if(left()>0){$("title").textContent="Ready for the next pack";
     $("desc").textContent="Swipe across the pack to tear it, then hold the card. Keep going to find the rare and legendary leaders."}
   else{$("title").textContent="You're out of packs";$("badge").textContent="No packs left";
-    $("desc").textContent="Everyone starts with 5 packs. A code from the admin adds more: scan its QR code, upload it, or type it in."}
+    $("desc").textContent="Everyone starts with 5 packs. A code from the admin adds more: scan its QR code from the Code button below, or type it in."}
   PK.animate([{transform:"translateY(240px) scale(.8)",opacity:0},{transform:"none",opacity:1}],{duration:500,easing:"cubic-bezier(.2,1.3,.4,1)"});
   renderDaily();prepNext();
 }
@@ -997,7 +1001,7 @@ $("yesReset").addEventListener("click",async()=>{
 window.claude?.hot?.snapshot?.(()=>S);
 
 // ---- codes ----
-// A one-time code from the admin adds packs. It can be typed, scanned with the camera, read from a picture,
+// A one-time code from the admin adds packs. It can be scanned with the camera, typed,
 // or arrive in the page address (the QR code holds a link like …/?code=ABCDEFGHJK).
 // The code is kept for this browser tab until the server has answered, so a reload or a dropped connection doesn't lose it.
 let urlCode="";const CKEY="s1-code";
@@ -1008,7 +1012,7 @@ const CODE_ERR={BAD_CODE:"That code isn't valid. Check it and try again.",CODE_U
 const codeMsg=(t,good)=>{const m=$("codeMsg");m.textContent=t||"";m.classList.toggle("good",!!good)};
 const parseCode=t=>{t=String(t||"").trim();if(/^https?:\/\//i.test(t)){try{t=new URL(t).searchParams.get("code")||""}catch(e){t=""}}return t.toUpperCase().replace(/[^A-Z0-9]/g,"")};
 let codeBusy=false;
-function openCode(){if(busy)return;codeMsg("");$("codeBox").classList.add("on")}
+function openCode(){codeMsg("");showTab("code")}
 async function redeem(raw){
   if(!AUTH)return;
   if(codeBusy){codeMsg("Still checking the last code. Try again in a moment.");return}
@@ -1047,13 +1051,13 @@ function stopCam(){
 async function startCam(){
   if(camStarting||camStream)return;   // a second tap must not open a second camera
   codeMsg("");
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){codeMsg("This browser can't open the camera. Upload a picture of the QR code instead.");return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){codeMsg("This browser can't open the camera. Type the code instead.");return}
   camStarting=true;$("scanBtn").disabled=true;
   let jsQR,st=null;
   try{
     try{jsQR=await loadJsQR()}catch(e){codeMsg("The scanner couldn't load. Check your connection, or type the code.");return}
     try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false})}
-    catch(e){codeMsg("The camera is blocked. Allow camera access, or upload a picture of the QR code.");return}
+    catch(e){codeMsg("The camera is blocked. Allow camera access, or type the code.");return}
   }finally{camStarting=false;$("scanBtn").disabled=false}
   // the dialog was closed, or the page hidden, while the camera was starting: let go of it
   if(!$("codeBox").classList.contains("on")||document.hidden){st.getTracks().forEach(t=>t.stop());return}
@@ -1068,21 +1072,14 @@ async function startCam(){
     camRaf=requestAnimationFrame(tick)};
   camRaf=requestAnimationFrame(tick);
 }
-async function readFile(f){
-  if(!f)return;codeMsg("Reading the picture…",true);
-  let jsQR;try{jsQR=await loadJsQR()}catch(e){codeMsg("The scanner couldn't load. Check your connection, or type the code.");return}
-  try{const bmp=await createImageBitmap(f);let txt="";
-    for(const m of [1000,600,1600]){txt=readQR(jsQR,bmp,bmp.width,bmp.height,m);if(txt)break}
-    if(txt)redeem(txt);else codeMsg("No QR code found in that picture. Try a sharper or closer one.");
-  }catch(e){codeMsg("That picture couldn't be opened. Try another one.")}
-}
 // ---- pages: the bottom bar switches between Packs, Booklet, Leaderboard and Settings ----
-const TABS=["packs","book","board","settings"];let bookCentred=false;
+const TABS=["packs","book","code","board","settings"];let bookCentred=false;
 function showTab(t){
   if(!TABS.includes(t))t="packs";
   document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.dataset.page===t));
   document.querySelectorAll(".tabbar button").forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   try{sessionStorage.setItem("s1-tab",t)}catch(e){}
+  if(t!=="code")stopCam();   // leaving the Code page lets go of the camera
   scrollTo(0,0);
   document.querySelectorAll(".page.on").forEach(p=>{p.scrollTop=0});
   if(t==="book"){fitGrid();if(!bookCentred&&$("pages").offsetParent){const pg=$("pages");pg.scrollLeft=(pg.scrollWidth-pg.clientWidth)/2;bookCentred=true}}
@@ -1110,15 +1107,11 @@ $("viewBtn").addEventListener("click",()=>setView(BK.dataset.view==="grid"?"tree
 const fitPack=()=>{const h=AR.clientHeight;if(h)AR.style.setProperty("--z",Math.max(.5,Math.min(1,h/404)).toFixed(3))};
 if(window.ResizeObserver)new ResizeObserver(fitPack).observe(AR);
 addEventListener("resize",()=>{fitPack();fitGrid()});
-$("setCode").addEventListener("click",openCode);
-$("codeBtn").addEventListener("click",openCode);
 $("scanBtn").addEventListener("click",startCam);
 $("camStop").addEventListener("click",()=>{stopCam();codeMsg("")});
 // the camera is let go when the page goes to the background
 const camOff=()=>{if(camStream){stopCam();codeMsg("")}};
 document.addEventListener("visibilitychange",()=>{if(document.hidden)camOff()});addEventListener("pagehide",camOff);
-$("upBtn").addEventListener("click",()=>$("qrFile").click());
-$("qrFile").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";readFile(f)});
 $("codeForm").addEventListener("submit",e=>{e.preventDefault();redeem($("codeIn").value)});
 $("askBtn").addEventListener("click",async()=>{
   if(PENDING||!AUTH)return;$("askBtn").disabled=true;

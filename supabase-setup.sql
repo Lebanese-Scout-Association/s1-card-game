@@ -242,7 +242,8 @@ begin
   if v_total >= 5 + a.bonus then
     return (s1_account_json(a) || jsonb_build_object('ok', false, 'error', 'NO_PACKS'))::json;
   end if;
-  select c.id into v_card from s1_cards c order by -ln(1.0 - random()) / (4 - c.r) limit 1;
+  -- the smallest key wins, and a card wins in proportion to the number it is divided by: its weight, r
+  select c.id into v_card from s1_cards c order by -ln(1.0 - random()) / c.r limit 1;
   v_owned := case when jsonb_typeof(a.state -> 'owned') = 'object' then a.state -> 'owned' else '{}'::jsonb end;
   v_owned := v_owned || jsonb_build_object(v_card::text, s1_int(v_owned -> v_card::text) + 1);
   update s1_accounts
@@ -437,9 +438,14 @@ begin
   return json_build_object('ok', found);
 end $$;
 
--- Give a player extra packs directly (a negative number takes packs away).
+-- Give a player extra packs directly (a negative number takes extra packs away; the 5 starting packs stay).
+-- "applied" in the answer is the change that was really made.
 create or replace function public.s1_admin_grant(p_admin text, p_username text, p_packs int)
 returns json language plpgsql security definer set search_path = public, extensions as $$
+declare
+  v_id  uuid;
+  v_old int;
+  v_new int;
 begin
   if not s1_admin_ok(p_admin) then
     return json_build_object('ok', false, 'error', 'NO_ADMIN_SESSION');
@@ -447,12 +453,14 @@ begin
   if p_packs is null or p_packs = 0 or abs(p_packs) > 1000 then
     return json_build_object('ok', false, 'error', 'BAD_PACKS');
   end if;
-  update s1_accounts set bonus = greatest(bonus + p_packs, 0)
-  where username_key = lower(btrim(coalesce(p_username, '')));
+  select id, bonus into v_id, v_old from s1_accounts
+  where username_key = lower(btrim(coalesce(p_username, ''))) for update;
   if not found then
     return json_build_object('ok', false, 'error', 'NO_PLAYER');
   end if;
-  return json_build_object('ok', true);
+  v_new := greatest(v_old + p_packs, 0);
+  update s1_accounts set bonus = v_new where id = v_id;
+  return json_build_object('ok', true, 'applied', v_new - v_old);
 end $$;
 
 -- Answer a request: grant it (adds packs) or decline it.

@@ -61,8 +61,9 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justif
 @keyframes blink{0%,40%{opacity:.1}100%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.camp *{animation:none!important}}
 .stage .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:36px;align-items:center}
-@media(max-width:820px){.stage .wrap{grid-template-columns:minmax(0,1fr)}.arena{height:440px}}
+@media(max-width:820px){.stage .wrap{grid-template-columns:minmax(0,1fr)}}
 .arena{height:500px;display:grid;place-items:center;position:relative;perspective:1200px}
+@media(max-width:820px){.arena{height:440px}}
 .arena::after{content:"";position:absolute;bottom:22px;left:50%;width:260px;height:30px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);z-index:0}
 .pack{width:250px;height:360px;border-radius:20px;position:relative;z-index:1;border:0;padding:0;color:#1a0f00;overflow:hidden;
  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%) -260px 0/220% 100% no-repeat,linear-gradient(160deg,#ffe28a 0%,#f0b429 35%,#e0861c 70%,#ff6b2c 100%);
@@ -137,9 +138,9 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justif
 .pack.leak::before{content:"";position:absolute;left:-10%;right:-10%;top:42px;height:8px;background:#fff;box-shadow:0 0 24px 8px #fff,0 0 60px 20px rgba(255,226,138,.9);z-index:3;animation:leak var(--lk,1.6s) ease-in forwards}
 @keyframes leak{from{opacity:0;transform:scaleX(.05)}to{opacity:1;transform:scaleX(1)}}
 .reveal .front::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.65) 50%,transparent 65%);transform:translateX(-130%);pointer-events:none}
-.reveal.shine .front::after{animation:sweep 1s .05s ease-out forwards}
-.reveal.r-leg.shine .front::after{background:linear-gradient(115deg,transparent 30%,rgba(255,230,150,.75) 45%,rgba(255,255,255,.9) 50%,rgba(140,220,255,.6) 56%,transparent 70%);animation:sweep 1.2s .05s ease-out 3}
-@keyframes sweep{to{transform:translateX(130%)}}
+.reveal.shine .front::after{animation:cardshine 1s .05s ease-out forwards}
+.reveal.r-leg.shine .front::after{background:linear-gradient(115deg,transparent 30%,rgba(255,230,150,.75) 45%,rgba(255,255,255,.9) 50%,rgba(140,220,255,.6) 56%,transparent 70%);animation:cardshine 1.2s .05s ease-out 3}
+@keyframes cardshine{to{transform:translateX(130%)}}
 .reveal.float{animation:float 3s ease-in-out infinite}
 @keyframes float{0%,100%{translate:0 0}50%{translate:0 -10px}}
 /* info panel */
@@ -174,6 +175,7 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justif
 .prog div:first-child{font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between}
 .pages{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:30px 16px;overflow-x:auto;--ln:rgba(240,180,41,.45);--sw:clamp(72px,calc((min(100vw,1240px) - 360px)/10.4),104px)}
 
+.trees{width:max-content;min-width:100%}
 .tree{width:max-content;margin:0 auto}
 .treeh{text-align:center;font:600 24px/1.2 Oswald,sans-serif;margin:0 0 22px}.treeh em{font:500 15px Inter,sans-serif;font-style:normal;color:var(--mute);margin-left:6px}
 .tsep{border:0;border-top:1px solid var(--line);margin:34px 0 30px}
@@ -240,7 +242,7 @@ body.locked .tabbar{display:none}
 .setcard p b{color:var(--ink);overflow-wrap:anywhere}
 .setcard .btn{justify-self:start}
 /* out of packs + code dialog */
-.more{margin:12px 0 0;color:var(--gold);font-weight:600}
+.info .more{margin:12px 0 0;color:var(--gold);font-weight:600}
 .more:empty{display:none}
 .cbox h2{margin:0 0 6px;font-size:26px}
 .csub{color:var(--mute);font-size:15px}
@@ -294,46 +296,87 @@ body.locked .auth{display:grid;place-items:center}
 .aswap .link{color:var(--gold);padding:0 4px;font-weight:600}
 .chip.me{padding-right:6px}
 .chip.me .link{padding:0 8px;min-height:30px;font-weight:500;color:var(--mute)}
-/* phones: one-line header, the pack and its button on the first screen, full-width buttons, no sideways scrolling */
-.lbsub{display:none}
+/* phones: an app screen. The header and bottom bar stay put and each page fits between them, so nothing needs scrolling */
+.lbsub,.gridv,.vt{display:none}
 .modal{overflow:auto}
 @media(max-width:640px){
-  .wrap{padding:0 16px}
-  header .wrap{flex-wrap:nowrap;gap:10px;min-height:56px}
+  html,body{height:100%}
+  body{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-bottom:0;overflow:hidden}
+  header{position:relative;flex:none}
+  .tabbar{position:static;flex:none}
+  .tabbar button{min-height:58px;padding:7px 4px 6px}
+  .page.on{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  .wrap{padding:0 14px}
+  header .wrap{flex-wrap:nowrap;gap:10px;min-height:52px}
   .brand{gap:10px}.brand small,.cw{display:none}
   .brand b{font-size:17px;white-space:nowrap}
-  .logo{width:36px;height:36px;border-radius:10px;font-size:16px}
+  .logo{width:34px;height:34px;border-radius:10px;font-size:16px}
   .chips{flex-wrap:nowrap;gap:6px}
-  .chip{padding:6px 10px;font-size:13px;gap:6px;white-space:nowrap}
-  .stage{padding-top:14px}
-  .stage.page{min-height:calc(100vh - 129px);min-height:calc(100dvh - 129px)}
-  .stage .wrap{gap:14px}
-  .arena{height:408px}
-  .info{padding:20px;display:flex;flex-direction:column}
-  .info h2{font-size:30px;margin-bottom:12px}
-  .info .row{order:2}.info .row .btn{flex:1 1 100%}
-  .info #desc{order:3;margin:16px 0 0}
-  .info .more{order:4}.info .odds{order:5;margin-top:20px}
-  .book{padding-top:26px}
-  .bookhead{gap:14px;margin-bottom:16px}
-  .bookhead h2{font-size:30px}
-  .bookhead .btn{width:100%}
-  .pages{padding:22px 10px;border-radius:18px}
+  .chip{padding:5px 10px;font-size:13px;gap:6px;white-space:nowrap}
+  /* packs: the pack takes the space that is left and shrinks on short screens (--z is set in the script) */
+  .stage.page.on{display:flex;flex-direction:column;padding:12px 0 10px;min-height:0;overflow:hidden}
+  .stage .wrap{flex:1 1 auto;min-height:0;width:100%;display:flex;flex-direction:column;gap:8px}
+  .arena{flex:1 1 0;height:auto;min-height:190px}
+  .pack,.reveal{zoom:var(--z,1)}
+  .moon{width:44px;height:44px;top:4%}
+  .skip{top:8px;bottom:auto}
+  .info{flex:none;padding:12px 14px;border-radius:18px;background:rgba(12,17,34,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .info h2{font-size:24px;margin:0 0 4px}
+  .info p{font-size:13px;line-height:1.4;margin:0 0 10px;max-width:none}
+  .info #desc:empty{display:none}
+  .tag{font-size:12px;padding:3px 10px;margin:0 6px 6px 0}
+  .info .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .info .row .btn{padding:8px 8px;min-height:46px;font-size:14px;line-height:1.15;border-radius:12px}
+  .info .row .btn:not([hidden]):last-child:nth-child(odd),.info .row #askBtn{grid-column:1/-1}
+  .info .more{margin:8px 0 0;font-size:13px}
+  .odds{margin-top:10px;padding-top:8px;gap:0}
+  .odds .oh,.ob{display:none}
+  #oddsRows{display:flex;justify-content:space-between;gap:8px}
+  .orow{display:block;font-size:12px;line-height:1.3}
+  .orow b{display:block}.orow span{font-size:11px}
+  /* booklet, leaderboard, settings */
+  .book.page.on{display:flex;flex-direction:column;padding:16px 0 10px}
+  .book>.wrap{flex:1 1 auto;min-height:0;width:100%;display:flex;flex-direction:column}
+  .bookhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center;margin-bottom:10px}
+  .bookhead h2{font-size:24px}
+  .bookhead .sub{font-size:12.5px;line-height:1.35;margin-top:3px}
+  .book:not(#board) .bookhead .sub{display:none}
+  .bookhead .btn{min-height:40px;padding:8px 14px;font-size:14px;border-radius:12px;align-self:start}
+  .vt{display:block}
+  .prog{grid-column:1/-1;max-width:none;font-size:13px}
+  .prog div:first-child{margin-bottom:5px}.prog .bar{height:8px}
+  .done{padding:10px 14px;margin-bottom:10px;font-size:13px}.done b{font-size:19px}
+  .book[data-view=grid] .gridv{display:grid;grid-template-columns:repeat(var(--gc,7),minmax(0,1fr));gap:5px;align-content:start;flex:1 1 0;min-height:0;overflow-y:auto;padding:3px}
+  .book[data-view=grid] .pages,.book[data-view=grid] .hint{display:none}
+  .gridv .slot{border-radius:4px;transition:none}
+  .gridv .slot .num{font-size:15px}.gridv .slot .who{display:none}
+  .gridv .slot .cnt{top:1px;right:1px;font-size:9px;line-height:1.3;padding:0 4px}
+  .gridv .slot.got{box-shadow:none}
+  .gridv .slot.got.leg{box-shadow:0 0 0 2px var(--leg)}.gridv .slot.got.rare{box-shadow:0 0 0 2px var(--rare)}
+  .gridv .slot:not(.got).e1 .num{color:rgba(255,176,32,.6)}.gridv .slot:not(.got).e2 .num{color:rgba(76,195,255,.55)}
+  .hint{margin:0 0 6px;font-size:12.5px}
+  .pages{flex:1 1 0;min-height:0;overflow:auto;padding:16px 10px;border-radius:16px}
+  .foot{margin-top:8px;font-size:12.5px}
+  .lbwrap{flex:0 1 auto;min-height:0;overflow:auto;border-radius:16px}
   .lb{font-size:14px}
-  .lb th,.lb td{padding:11px 8px}
+  .lb thead th{position:sticky;top:0;z-index:1;background:var(--panel);padding-top:11px;padding-bottom:8px}
+  .lb th,.lb td{padding:9px 8px}
   .lb th:first-child,.lb td:first-child{width:40px;padding-left:10px}
   .lb td:last-child,.lb th:last-child{padding-right:12px}
   .lb td.nm{white-space:normal}
   .lb .nm span{max-width:46vw}
-  .lbsub{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-top:2px}
-  .setcard{padding:18px}.setcard .btn{justify-self:stretch}
+  .lbsub{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-top:1px}
+  .lbnote{padding:20px 16px}
+  .setgrid{gap:10px}
+  .setcard{padding:14px;gap:8px;border-radius:16px}
+  .setcard h3{font-size:17px}.setcard p{font-size:14px;line-height:1.4}
+  .setcard .btn{justify-self:stretch;min-height:44px;padding:9px 14px;font-size:15px;border-radius:12px}
   .modal{padding:14px;place-items:start center}
-  .modal .box{padding:20px;margin:auto 0}
+  .modal .box{padding:18px;margin:auto 0}
   .abox{padding:24px 18px}
-  .foot{margin-top:14px}
+  .fld input{font-size:16px}
 }
 @media(max-width:360px){.brand b{display:none}}
-@media(max-width:640px) and (max-height:700px){.arena{height:376px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -393,14 +436,14 @@ body.locked .auth{display:grid;place-items:center}
   </div>
 </div></section>
 
-<section class="book page" data-page="book"><div class="rope" aria-hidden="true"></div><div class="wrap">
+<section class="book page" data-page="book" data-view="grid"><div class="rope" aria-hidden="true"></div><div class="wrap">
   <div class="done" id="done"><b>Booklet complete!</b>You have collected every leader. You are the Ace of Leaders. Well done, scout.</div>
   <div class="bookhead">
-    <div><h2>Your booklet</h2><p class="sub">Every leader has a place in the group tree, under their unit.</p></div>
+    <div><h2>Your booklet</h2><p class="sub">Every leader has a place in the group tree, under their unit.</p></div><button class="btn ghost vt" id="viewBtn" type="button">Tree view</button>
     <div class="prog"><div><span id="progTxt"></span><span id="progPct"></span></div><div class="bar"><i id="progBar"></i></div></div>
   </div>
   <div class="hint" id="hint">Swipe sideways to see the whole tree</div>
-  <div class="pages" id="pages"></div>
+  <div class="gridv" id="gridv"></div><div class="pages" id="pages"></div>
   <div class="foot"><span id="stats"></span></div>
 </div></section>
 
@@ -441,11 +484,10 @@ body.locked .auth{display:grid;place-items:center}
   <p class="csub">Each code works once and adds packs to your account.</p>
   <div class="cam" id="cam" hidden><video id="camVid" playsinline muted></video><button class="btn ghost" id="camStop" type="button">Stop camera</button></div>
   <div class="row" id="codeActs"><button class="btn" id="scanBtn" type="button">Scan QR code</button><button class="btn ghost" id="upBtn" type="button">Upload QR picture</button><input id="qrFile" type="file" accept="image/*" hidden></div>
-  <form id="codeForm" class="cform"><label class="fld">Or type the code<input id="codeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="ABCDE-FGHJK"></label><button class="btn ghost" type="submit" id="codeGo">Use code</button></form>
-  <p class="aerr" id="codeMsg" role="status"></p>
+  <form id="codeForm" class="cform"><label class="fld">Or type the code<input id="codeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="300" placeholder="ABCDE-FGHJK"></label><p class="aerr" id="codeMsg" role="status"></p><button class="btn ghost" type="submit" id="codeGo">Use code</button></form>
   <button class="btn ghost" data-close type="button">Close</button>
 </div></div>
-<div class="modal" id="confirm"role="dialog" aria-modal="true" aria-label="Start over"><div class="box"><p><b>Start a new booklet?</b><br>All your collected cards will be cleared. You don't get your packs back: the ones you have opened still count.</p><div class="row" style="justify-content:center"><button class="btn" id="yesReset">Clear booklet</button><button class="btn ghost" data-close>Keep it</button></div></div></div>
+<div class="modal" id="confirm"role="dialog" aria-modal="true" aria-label="Start over"><div class="box"><p><b>Start a new booklet?</b><br>All your collected cards will be cleared. You don't get your packs back: the ones you have opened still count.</p><p class="aerr" id="resetMsg" role="alert"></p><div class="row" style="justify-content:center"><button class="btn" id="yesReset">Clear booklet</button><button class="btn ghost" data-close>Keep it</button></div></div></div>
 
 <script>
 {
@@ -545,9 +587,13 @@ let AUTH=null;try{AUTH=JSON.parse(localStorage.getItem(AKEY))}catch(e){}
 async function rpc(fn,args){
   const h={"Content-Type":"application/json",apikey:API.key};
   if(API.key.startsWith("eyJ"))h.Authorization="Bearer "+API.key;
-  const r=await fetch(API.url.replace(/\/+$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify(args),keepalive:true});
-  if(!r.ok)throw new Error("HTTP "+r.status);
-  return r.json();
+  // give up after 15 seconds, so a stalled connection can't leave the game stuck on "Opening…"
+  const ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),15000):0;
+  try{
+    const r=await fetch(API.url.replace(/\/+$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify(args),keepalive:true,signal:ac?ac.signal:undefined});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return await r.json();
+  }finally{clearTimeout(tm)}
 }
 // The account's booklet and pack limit come from the database. Packs are opened there too (s1_open),
 // so the limit and the cards can't be changed from the browser.
@@ -558,14 +604,15 @@ function apply(r){
   if(typeof r.limit==="number")LIMIT=r.limit;
   if("pending" in r)PENDING=!!r.pending;
 }
-const kicked=()=>{localStorage.removeItem(AKEY);location.reload()};
-let busy=false;
+const kicked=()=>{localStorage.removeItem(AKEY);try{sessionStorage.removeItem("s1-tab")}catch(e){}location.reload()};
+let busy=false,revealed=false,holdDone=false;   // revealed: a card is on show, the pack is spent until "Next pack". holdDone: the hold just finished, ignore the release
 
 
 function renderDaily(){
   const n=left(),out=n<=0;
   $("left").innerHTML=`${n} pack${n===1?"":"s"}<span class="cw"> left</span>`;
-  $("pack").disabled=busy||out;$("openBtn").disabled=busy||out;
+  $("pack").disabled=busy||out||revealed;$("openBtn").disabled=busy||out;
+  $("resetBtn").disabled=busy;$("setCode").disabled=busy;
   $("moreNote").textContent=out&&!busy?(PENDING?"You're out of packs. Your request is with the admin.":"You're out of packs. Use a code, or ask the admin for more."):"";
   $("askBtn").hidden=!out||busy;$("askBtn").disabled=PENDING;$("askBtn").textContent=PENDING?"Request sent":"Ask the admin for more";
   $("codeBtn").disabled=busy;
@@ -575,12 +622,13 @@ function renderBook(fresh){
   const got=CARDS.filter(c=>S.owned[c.id]).length;
   const slot=id=>{const c=CARDS.find(x=>x.id===id),i=CARDS.indexOf(c),n=S.owned[id]||0,rr=RAR[c.r];
     return n?`<button class="slot got ${rr[1]}${fresh===id?" pop":""}" data-id="${id}" aria-label="${label(c)}, ${rr[0]}, owned ${n}"><img src="${src(c)}" alt="" loading="lazy" decoding="async">${n>1?`<span class="cnt">×${n}</span>`:""}</button>`
-      :`<div class="slot" aria-label="Empty slot ${c.id}: ${rr[0]}"><div><div class="num">${String(c.id).padStart(2,"0")}</div><div class="who">${rr[0]}</div></div></div>`};
+      :`<div class="slot e${c.r}" aria-label="Empty slot ${c.id}: ${rr[0]}"><div><div class="num">${String(c.id).padStart(2,"0")}</div><div class="who">${rr[0]}</div></div></div>`};
   const head=t=>t.unit?`<span class="unit${t.top?" top":""}">${t.dot?`<i class="dot" style="background:${t.dot}"></i>`:""}${t.unit}${t.ids?` <em>${t.ids.filter(i=>S.owned[i]).length}/${t.ids.length}</em>`:""}</span>`:"";
   const li=t=>`<li><div class="node">${head(t)}${t.ids?`<div class="grid" style="--cols:${Math.min(2,t.ids.length)}">${t.ids.map(slot).join("")}</div>`:slot(t.id)}</div>${t.kids?`<ul>${t.kids.map(li).join("")}</ul>`:""}</li>`;
   const pg=$("pages"),first=!pg.firstChild;
   const all=t=>[...(t.id?[t.id]:[]),...(t.ids||[]),...(t.kids||[]).flatMap(all)];
-  pg.innerHTML=TREES.map(t=>{const ids=all(t);return `<div class="treeh">${t.title} <em>${ids.filter(i=>S.owned[i]).length}/${ids.length}</em></div><div class="tree"><ul>${li(t)}</ul></div>`}).join(`<hr class="tsep">`);
+  pg.innerHTML=`<div class="trees">`+TREES.map(t=>{const ids=all(t);return `<div class="treeh">${t.title} <em>${ids.filter(i=>S.owned[i]).length}/${ids.length}</em></div><div class="tree"><ul>${li(t)}</ul></div>`}).join(`<hr class="tsep">`)+`</div>`;
+  $("gridv").innerHTML=CARDS.map(c=>slot(c.id)).join("");
   if(first)requestAnimationFrame(()=>{pg.scrollLeft=(pg.scrollWidth-pg.clientWidth)/2});
   $("progTxt").textContent=`${got} of ${CARDS.length} collected`;
   $("progBar").style.width=(got/CARDS.length*100)+"%";
@@ -588,7 +636,7 @@ function renderBook(fresh){
   $("chipGot").innerHTML=`${got}/${CARDS.length}<span class="cw"> collected</span>`;
   $("done").classList.toggle("on",got===CARDS.length);
   $("stats").textContent=`Packs opened: ${S.total||0} · Duplicates: ${Object.values(S.owned).reduce((a,n)=>a+Math.max(0,n-1),0)}`;
-  $("setBook").textContent=`${got} of ${CARDS.length} leaders collected. Starting a new booklet clears your cards but does not give packs back.`;
+  $("setBook").innerHTML=`${got} of ${CARDS.length} leaders collected.<span class="cw"> Starting a new booklet clears your cards but does not give packs back.</span>`;
 }
 function pick(){const w=CARDS.map(c=>W[c.r]);let t=w.reduce((a,b)=>a+b,0),x=Math.random()*t;for(let i=0;i<CARDS.length;i++){x-=w[i];if(x<0)return CARDS[i]}return CARDS[CARDS.length-1]}
 // The next pack's card is drawn as soon as the pack is on screen, and its picture starts downloading right away,
@@ -728,18 +776,23 @@ let waiting=false;   // true while the game waits for the player's hands: no tap
 const setWaiting=v=>{waiting=v;ST.classList.toggle("waiting",v)};
 
 async function openPack(mode){
-  if(busy||!AUTH)return;
+  if(busy||revealed||!AUTH)return;
   if(left()<=0){resetStage();return}
-  busy=true;skipping=false;ST.classList.add("busy");renderDaily();
+  busy=true;skipping=false;holdDone=false;ST.classList.add("busy");renderDaily();
+  const before=S.total||0;
   $("tags").innerHTML="";$("title").textContent="Opening…";$("desc").textContent="";$("againBtn").hidden=true;$("openBtn").hidden=true;
   // the database checks the limit and draws the card
   let r=null;try{r=await rpc("s1_open",{p_token:AUTH.token})}catch(e){}
   const c=r&&r.ok?CARDS.find(x=>x.id===r.card):null;
   if(!c){
     if(r&&r.error==="NO_SESSION")return kicked();
+    // no answer does not mean nothing happened: the pack may have been opened before the connection dropped, so ask again
+    let sure=!!r;
     if(r)apply(r);
-    busy=false;ST.classList.remove("busy");resetStage();
-    if(left()>0){$("title").textContent="That pack didn't open";$("desc").textContent="Check your connection and try again. No pack was used."}
+    else{try{const s=await rpc("s1_session",{p_token:AUTH.token});if(s.ok){apply(s);sure=true}else if(s.error==="NO_SESSION")return kicked()}catch(e){}}
+    busy=false;ST.classList.remove("busy");renderBook();resetStage();
+    if((S.total||0)>before){$("title").textContent="Your pack was opened";$("desc").textContent="The connection dropped before the card could be shown. It is in your booklet. Reload the page if you can't see it."}
+    else if(left()>0){$("title").textContent="That pack didn't open";$("desc").textContent=sure?"Check your connection and try again. No pack was used.":"Check your connection, then look at your pack count before you try again."}
     return;
   }
   const isNew=!S.owned[c.id];apply(r);
@@ -763,7 +816,7 @@ async function openPack(mode){
   const got=CARDS.filter(x=>S.owned[x.id]).length;
   $("desc").textContent=`${c.role?c.role+". ":""}${isNew?"Added to your booklet":"Already in your booklet"} — ${got} of ${CARDS.length} collected.`;
   renderBook(isNew?c.id:null);
-  busy=false;skipping=false;ST.classList.remove("busy");$("againBtn").hidden=false;renderDaily();loadBoard();
+  busy=false;skipping=false;revealed=true;ST.classList.remove("busy");$("againBtn").hidden=false;renderDaily();loadBoard();
 }
 
 // automatic build-up: energy is sucked into the pack, light leaks from the seam, shaking gets violent
@@ -818,7 +871,7 @@ function holdToReveal(c){
     txt.textContent="Press and hold to reveal";
     const need=c.r===1?2600:c.r===2?1800:1100;   // rarer cards take longer to charge
     let p=0,held=false,stage=0,last=performance.now(),acc=0,raf2=0;
-    const down=e=>{if(e.type==="keydown"&&e.key!==" "&&e.key!=="Enter")return;if(e.cancelable)e.preventDefault();held=true;ST.classList.add("charging");txt.textContent="Keep holding…"};
+    const down=e=>{if(e.type==="keydown"&&(e.key!==" "&&e.key!=="Enter"||!ST.classList.contains("on")||document.querySelector(".modal.on")))return;if(e.cancelable)e.preventDefault();held=true;ST.classList.add("charging");txt.textContent="Keep holding…"};
     const up=e=>{if(e.type==="keyup"&&e.key!==" "&&e.key!=="Enter")return;held=false;ST.classList.remove("charging");if(p<1)txt.textContent="Hold it longer!"};
     AR.addEventListener("pointerdown",down);addEventListener("pointerup",up);addEventListener("pointercancel",up);addEventListener("keydown",down);addEventListener("keyup",up);
     const loop=now=>{
@@ -834,6 +887,9 @@ function holdToReveal(c){
       if(p>=1){
         cancelAnimationFrame(raf2);hold.classList.remove("on");AR.classList.remove("holdable");setWaiting(false);
         AR.removeEventListener("pointerdown",down);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);removeEventListener("keydown",down);removeEventListener("keyup",up);
+        // the finger or key is still down: letting go must not count as "tap to skip"
+        holdDone=true;const rel=()=>{removeEventListener("pointerup",rel);removeEventListener("pointercancel",rel);removeEventListener("keyup",rel);setTimeout(()=>{holdDone=false},80)};
+        addEventListener("pointerup",rel);addEventListener("pointercancel",rel);addEventListener("keyup",rel);
         RV.style.transform="rotateY(180deg) scale(1.1)";done();return}
       raf2=requestAnimationFrame(loop)};
     raf2=requestAnimationFrame(loop);
@@ -847,9 +903,9 @@ async function finale(c){
   ST.classList.remove("charging");RV.style.transform="";
   setBg(c.r);celebrate(c.r);
   if(c.r===1){flash(1,GOLD,800);quake(1100,20);ring(GOLD,1200,24);ring("#fff",900,14);sparks(260,[GOLD,"#ffe28a","#fff","#ff6b2c"],14);buzz([80,50,120]);
-    if(!skipping)[700,1400,2100].forEach(ms=>setTimeout(()=>sparks(110,[GOLD,"#fff","#ff6b2c","#ffe28a"],12),ms))}
+    if(!skipping)[700,1400,2100].forEach(ms=>rainTimers.push(setTimeout(()=>sparks(110,[GOLD,"#fff","#ff6b2c","#ffe28a"],12),ms)))}
   else if(c.r===2){flash(.85,BLUE,500);quake(600,10);ring(BLUE,1000,18);sparks(150,[BLUE,"#fff","#b8e8ff"],11);buzz(80);
-    if(!skipping)setTimeout(()=>sparks(70,[BLUE,"#fff"],9),700)}
+    if(!skipping)rainTimers.push(setTimeout(()=>sparks(70,[BLUE,"#fff"],9),700))}
   else{flash(.6,"#fff",300);quake(250,5);ring("#fff",700,10);sparks(70,["#ffe28a","#fff","#f0b429"],8);buzz(40)}
   if(c.r<3){const sl=$("slam");sl.textContent=c.r===1?"LEGENDARY!":"RARE!";
     sl.animate([{transform:"scale(4) rotate(-6deg)",opacity:0},{transform:"scale(.9) rotate(-3deg)",opacity:1,offset:.15},{transform:"scale(1) rotate(-3deg)",opacity:1,offset:.25},{transform:"scale(1.06) rotate(-3deg)",opacity:1,offset:.85},{transform:"scale(1.4) rotate(-3deg)",opacity:0}],{duration:c.r===1?2400:1600,easing:"ease-out"})}
@@ -873,9 +929,9 @@ async function finale(c){
     PK.style.boxShadow=prog>0?`0 0 ${20+prog*70}px ${prog*20}px rgba(255,255,255,.8)`:"";
   };
   const reset=()=>{prog=0;dir=0;PK.classList.remove("tearing");top.style.transition="transform .35s cubic-bezier(.2,1.6,.4,1)";show();setTimeout(()=>top.style.transition="",400)};
-  PK.addEventListener("pointerdown",e=>{if(busy||e.button>0)return;on=true;moved=false;sx=e.clientX;sy=e.clientY;prog=0;dir=0;acc=0;try{PK.setPointerCapture(e.pointerId)}catch(_){} });
+  PK.addEventListener("pointerdown",e=>{if(busy||revealed||e.button>0)return;on=true;moved=false;sx=e.clientX;sy=e.clientY;prog=0;dir=0;acc=0;try{PK.setPointerCapture(e.pointerId)}catch(_){} });
   PK.addEventListener("pointermove",e=>{
-    if(busy)return;
+    if(busy||revealed)return;
     if(!on){ // gentle 3D tilt towards the pointer while hovering
       const b=PK.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;
       PK.classList.add("tilt");PK.style.transform=`perspective(700px) rotateY(${x*16}deg) rotateX(${-y*16}deg) translateY(-6px)`;return}
@@ -884,7 +940,7 @@ async function finale(c){
     if(!moved&&Math.abs(e.clientY-sy)>Math.abs(dx)){on=false;return}   // vertical drag: let the page scroll
     moved=true;PK.classList.add("tearing");
     if(!dir)dir=Math.sign(dx);
-    const np=Math.max(0,Math.min(1,dx*dir/(PK.clientWidth*.8)));
+    const np=Math.max(0,Math.min(1,dx*dir/(PK.clientWidth*(parseFloat(getComputedStyle(PK).zoom)||1)*.8)));   // the pack may be drawn smaller on short screens
     if(Math.floor(np*10)>Math.floor(prog*10))buzz(8);
     prog=np;acc++;if(acc%3===0)suck(1+Math.round(prog*4),["#fff","#ffe28a"]);
     show();
@@ -897,17 +953,18 @@ async function finale(c){
   PK.addEventListener("pointerleave",()=>{if(!on&&!busy){PK.classList.remove("tilt");PK.style.transform=""}});
   PK.addEventListener("animationend",e=>{if(e.animationName==="nudge")PK.classList.remove("nudge")});
   // keyboard: Enter or Space on the pack opens it for you
-  PK.addEventListener("click",e=>{if(e.detail===0&&!busy)openPack("auto")});
+  PK.addEventListener("click",e=>{if(e.detail===0&&!busy&&!revealed)openPack("auto")});
 }
 
 function resetStage(){
-  const r=RV;
+  const r=RV;revealed=false;holdDone=false;
+  $("slam").getAnimations().forEach(a=>a.cancel());
   [PK,r,PK.querySelector(".top"),AR].forEach(e=>e.getAnimations().forEach(a=>a.cancel()));
   pillar("#fff",false);PK.classList.remove("leak","tearing","tilt");
   PK.style.transform="";PK.style.boxShadow="";PK.querySelector(".top").style.transform="";$("tear").style.width="0";$("tear").style.opacity=0;
   r.className="reveal";r.style.opacity="";r.style.transform="";r.style.removeProperty("--bg-glow");PK.style.opacity="";
   BU.classList.remove("on","hot");ST.classList.remove("charging");
-  setBg(0);rainTimers.forEach(clearTimeout);rainTimers=[];parts=parts.filter(p=>!p.cf);
+  setBg(0);rainTimers.forEach(clearTimeout);rainTimers=[];parts=[];
   $("againBtn").hidden=true;$("openBtn").hidden=false;$("tags").innerHTML="";
   $("badge").textContent="← Swipe to tear →";
   if(left()>0){$("title").textContent="Ready for the next pack";
@@ -917,40 +974,49 @@ function resetStage(){
   PK.animate([{transform:"translateY(240px) scale(.8)",opacity:0},{transform:"none",opacity:1}],{duration:500,easing:"cubic-bezier(.2,1.3,.4,1)"});
   renderDaily();prepNext();
 }
-$("stage").addEventListener("click",e=>{if(busy&&!waiting&&!e.target.closest("#pack,#openBtn,#againBtn"))skipNow()});
-addEventListener("keydown",e=>{if(busy&&!waiting&&(e.key===" "||e.key==="Enter"))skipNow()});
+$("stage").addEventListener("click",e=>{if(busy&&!waiting&&!holdDone&&!e.target.closest("#pack,#openBtn,#againBtn"))skipNow()});
+addEventListener("keydown",e=>{if(busy&&!waiting&&!holdDone&&!e.repeat&&ST.classList.contains("on")&&(e.key===" "||e.key==="Enter"))skipNow()});
 $("openBtn").addEventListener("click",()=>openPack("auto"));
 $("againBtn").addEventListener("click",resetStage);
-$("pages").addEventListener("click",e=>{const b=e.target.closest(".slot.got");if(!b)return;const c=CARDS.find(x=>x.id==b.dataset.id);
-  $("viewImg").src=src(c);$("viewImg").alt=c.name;$("viewTxt").textContent=[c.name,c.role,RAR[c.r][0],"owned ×"+S.owned[c.id]].filter(Boolean).join(" · ");$("view").classList.add("on")});
-document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m||e.target.hasAttribute("data-close"))m.classList.remove("on")}));
-addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal.on").forEach(m=>m.classList.remove("on"))});
-$("resetBtn").addEventListener("click",()=>$("confirm").classList.add("on"));
+const showCard=e=>{const b=e.target.closest(".slot.got");if(!b)return;const c=CARDS.find(x=>x.id==b.dataset.id);
+  $("viewImg").src=src(c);$("viewImg").alt=c.name;$("viewTxt").textContent=[c.name,c.role,RAR[c.r][0],"owned ×"+S.owned[c.id]].filter(Boolean).join(" · ");$("view").classList.add("on")};
+$("pages").addEventListener("click",showCard);$("gridv").addEventListener("click",showCard);
+const closeModal=m=>{m.classList.remove("on");if(m.id==="codeBox")stopCam()};   // closing the code dialog lets go of the camera
+document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m||e.target.hasAttribute("data-close"))closeModal(m)}));
+addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal.on").forEach(closeModal)});
+$("resetBtn").addEventListener("click",()=>{if(busy)return;$("resetMsg").textContent="";$("confirm").classList.add("on")});
 $("yesReset").addEventListener("click",async()=>{
-  if(busy)return;$("yesReset").disabled=true;
-  try{const r=await rpc("s1_reset",{p_token:AUTH.token});
-    if(r.ok){apply(r);renderBook();resetStage();loadBoard()}else if(r.error==="NO_SESSION")return kicked();
-  }catch(e){}
-  $("yesReset").disabled=false;$("confirm").classList.remove("on");
+  if(busy||!AUTH)return;$("yesReset").disabled=true;$("resetMsg").textContent="";
+  let r=null;try{r=await rpc("s1_reset",{p_token:AUTH.token})}catch(e){}
+  $("yesReset").disabled=false;
+  if(r&&r.error==="NO_SESSION")return kicked();
+  if(!r||!r.ok){$("resetMsg").textContent=r?"That didn't work. Please try again.":"Can't reach the server. Check your connection and try again.";return}
+  apply(r);renderBook();if(busy)renderDaily();else resetStage();loadBoard();
+  $("confirm").classList.remove("on");
 });
 window.claude?.hot?.snapshot?.(()=>S);
 
 // ---- codes ----
 // A one-time code from the admin adds packs. It can be typed, scanned with the camera, read from a picture,
 // or arrive in the page address (the QR code holds a link like …/?code=ABCDEFGHJK).
-let urlCode="";
-try{urlCode=new URLSearchParams(location.search).get("code")||"";if(urlCode)history.replaceState(null,"",location.pathname)}catch(e){}
+// The code is kept for this browser tab until the server has answered, so a reload or a dropped connection doesn't lose it.
+let urlCode="";const CKEY="s1-code";
+try{urlCode=new URLSearchParams(location.search).get("code")||"";
+  if(urlCode){sessionStorage.setItem(CKEY,urlCode);history.replaceState(null,"",location.pathname)}else urlCode=sessionStorage.getItem(CKEY)||""}catch(e){}
+const codeDone=()=>{try{sessionStorage.removeItem(CKEY)}catch(e){}};
 const CODE_ERR={BAD_CODE:"That code isn't valid. Check it and try again.",CODE_USED:"That code has already been used. Each code works once."};
 const codeMsg=(t,good)=>{const m=$("codeMsg");m.textContent=t||"";m.classList.toggle("good",!!good)};
-const parseCode=t=>{t=String(t||"").trim();try{const u=new URL(t);t=u.searchParams.get("code")||t}catch(e){}return t.toUpperCase().replace(/[^A-Z0-9]/g,"")};
+const parseCode=t=>{t=String(t||"").trim();if(/^https?:\/\//i.test(t)){try{t=new URL(t).searchParams.get("code")||""}catch(e){t=""}}return t.toUpperCase().replace(/[^A-Z0-9]/g,"")};
 let codeBusy=false;
 function openCode(){if(busy)return;codeMsg("");$("codeBox").classList.add("on")}
 async function redeem(raw){
-  if(codeBusy||!AUTH)return;
+  if(!AUTH)return;
+  if(codeBusy){codeMsg("Still checking the last code. Try again in a moment.");return}
   const code=parseCode(raw);
   if(code.length<6||code.length>20){codeMsg("That doesn't look like a code.");return}
   codeBusy=true;$("codeGo").disabled=true;codeMsg("Checking the code…",true);
   try{const r=await rpc("s1_redeem",{p_token:AUTH.token,p_code:code});
+    if(r.ok||CODE_ERR[r.error])codeDone();
     if(r.ok){const was=left();apply(r);$("codeIn").value="";
       codeMsg(`${r.added} pack${r.added===1?"":"s"} added. You now have ${left()} to open.`,true);
       if(!busy){if(was<=0)resetStage();else renderDaily()}}
@@ -973,17 +1039,25 @@ function readQR(jsQR,el,w,h,max){
   const d=cx.getImageData(0,0,qrCanvas.width,qrCanvas.height),q=jsQR(d.data,d.width,d.height);
   return q&&q.data?q.data:"";
 }
-let camStream=null,camRaf=0;
+let camStream=null,camRaf=0,camStarting=false;
 function stopCam(){
   cancelAnimationFrame(camRaf);if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}
   $("camVid").srcObject=null;$("cam").hidden=true;$("codeActs").hidden=false;
 }
 async function startCam(){
+  if(camStarting||camStream)return;   // a second tap must not open a second camera
   codeMsg("");
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){codeMsg("This browser can't open the camera. Upload a picture of the QR code instead.");return}
-  let jsQR;try{jsQR=await loadJsQR()}catch(e){codeMsg("The scanner couldn't load. Check your connection, or type the code.");return}
-  try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false})}
-  catch(e){codeMsg("The camera is blocked. Allow camera access, or upload a picture of the QR code.");return}
+  camStarting=true;$("scanBtn").disabled=true;
+  let jsQR,st=null;
+  try{
+    try{jsQR=await loadJsQR()}catch(e){codeMsg("The scanner couldn't load. Check your connection, or type the code.");return}
+    try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false})}
+    catch(e){codeMsg("The camera is blocked. Allow camera access, or upload a picture of the QR code.");return}
+  }finally{camStarting=false;$("scanBtn").disabled=false}
+  // the dialog was closed, or the page hidden, while the camera was starting: let go of it
+  if(!$("codeBox").classList.contains("on")||document.hidden){st.getTracks().forEach(t=>t.stop());return}
+  camStream=st;
   const v=$("camVid");v.srcObject=camStream;$("cam").hidden=false;$("codeActs").hidden=true;try{await v.play()}catch(e){}
   codeMsg("Point the camera at the QR code.",true);
   let last=0;
@@ -1010,15 +1084,39 @@ function showTab(t){
   document.querySelectorAll(".tabbar button").forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   try{sessionStorage.setItem("s1-tab",t)}catch(e){}
   scrollTo(0,0);
-  if(t==="book"&&!bookCentred){const pg=$("pages");pg.scrollLeft=(pg.scrollWidth-pg.clientWidth)/2;bookCentred=true}
+  document.querySelectorAll(".page.on").forEach(p=>{p.scrollTop=0});
+  if(t==="book"){fitGrid();if(!bookCentred&&$("pages").offsetParent){const pg=$("pages");pg.scrollLeft=(pg.scrollWidth-pg.clientWidth)/2;bookCentred=true}}
   if(t==="packs")dispatchEvent(new Event("resize"));   // the effects canvas re-measures itself
   if(t==="board")loadBoard();
 }
 document.querySelector(".tabbar").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b)showTab(b.dataset.tab)});
+// phones: the booklet opens as one screen with all 50 cards; "Tree view" switches to the group trees.
+// fitGrid picks the number of columns that makes every card fit the space without scrolling.
+const BK=document.querySelector('[data-page="book"]');
+function fitGrid(){
+  const g=$("gridv");if(!g.offsetParent)return;
+  const cs=getComputedStyle(g),H=g.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),Wd=g.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),gap=5;let pick=10;
+  for(let n=5;n<=10;n++){const w=(Wd-(n-1)*gap)/n,rows=Math.ceil(CARDS.length/n);if(rows*w*1.4+(rows-1)*gap<=H){pick=n;break}}
+  g.style.setProperty("--gc",pick);
+}
+function setView(v){
+  v=v==="tree"?"tree":"grid";BK.dataset.view=v;$("viewBtn").textContent=v==="grid"?"Tree view":"Grid view";
+  try{localStorage.setItem("s1-view",v)}catch(e){}
+  if(v==="grid")fitGrid();else{const pg=$("pages");pg.scrollTop=0;pg.scrollLeft=(pg.scrollWidth-pg.clientWidth)/2;bookCentred=true}
+}
+$("viewBtn").addEventListener("click",()=>setView(BK.dataset.view==="grid"?"tree":"grid"));
+{let v="grid";try{v=localStorage.getItem("s1-view")||v}catch(e){}BK.dataset.view=v==="tree"?"tree":"grid";$("viewBtn").textContent=v==="tree"?"Grid view":"Tree view"}
+// the pack and the card shrink together when the space above the panel is short (small phones, browser bars showing)
+const fitPack=()=>{const h=AR.clientHeight;if(h)AR.style.setProperty("--z",Math.max(.5,Math.min(1,h/404)).toFixed(3))};
+if(window.ResizeObserver)new ResizeObserver(fitPack).observe(AR);
+addEventListener("resize",()=>{fitPack();fitGrid()});
 $("setCode").addEventListener("click",openCode);
 $("codeBtn").addEventListener("click",openCode);
 $("scanBtn").addEventListener("click",startCam);
 $("camStop").addEventListener("click",()=>{stopCam();codeMsg("")});
+// the camera is let go when the page goes to the background
+const camOff=()=>{if(camStream){stopCam();codeMsg("")}};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)camOff()});addEventListener("pagehide",camOff);
 $("upBtn").addEventListener("click",()=>$("qrFile").click());
 $("qrFile").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";readFile(f)});
 $("codeForm").addEventListener("submit",e=>{e.preventDefault();redeem($("codeIn").value)});
@@ -1037,8 +1135,9 @@ function renderBoard(){
   if(!AUTH||!lbRows)return;
   const me=AUTH.username.toLowerCase(),nLeg=CARDS.filter(c=>c.r===1).length,nRare=CARDS.filter(c=>c.r===2).length;
   // your own row always uses the booklet on screen, so it is never behind
+  const mineRow=lbRows.find(r=>String(r.username||"").toLowerCase()===me);
   const rows=lbRows.filter(r=>String(r.username||"").toLowerCase()!==me);
-  rows.push({username:AUTH.username,owned:S.owned,total:S.total,updated_at:""});
+  rows.push({username:AUTH.username,owned:S.owned,total:S.total,updated_at:mineRow&&mineRow.updated_at||new Date().toISOString()});
   const list=rows.map(r=>{
     const o=r.owned&&typeof r.owned==="object"?r.owned:{};let score=0,n=0,leg=0,rare=0,copies=0;
     for(const c of CARDS){const k=Math.max(0,Math.floor(+o[c.id]||0));if(k){n++;copies+=k;score+=PTS[c.r];if(c.r===1)leg++;if(c.r===2)rare++}}
@@ -1085,7 +1184,7 @@ function enter(r,token){
   renderDaily();renderBook();loadBoard();
   const pg=$("pages");pg.scrollLeft=(pg.scrollWidth-pg.clientWidth)/2;
   // arrived from a QR code link (…?code=XXXX): use it now
-  if(urlCode){const c=urlCode;urlCode="";openCode();redeem(c)}
+  if(urlCode){const c=urlCode;urlCode="";openCode();$("codeIn").value=c;redeem(c)}
 }
 $("authSwap").addEventListener("click",()=>{if(!authBusy)setMode(!signUp)});
 $("authForm").addEventListener("submit",async e=>{
@@ -1102,9 +1201,9 @@ $("authForm").addEventListener("submit",async e=>{
   setAuthBusy(false);
 });
 $("outBtn").addEventListener("click",async()=>{
-  if(busy)return;$("outBtn").disabled=true;
+  $("outBtn").disabled=true;
   try{await rpc("s1_logout",{p_token:AUTH.token})}catch(e){}
-  localStorage.removeItem(AKEY);location.reload();
+  localStorage.removeItem(AKEY);try{sessionStorage.removeItem("s1-tab")}catch(e){}location.reload();
 });
 (async function boot(){
   if(!API.url||!API.key){authErr("Accounts are not connected yet.");$("authGo").disabled=true;authBusy=true;return}
@@ -1123,7 +1222,8 @@ $("outBtn").addEventListener("click",async()=>{
 document.addEventListener("visibilitychange",async()=>{
   if(document.hidden||busy||!AUTH||document.body.classList.contains("locked"))return;
   try{const r=await rpc("s1_session",{p_token:AUTH.token});
-    if(r.ok&&!busy){const was=left();apply(r);if(was<=0&&left()>0)resetStage();else renderDaily()}
+    if(r.error==="NO_SESSION")return kicked();
+    if(r.ok&&!busy){const was=left();apply(r);renderBook();renderBoard();if(was<=0&&left()>0&&!revealed)resetStage();else renderDaily()}
   }catch(e){}
 });
 // odds panel, worked out from the weights so it always matches the card list

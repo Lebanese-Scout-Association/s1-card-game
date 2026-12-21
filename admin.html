@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Ace of Leaders · Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -70,6 +70,9 @@ input[type=number]{width:76px}
 .modal.on{display:grid}
 .modal .qcard{max-width:300px;width:100%}
 /* phones: each table row becomes a small card, so nothing scrolls sideways */
+.atabs{display:none}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;max-width:min(92vw,460px);background:#1d2f27;border:1px solid var(--line);border-left:4px solid #ff8a7a;color:var(--ink);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.toast.good{border-left-color:#7ee2a8}
 @media(max-width:640px){
   .hm{display:none}
   .wrap{padding:0 14px}
@@ -96,6 +99,27 @@ input[type=number]{width:76px}
   .fresh{grid-template-columns:minmax(0,1fr)}
   #find{width:100%;min-height:44px}
   .modal{padding:14px;place-items:start center}.modal .qcard{margin:auto 0}
+  /* an app screen: one section at a time, switched from the bottom bar; long lists scroll inside their section */
+  html,body{height:100%}
+  #app:not([hidden]){display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+  header{position:relative;flex:none}
+  main{flex:1 1 0;min-height:0;display:block;padding:0;overflow:hidden}
+  main>section{display:none;height:100%;overflow-y:auto;overscroll-behavior:contain;padding:14px 0 18px}
+  main>section.on{display:block}
+  section>h2{font-size:22px}section>.sub{font-size:13px;margin-bottom:10px}
+  .tile{padding:10px 14px}.tile b{font-size:24px}
+  input{font-size:16px}
+  #find{box-sizing:border-box}
+  #playBox tr{padding:10px 14px}
+  #playBox td.lead{flex:1 1 calc(100% - 180px);min-width:0;order:0}
+  #playBox td.acts{flex:0 0 166px;margin:0;order:1}
+  #playBox td[data-l]{order:2}
+  #playBox .give input{flex:0 0 66px;width:66px}
+  .atabs{display:flex;flex:none;background:rgba(8,17,13,.96);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .atabs button{position:relative;flex:1 1 0;display:grid;justify-items:center;gap:3px;padding:7px 4px 6px;min-height:58px;background:none;border:0;color:var(--mute);font:600 12px Inter,system-ui,sans-serif}
+  .atabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .atabs button.on{color:var(--gold)}
+  .atabs .dot{position:absolute;top:7px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:var(--orange)}
 }
 </style>
 </head>
@@ -115,13 +139,14 @@ input[type=number]{width:76px}
   <div class="row"><span class="muted" id="stamp"></span><button class="btn ghost small" id="refresh" type="button">Refresh</button><button class="btn ghost small" id="out" type="button">Log out</button></div>
 </div></header>
 <main class="wrap">
-  <section aria-labelledby="hStats"><h2 id="hStats">Statistics</h2><p class="sub">Everyone starts with 5 packs. Codes and grants add more.</p>
+  <section aria-labelledby="hStats" data-sec="stats" class="on"><h2 id="hStats">Statistics</h2><p class="sub">Everyone starts with 5 packs. Codes and grants add more.</p>
     <div class="tiles" id="tiles"></div></section>
 
-  <section aria-labelledby="hReq"><h2 id="hReq">Requests for more packs</h2><p class="sub">Players who ran out and asked. Granting adds 6 packs.</p>
+  <section aria-labelledby="hReq" data-sec="req"><h2 id="hReq">Requests for more packs</h2><p class="sub">Players who ran out and asked. Granting adds 6 packs.</p>
+    <p class="msg" id="reqMsg" role="status"></p>
     <div class="panel tw" id="reqBox"></div></section>
 
-  <section aria-labelledby="hCodes"><h2 id="hCodes">One-time codes</h2><p class="sub">Each code works once, for one player. Share it as a QR code; the player scans it, uploads it, or types the code.</p>
+  <section aria-labelledby="hCodes" data-sec="codes"><h2 id="hCodes">One-time codes</h2><p class="sub">Each code works once, for one player. Share it as a QR code; the player scans it, uploads it, or types the code.</p>
     <form class="panel make" id="makeForm">
       <label>How many codes<input id="mkCount" type="number" min="1" max="50" value="1" required></label>
       <label>Packs per code<input id="mkPacks" type="number" min="1" max="100" value="6" required></label>
@@ -131,13 +156,20 @@ input[type=number]{width:76px}
     <div class="fresh" id="fresh"></div>
     <div class="panel tw" id="codeBox" style="margin-top:14px"></div></section>
 
-  <section aria-labelledby="hPlayers"><h2 id="hPlayers">Players</h2><p class="sub">Give packs straight to a player. A negative number takes packs away.</p>
+  <section aria-labelledby="hPlayers" data-sec="players"><h2 id="hPlayers">Players</h2><p class="sub">Give packs straight to a player. A negative number takes extra packs away; the 5 starting packs always stay.</p>
     <div class="row" style="margin-bottom:12px;display:block"><input id="find" type="search" placeholder="Find a player" aria-label="Find a player"></div>
     <p class="msg" id="playMsg" role="status"></p>
     <div class="panel tw" id="playBox"></div></section>
 </main>
+<nav class="atabs" aria-label="Sections">
+  <button type="button" data-tab="stats" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Stats</button>
+  <button type="button" data-tab="req"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v10H9l-5 4z"/></svg>Requests<i class="dot" id="reqDot" hidden></i></button>
+  <button type="button" data-tab="codes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18v2M18 18h2v2"/></svg>Codes</button>
+  <button type="button" data-tab="players"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.4 3-5 6-5s5.4 1.6 6 5M16 5.2a3.2 3.2 0 0 1 0 5.6M17.5 14.3c2 .6 3.2 2.2 3.5 4.7"/></svg>Players</button>
+</nav>
 </div>
 
+<div class="toast" id="toast" role="status" hidden></div>
 <div class="modal" id="qrModal" role="dialog" aria-modal="true" aria-label="QR code"><div class="qcard" id="qrCard"></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -155,7 +187,8 @@ const pretty=c=>c.length===10?c.slice(0,5)+"-"+c.slice(5):c;
 // Where players open the game. On the real site this is the folder admin.html sits in;
 // opened from a file or from a local test server, it falls back to the published game.
 const LIVE="https://lebanese-scout-association.github.io/s1-card-game/";
-const GAME=(()=>{try{if(/^https?:$/.test(location.protocol)&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))return new URL("./",location.href).href}catch(e){}return LIVE})();
+const LOCAL=h=>!h.includes(".")||/^(127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|0\.0\.0\.0$|\[)/.test(h)||/\.(local|localhost|test|lan|internal)$/.test(h);
+const GAME=(()=>{try{if(/^https?:$/.test(location.protocol)&&!LOCAL(location.hostname))return new URL("./",location.href).href}catch(e){}return LIVE})();
 const gameLink=c=>GAME+"?code="+encodeURIComponent(c);
 let TOKEN="";try{TOKEN=sessionStorage.getItem(TKEY)||""}catch(e){}
 let DATA=null;
@@ -173,7 +206,11 @@ async function admin(fn,args){
   if(r&&r.error==="NO_ADMIN_SESSION"){signOut("Your session ended. Enter the password again.");throw new Error("session")}
   return r;
 }
-const say=(id,t,good)=>{const m=$(id);m.textContent=t||"";m.classList.toggle("good",!!good)};
+// a short note that floats above the bottom edge, so a result is seen wherever the list is scrolled to
+let toastT=0;
+function toast(t,good){const m=$("toast");clearTimeout(toastT);m.textContent=t||"";m.classList.toggle("good",!!good);m.hidden=!t;if(t)toastT=setTimeout(()=>{m.hidden=true},good?3500:6000)}
+const say=(id,t,good)=>{const m=$(id);m.textContent=t||"";m.classList.toggle("good",!!good);if(id!=="gateMsg")toast(t,good)};
+const OFFLINE="Can't reach the server. Check your connection and try again.";
 
 function signOut(msg){
   TOKEN="";try{sessionStorage.removeItem(TKEY)}catch(e){}
@@ -181,7 +218,8 @@ function signOut(msg){
 }
 const GATE_ERR={BAD_LOGIN:"Wrong password.",LOCKED:"Too many wrong tries. Wait 5 minutes, then try again.",NO_ADMIN:"No admin password has been set in the database yet."};
 $("gateForm").addEventListener("submit",async e=>{
-  e.preventDefault();const p=$("gatePass").value;if(!p)return;
+  e.preventDefault();const p=$("gatePass").value;
+  if(!p){if(TOKEN){$("gateGo").disabled=true;await openDash();$("gateGo").disabled=false}return}
   $("gateGo").disabled=true;say("gateMsg","");
   try{const r=await rpc("s1_admin_login",{p_password:p});
     if(r.ok){TOKEN=r.token;try{sessionStorage.setItem(TKEY,TOKEN)}catch(e){}$("gatePass").value="";await openDash()}
@@ -192,18 +230,20 @@ $("gateForm").addEventListener("submit",async e=>{
 $("out").addEventListener("click",async()=>{try{await rpc("s1_admin_logout",{p_admin:TOKEN})}catch(e){}signOut("")});
 
 async function openDash(){
-  if(!await load())return;
-  $("gate").hidden=true;$("app").hidden=false;
+  if(!await load()){if(TOKEN)say("gateMsg","The password is right, but the dashboard couldn't be loaded. Check your connection and press Open dashboard again.");return}
+  say("gateMsg","");$("gate").hidden=true;$("app").hidden=false;
 }
 async function load(){
   $("refresh").disabled=true;
   try{const r=await admin("s1_admin_dashboard");
     if(r.ok){DATA=r;render();$("stamp").textContent="Updated "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});$("refresh").disabled=false;return true}
-  }catch(e){if(TOKEN)$("stamp").textContent="Couldn't refresh. Check your connection."}
+  }catch(e){}
+  if(TOKEN){$("stamp").textContent="Couldn't refresh. Check your connection.";if(!$("app").hidden)toast("Couldn't refresh. Check your connection.")}
   $("refresh").disabled=false;return false;
 }
 $("refresh").addEventListener("click",load);
-setInterval(()=>{if(TOKEN&&!document.hidden&&!$("app").hidden)load()},60000);
+// the timed refresh waits while a number is being typed, so it doesn't replace the box under the cursor
+setInterval(()=>{const a=document.activeElement;if(TOKEN&&!document.hidden&&!$("app").hidden&&!(a&&a.tagName==="INPUT"))load()},60000);
 
 function render(){
   const s=DATA.stats;
@@ -221,19 +261,38 @@ function render(){
     DATA.codes.map(c=>`<tr><td class="mono lead">${esc(pretty(c.code))}</td><td class="num" data-l="Packs">${num(c.packs)}</td><td class="wrapok">${c.used_at?`<span class="pill used">Used</span> <span class="muted">${esc(c.used_by_name||"deleted player")} · ${when(c.used_at)}</span>`:`<span class="pill">Not used</span>`}</td><td class="hm muted">${when(c.created_at)}</td><td class="acts">${c.used_at?"":`<div class="row"><button class="btn small ghost" data-qr="${esc(c.code)}" data-packs="${+c.packs}" type="button">Show QR</button><button class="btn small danger" data-del="${esc(c.code)}" type="button">Delete</button></div>`}</td></tr>`).join("")+`</tbody></table>`
     :`<p class="empty">No codes yet. Make one above.</p>`;
   renderPlayers();
+  $("reqDot").hidden=!(s.pending>0);
 }
+// phones: the bottom bar shows one section at a time
+function showSec(t){
+  if(!document.querySelector(`main>section[data-sec="${t}"]`))t="stats";
+  document.querySelectorAll("main>section").forEach(x=>{x.classList.toggle("on",x.dataset.sec===t);x.scrollTop=0});
+  document.querySelectorAll(".atabs button").forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  try{sessionStorage.setItem("s1-admin-tab",t)}catch(e){}
+}
+document.querySelector(".atabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b)showSec(b.dataset.tab)});
+{let t="stats";try{t=sessionStorage.getItem("s1-admin-tab")||t}catch(e){}showSec(t)}
 function renderPlayers(){
   const f=$("find").value.trim().toLowerCase(),list=DATA.players.filter(p=>!f||String(p.username).toLowerCase().includes(f));
+  // keep the numbers already typed, and the cursor, when the list is redrawn
+  const typed={},act=document.activeElement,focus=act&&act.closest&&act.closest("#playBox")&&act.dataset.for||"";
+  document.querySelectorAll("#playBox input[data-for]").forEach(i=>{if(i.value!=="6")typed[i.dataset.for]=i.value});
   $("playBox").innerHTML=list.length?`<table><thead><tr><th scope="col">Player</th><th scope="col" class="num">Cards</th><th scope="col" class="num">Opened</th><th scope="col" class="num hm">Limit</th><th scope="col" class="num">Left</th><th scope="col" class="hm">Last played</th><th scope="col" class="num"><span class="muted">Give packs</span></th></tr></thead><tbody>`+
-    list.map(p=>`<tr><td class="lead"><b>${esc(p.username)}</b></td><td class="num" data-l="Cards">${num(p.cards)}/${num(DATA.stats.card_count)}</td><td class="num" data-l="Opened">${num(p.used)}</td><td class="num hm">${num(p.limit)}</td><td class="num" data-l="Left">${num(p.left)}</td><td class="hm muted">${p.used?when(p.updated_at):"Not yet"}</td><td class="acts"><div class="give"><input type="number" value="6" min="-1000" max="1000" aria-label="Packs to give ${esc(p.username)}"><button class="btn small" data-give="${esc(p.username)}" type="button">Give</button></div></td></tr>`).join("")+`</tbody></table>`
+    list.map(p=>`<tr><td class="lead"><b>${esc(p.username)}</b></td><td class="num" data-l="Cards">${num(p.cards)}/${num(DATA.stats.card_count)}</td><td class="num" data-l="Opened">${num(p.used)}</td><td class="num hm">${num(p.limit)}</td><td class="num" data-l="Left">${num(p.left)}</td><td class="hm muted">${p.used?when(p.updated_at):"Not yet"}</td><td class="acts"><div class="give"><input type="number" value="6" min="-1000" max="1000" data-for="${esc(p.username)}" aria-label="Packs to give ${esc(p.username)}"><button class="btn small" data-give="${esc(p.username)}" type="button">Give</button></div></td></tr>`).join("")+`</tbody></table>`
     :`<p class="empty">${DATA.players.length?"No player matches that search.":"No players yet."}</p>`;
+  document.querySelectorAll("#playBox input[data-for]").forEach(i=>{const u=i.dataset.for;if(u in typed)i.value=typed[u];if(u===focus)i.focus()});
 }
 $("find").addEventListener("input",renderPlayers);
 
 // ---- actions ----
 $("reqBox").addEventListener("click",async e=>{
-  const b=e.target.closest("button[data-req]");if(!b)return;b.disabled=true;
-  try{await admin("s1_admin_decide",{p_request:+b.dataset.req,p_grant:b.dataset.grant==="1",p_packs:6})}catch(err){}
+  const b=e.target.closest("button[data-req]");if(!b)return;
+  const yes=b.dataset.grant==="1",row=b.closest("tr");row.querySelectorAll("button").forEach(x=>x.disabled=true);
+  let r=null,gone=false;
+  try{r=await admin("s1_admin_decide",{p_request:+b.dataset.req,p_grant:yes,p_packs:6})}catch(err){gone=err&&err.message==="session"}
+  if(gone)return;
+  if(r&&r.ok)say("reqMsg",yes?"6 packs given.":"Request declined.",true);
+  else{say("reqMsg",r?"That didn't work. The request may already be answered.":OFFLINE);row.querySelectorAll("button").forEach(x=>x.disabled=false)}
   load();
 });
 $("playBox").addEventListener("click",async e=>{
@@ -241,9 +300,15 @@ $("playBox").addEventListener("click",async e=>{
   const n=Math.trunc(+b.parentNode.querySelector("input").value);
   if(!n||Math.abs(n)>1000){say("playMsg","Enter a number of packs between -1000 and 1000, not 0.");return}
   b.disabled=true;
-  try{const r=await admin("s1_admin_grant",{p_username:b.dataset.give,p_packs:n});
-    say("playMsg",r.ok?`${n>0?"Gave":"Took"} ${Math.abs(n)} pack${Math.abs(n)===1?"":"s"} ${n>0?"to":"from"} ${b.dataset.give}.`:"That didn't work. Refresh and try again.",r.ok);
-  }catch(err){say("playMsg","Can't reach the server. Check your connection and try again.")}
+  const who=b.dataset.give,box=b.parentNode.querySelector("input");
+  try{const r=await admin("s1_admin_grant",{p_username:who,p_packs:n});
+    // "applied" is what the database really changed: taking away stops at the 5 starting packs
+    const k=r.ok&&typeof r.applied==="number"?r.applied:n,a=Math.abs(k);
+    if(!r.ok)say("playMsg","That didn't work. Refresh and try again.");
+    else if(!k)say("playMsg",`${who} only has the 5 starting packs, so there was nothing to take away.`);
+    else say("playMsg",`${k>0?"Gave":"Took"} ${a} pack${a===1?"":"s"} ${k>0?"to":"from"} ${who}.`,true);
+    if(r.ok)box.value="6";
+  }catch(err){if(err&&err.message==="session")return;say("playMsg",OFFLINE);b.disabled=false}
   load();
 });
 $("makeForm").addEventListener("submit",async e=>{
@@ -264,8 +329,11 @@ $("makeForm").addEventListener("submit",async e=>{
 $("codeBox").addEventListener("click",async e=>{
   const q=e.target.closest("button[data-qr]"),d=e.target.closest("button[data-del]");
   if(q){const m=$("qrModal"),card=qrCard(q.dataset.qr,+q.dataset.packs,true);m.replaceChild(card,m.firstElementChild);m.classList.add("on")}
-  if(d){d.disabled=true;try{await admin("s1_admin_delete_code",{p_code:d.dataset.del})}catch(err){}
-    document.querySelectorAll(`#fresh [data-code="${d.dataset.del}"]`).forEach(x=>x.remove());load()}
+  if(d){d.disabled=true;let r=null;
+    try{r=await admin("s1_admin_delete_code",{p_code:d.dataset.del})}catch(err){if(err&&err.message==="session")return}
+    if(r&&r.ok){document.querySelectorAll(`#fresh [data-code="${d.dataset.del}"]`).forEach(x=>x.remove());say("codeMsg","Code deleted.",true)}
+    else{say("codeMsg",r?"That code couldn't be deleted. It may already have been used.":OFFLINE);d.disabled=false}
+    load()}
 });
 $("qrModal").addEventListener("click",e=>{if(e.target===$("qrModal")||e.target.closest("[data-close]"))$("qrModal").classList.remove("on")});
 addEventListener("keydown",e=>{if(e.key==="Escape")$("qrModal").classList.remove("on")});

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>S1 leaders card collection</title>
 <meta name="claude:search" content="Ace of Leaders: a pack-opening card collecting game. Players open as many packs as they like, each holding one random leader card, and fill a booklet tree, with branches by shoulder-stripe colour, until all 50 cards are collected (Saida 1 leaders, the South District council and the Saida 6 group council); legendary and rare cards are hard to find. Dark, polished trading-card look with a gold foil pack, a dramatic shaking, tearing and card flip reveal with sparks and rarity glows, like a sticker album or trading card game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -294,6 +294,46 @@ body.locked .auth{display:grid;place-items:center}
 .aswap .link{color:var(--gold);padding:0 4px;font-weight:600}
 .chip.me{padding-right:6px}
 .chip.me .link{padding:0 8px;min-height:30px;font-weight:500;color:var(--mute)}
+/* phones: one-line header, the pack and its button on the first screen, full-width buttons, no sideways scrolling */
+.lbsub{display:none}
+.modal{overflow:auto}
+@media(max-width:640px){
+  .wrap{padding:0 16px}
+  header .wrap{flex-wrap:nowrap;gap:10px;min-height:56px}
+  .brand{gap:10px}.brand small,.cw{display:none}
+  .brand b{font-size:17px;white-space:nowrap}
+  .logo{width:36px;height:36px;border-radius:10px;font-size:16px}
+  .chips{flex-wrap:nowrap;gap:6px}
+  .chip{padding:6px 10px;font-size:13px;gap:6px;white-space:nowrap}
+  .stage{padding-top:14px}
+  .stage.page{min-height:calc(100vh - 129px);min-height:calc(100dvh - 129px)}
+  .stage .wrap{gap:14px}
+  .arena{height:408px}
+  .info{padding:20px;display:flex;flex-direction:column}
+  .info h2{font-size:30px;margin-bottom:12px}
+  .info .row{order:2}.info .row .btn{flex:1 1 100%}
+  .info #desc{order:3;margin:16px 0 0}
+  .info .more{order:4}.info .odds{order:5;margin-top:20px}
+  .book{padding-top:26px}
+  .bookhead{gap:14px;margin-bottom:16px}
+  .bookhead h2{font-size:30px}
+  .bookhead .btn{width:100%}
+  .pages{padding:22px 10px;border-radius:18px}
+  .lb{font-size:14px}
+  .lb th,.lb td{padding:11px 8px}
+  .lb th:first-child,.lb td:first-child{width:40px;padding-left:10px}
+  .lb td:last-child,.lb th:last-child{padding-right:12px}
+  .lb td.nm{white-space:normal}
+  .lb .nm span{max-width:46vw}
+  .lbsub{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-top:2px}
+  .setcard{padding:18px}.setcard .btn{justify-self:stretch}
+  .modal{padding:14px;place-items:start center}
+  .modal .box{padding:20px;margin:auto 0}
+  .abox{padding:24px 18px}
+  .foot{margin-top:14px}
+}
+@media(max-width:360px){.brand b{display:none}}
+@media(max-width:640px) and (max-height:700px){.arena{height:376px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -371,7 +411,7 @@ body.locked .auth{display:grid;place-items:center}
   </div>
   <div class="lbwrap">
     <table class="lb" id="lbTable" hidden>
-      <thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Score</th><th scope="col">Cards</th><th scope="col">Legendary</th><th scope="col" class="hm">Rare</th><th scope="col" class="hm">Packs</th><th scope="col" class="hm">Duplicates</th></tr></thead>
+      <thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Score</th><th scope="col">Cards</th><th scope="col" class="hm">Legendary</th><th scope="col" class="hm">Rare</th><th scope="col" class="hm">Packs</th><th scope="col" class="hm">Duplicates</th></tr></thead>
       <tbody id="lbBody"></tbody>
     </table>
     <p class="lbnote" id="lbNote">Loading the leaderboard…</p>
@@ -524,7 +564,7 @@ let busy=false;
 
 function renderDaily(){
   const n=left(),out=n<=0;
-  $("left").textContent=`${n} pack${n===1?"":"s"} left`;
+  $("left").innerHTML=`${n} pack${n===1?"":"s"}<span class="cw"> left</span>`;
   $("pack").disabled=busy||out;$("openBtn").disabled=busy||out;
   $("moreNote").textContent=out&&!busy?(PENDING?"You're out of packs. Your request is with the admin.":"You're out of packs. Use a code, or ask the admin for more."):"";
   $("askBtn").hidden=!out||busy;$("askBtn").disabled=PENDING;$("askBtn").textContent=PENDING?"Request sent":"Ask the admin for more";
@@ -545,7 +585,7 @@ function renderBook(fresh){
   $("progTxt").textContent=`${got} of ${CARDS.length} collected`;
   $("progBar").style.width=(got/CARDS.length*100)+"%";
   $("progPct").textContent=Math.round(got/CARDS.length*100)+"%";
-  $("chipGot").textContent=`${got}/${CARDS.length} collected`;
+  $("chipGot").innerHTML=`${got}/${CARDS.length}<span class="cw"> collected</span>`;
   $("done").classList.toggle("on",got===CARDS.length);
   $("stats").textContent=`Packs opened: ${S.total||0} · Duplicates: ${Object.values(S.owned).reduce((a,n)=>a+Math.max(0,n-1),0)}`;
   $("setBook").textContent=`${got} of ${CARDS.length} leaders collected. Starting a new booklet clears your cards but does not give packs back.`;
@@ -1007,7 +1047,7 @@ function renderBoard(){
   if(!list.length){lbNote("Nobody is on the board yet. Open a pack to be the first.");$("lbStats").textContent="";return}
   let myRank=0;
   $("lbBody").innerHTML=list.map((p,i)=>{const mine=p.name.toLowerCase()===me;if(mine)myRank=i+1;
-    return `<tr class="${i<3?"r"+(i+1):""}${mine?" me":""}"><td class="rk">${i+1}</td><td class="nm"><span>${esc(p.name)}</span>${mine?`<b class="you">You</b>`:""}</td><td class="sc">${p.score.toLocaleString("en")}</td><td>${p.n}/${CARDS.length}<span class="mini" aria-hidden="true"><i style="width:${p.n/CARDS.length*100}%"></i></span></td><td class="cl">${p.leg}/${nLeg}</td><td class="cr hm">${p.rare}/${nRare}</td><td class="hm">${p.packs.toLocaleString("en")}</td><td class="hm">${p.dup.toLocaleString("en")}</td></tr>`}).join("");
+    return `<tr class="${i<3?"r"+(i+1):""}${mine?" me":""}"><td class="rk">${i+1}</td><td class="nm"><span>${esc(p.name)}</span>${mine?`<b class="you">You</b>`:""}<small class="lbsub">${p.leg} legendary · ${p.rare} rare · ${p.packs.toLocaleString("en")} pack${p.packs===1?"":"s"}</small></td><td class="sc">${p.score.toLocaleString("en")}</td><td>${p.n}/${CARDS.length}<span class="mini" aria-hidden="true"><i style="width:${p.n/CARDS.length*100}%"></i></span></td><td class="cl hm">${p.leg}/${nLeg}</td><td class="cr hm">${p.rare}/${nRare}</td><td class="hm">${p.packs.toLocaleString("en")}</td><td class="hm">${p.dup.toLocaleString("en")}</td></tr>`}).join("");
   lbNote("");
   $("lbStats").textContent=`${list.length} player${list.length===1?"":"s"} on the board`+(myRank?` · You are number ${myRank}`:" · Open a pack to join the board");
 }

@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>S1 leaders card collection</title>
-<meta name="claude:search" content="Ace of Leaders: a pack-opening card collecting game. Players open as many packs as they like, each holding one random leader card, and fill a booklet tree, with branches by shoulder-stripe colour, until all 50 cards are collected (Saida 1 leaders, the South District council and the Saida 6 group council); legendary and rare cards are hard to find. Dark, polished trading-card look with a gold foil pack, a dramatic shaking, tearing and card flip reveal with sparks and rarity glows, like a sticker album or trading card game.">
+<meta name="claude:search" content="Ace of Leaders: a pack-opening card collecting game. Players open as many packs as they like, each holding one random leader card, and fill a booklet tree, with branches by shoulder-stripe colour, until all 66 cards are collected (Saida 1 leaders, the South District council and the Saida 6 group council); legendary and epic cards are hard to find. Dark, polished trading-card look with a gold foil pack, a dramatic shaking, tearing and card flip reveal with sparks and rarity glows, like a sticker album or trading card game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0a1210;--bg2:#0d1814;--panel:#13211b;--line:rgba(255,255,255,.09);--ink:#f7efe9;--mute:#b4bfae;--gold:#f0b429;--orange:#ff6b2c;--rare:#4cc3ff;--leg:#ffb020;--sun:#f7efe9;--plum:#120a10}
+:root{color-scheme:dark;--bg:#0a1210;--bg2:#0d1814;--panel:#13211b;--line:rgba(255,255,255,.09);--ink:#f7efe9;--mute:#b4bfae;--gold:#f0b429;--orange:#ff6b2c;--rare:#4cc3ff;--epic:#b36bff;--leg:#ffb020;--sun:#f7efe9;--plum:#120a10}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,.disp{font-family:Oswald,Impact,sans-serif;font-weight:600;letter-spacing:.005em}
@@ -92,6 +92,7 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justif
 .reveal .side img{width:100%;height:100%;display:block;object-fit:cover}
 .reveal .back{transform:rotateY(180deg);box-shadow:0 0 var(--bg-glow,0) var(--ray,#fff);background:radial-gradient(circle at 50% 45%,#3a2232,#160d14 70%);display:grid;place-items:center;font:700 86px Oswald,sans-serif;color:var(--gold);border:6px solid #2c1b27}
 .reveal.r-leg .front{box-shadow:0 0 0 3px var(--leg),0 0 60px 14px rgba(255,176,32,.7)}
+.reveal.r-epic .front{box-shadow:0 0 0 3px var(--epic),0 0 54px 12px rgba(179,107,255,.62)}
 .reveal.r-rare .front{box-shadow:0 0 0 3px var(--rare),0 0 46px 10px rgba(76,195,255,.55)}
 .reveal.r-com .front{box-shadow:0 24px 50px rgba(0,0,0,.6)}
 .burst{position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg,var(--ray,#f0b429) 0 4deg,transparent 4deg 16deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 52%);mask:radial-gradient(circle,#000 0,transparent 52%);opacity:0;transition:opacity .4s;animation:spin 16s linear infinite;pointer-events:none}
@@ -103,11 +104,14 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justif
 .rbg.c{background:radial-gradient(760px 480px at 28% 50%,rgba(255,244,214,.22),transparent 70%),linear-gradient(180deg,rgba(40,32,24,.5),rgba(20,15,12,.55))}
 .rbg.r{background:radial-gradient(900px 560px at 28% 50%,rgba(76,195,255,.42),transparent 70%),radial-gradient(640px 420px at 88% 12%,rgba(130,100,255,.32),transparent 70%),radial-gradient(500px 360px at 70% 95%,rgba(47,125,255,.3),transparent 70%),linear-gradient(160deg,rgba(5,23,60,.62),rgba(11,10,60,.6))}
 .rbg.r::after{background-image:linear-gradient(115deg,transparent 35%,rgba(155,227,255,.16) 47%,transparent 58%)}
+.rbg.e{background:radial-gradient(900px 580px at 28% 50%,rgba(179,107,255,.5),transparent 70%),radial-gradient(660px 440px at 90% 10%,rgba(255,92,214,.32),transparent 70%),radial-gradient(520px 360px at 72% 98%,rgba(110,70,255,.32),transparent 70%),linear-gradient(160deg,rgba(38,8,62,.62),rgba(20,6,52,.6))}
+.rbg.e::after{background-image:linear-gradient(115deg,transparent 33%,rgba(225,190,255,.2) 46%,transparent 59%);animation-duration:4.5s}
 .rbg.l{background:radial-gradient(920px 620px at 28% 50%,rgba(255,176,32,.55),transparent 70%),radial-gradient(700px 480px at 92% 8%,rgba(255,107,44,.42),transparent 70%),radial-gradient(520px 380px at 75% 100%,rgba(255,213,106,.28),transparent 70%),linear-gradient(160deg,rgba(70,30,0,.6),rgba(40,10,0,.58))}
 .rbg.l::after{background-image:linear-gradient(115deg,transparent 30%,rgba(255,230,160,.24) 45%,transparent 60%);animation-duration:3.5s}
-.stage.bg-3 .rbg.c,.stage.bg-2 .rbg.r,.stage.bg-1 .rbg.l{opacity:1}
+.stage.bg-4 .rbg.c,.stage.bg-3 .rbg.r,.stage.bg-2 .rbg.e,.stage.bg-1 .rbg.l{opacity:1}
 .stage.bg-1 .info{border-color:rgba(255,176,32,.55);box-shadow:0 0 60px rgba(255,176,32,.25)}
-.stage.bg-2 .info{border-color:rgba(76,195,255,.5);box-shadow:0 0 50px rgba(76,195,255,.2)}
+.stage.bg-2 .info{border-color:rgba(179,107,255,.55);box-shadow:0 0 55px rgba(179,107,255,.22)}
+.stage.bg-3 .info{border-color:rgba(76,195,255,.5);box-shadow:0 0 50px rgba(76,195,255,.2)}
 .info{transition:border-color 1s,box-shadow 1s}
 .dimmer{position:absolute;inset:0;background:#06030a;opacity:0;transition:opacity .5s;pointer-events:none}
 .stage.charging .dimmer{opacity:.7}
@@ -144,7 +148,7 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justif
 .info p{margin:0 0 22px;max-width:46ch;color:var(--mute)}
 #tags{min-height:0}
 .tag{display:inline-flex;align-items:center;font-weight:700;font-size:13px;padding:5px 12px;border-radius:99px;margin:0 8px 14px 0}
-.t-leg{background:var(--leg);color:#1a0f00}.t-rare{background:var(--rare);color:#04202e}.t-com{background:#e9dfd8;color:#1b1019}
+.t-leg{background:var(--leg);color:#1a0f00}.t-epic{background:var(--epic);color:#1c0533}.t-rare{background:var(--rare);color:#04202e}.t-com{background:#e9dfd8;color:#1b1019}
 .t-new{background:var(--orange);color:#fff}.t-dup{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
 .btn{background:linear-gradient(180deg,#ffcc4d,#f0b429);color:#1a0f00;border:0;border-radius:14px;padding:13px 26px;min-height:50px;font-weight:700;font-size:16px;box-shadow:0 10px 24px rgba(240,180,41,.25);transition:transform .15s,box-shadow .15s}
 .btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 30px rgba(240,180,41,.35)}
@@ -204,6 +208,7 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justif
 .slot .cnt{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.75);color:#fff;font-weight:700;font-size:12px;padding:2px 8px;border-radius:99px}
 .slot.got{box-shadow:0 8px 18px rgba(0,0,0,.4)}
 .slot.got.leg{box-shadow:0 0 0 2px var(--leg),0 0 22px rgba(255,176,32,.45)}
+.slot.got.epic{box-shadow:0 0 0 2px var(--epic),0 0 19px rgba(179,107,255,.38)}
 .slot.got.rare{box-shadow:0 0 0 2px var(--rare),0 0 16px rgba(76,195,255,.3)}
 .slot.pop{animation:pop .7s ease}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
@@ -269,7 +274,7 @@ a.chip:hover{border-color:rgba(240,180,41,.5)}
 .lb .nm span{display:inline-block;max-width:min(240px,34vw);overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
 .lb .you{margin-left:8px;font-size:12px;font-weight:700;color:#1a0f00;background:var(--gold);border-radius:99px;padding:2px 8px}
 .lb .sc{font:600 18px Oswald,sans-serif}
-.lb .cl{color:var(--leg);font-weight:600}.lb .cr{color:var(--rare);font-weight:600}
+.lb .cl{color:var(--leg);font-weight:600}.lb .cr{color:var(--epic);font-weight:600}
 .lb tr.me td{background:rgba(240,180,41,.1)}
 .lb .mini{display:inline-block;width:64px;height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;vertical-align:middle;margin-left:10px}
 .lb .mini i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--orange))}
@@ -349,8 +354,8 @@ body.locked .auth{display:grid;place-items:center}
   .gridv .slot .num{font-size:15px}.gridv .slot .who{display:none}
   .gridv .slot .cnt{top:1px;right:1px;font-size:9px;line-height:1.3;padding:0 4px}
   .gridv .slot.got{box-shadow:none}
-  .gridv .slot.got.leg{box-shadow:0 0 0 2px var(--leg)}.gridv .slot.got.rare{box-shadow:0 0 0 2px var(--rare)}
-  .gridv .slot:not(.got).e1 .num{color:rgba(255,176,32,.6)}.gridv .slot:not(.got).e2 .num{color:rgba(76,195,255,.55)}
+  .gridv .slot.got.leg{box-shadow:0 0 0 2px var(--leg)}.gridv .slot.got.epic{box-shadow:0 0 0 2px var(--epic)}.gridv .slot.got.rare{box-shadow:0 0 0 2px var(--rare)}
+  .gridv .slot:not(.got).e1 .num{color:rgba(255,176,32,.6)}.gridv .slot:not(.got).e2 .num{color:rgba(179,107,255,.6)}.gridv .slot:not(.got).e3 .num{color:rgba(76,195,255,.55)}
   .hint{margin:0 0 6px;font-size:12.5px}
   .pages{flex:1 1 0;min-height:0;overflow:auto;padding:16px 10px;border-radius:16px}
   .foot{margin-top:8px;font-size:12.5px}
@@ -403,7 +408,7 @@ body.locked .auth{display:grid;place-items:center}
   <svg class="tent t2" style="left:55%" viewBox="0 0 150 96"><path d="M75 4 L146 94 H4 Z" fill="#26301f"/><path d="M75 4 L4 94 H40 Z" fill="#3a4a2c"/><path d="M75 34 L92 94 H58 Z" fill="#141c14"/></svg>
   <div class="fire"><div class="glow"></div><div class="log a"></div><div class="log b"></div><div class="flame f1"></div><div class="flame f2"></div><div class="flame f3"></div><div id="embers"></div></div>
   <div id="flies"></div>
-</div><div class="rbg c"></div><div class="rbg r"></div><div class="rbg l"></div><div class="dimmer"></div><canvas id="fx"></canvas><div class="flash" id="flash"></div><div class="slam" id="slam" aria-hidden="true"></div><div class="skip" aria-hidden="true">Tap anywhere to skip</div><div class="wrap">
+</div><div class="rbg c"></div><div class="rbg r"></div><div class="rbg e"></div><div class="rbg l"></div><div class="dimmer"></div><canvas id="fx"></canvas><div class="flash" id="flash"></div><div class="slam" id="slam" aria-hidden="true"></div><div class="skip" aria-hidden="true">Tap anywhere to skip</div><div class="wrap">
   <div class="arena">
     <div class="pillar" id="pillar"></div><div class="burst" id="burst"></div>
     <button class="pack" id="pack" aria-label="Open the pack">
@@ -419,7 +424,7 @@ body.locked .auth{display:grid;place-items:center}
   <div class="info" aria-live="polite">
     <div id="tags"></div>
     <h2 id="title">Your packs are ready</h2>
-    <p id="desc">Tap the pack to open it and reveal your leader. Collect all 50 to complete the booklet.</p>
+    <p id="desc">Tap the pack to open it and reveal your leader. Collect all 66 to complete the booklet.</p>
     <div class="row">
       <button class="btn ghost" id="openBtn">Open pack</button>
       <button class="btn ghost" id="againBtn" hidden>Next pack</button>
@@ -446,12 +451,12 @@ body.locked .auth{display:grid;place-items:center}
 
 <section class="book page" data-page="board" id="board"><div class="wrap">
   <div class="bookhead">
-    <div><h2>Leaderboard</h2><p class="sub">100 points for each legendary leader, 30 for each rare, 10 for each common. Duplicates don't add points.</p></div>
+    <div><h2>Leaderboard</h2><p class="sub">100 points for each legendary leader, 50 for each epic, 25 for each rare, 10 for each common. Duplicates don't add points.</p></div>
     <button class="btn ghost" id="lbRefresh" type="button">Refresh</button>
   </div>
   <div class="lbwrap">
     <table class="lb" id="lbTable" hidden>
-      <thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Score</th><th scope="col">Cards</th><th scope="col" class="hm">Legendary</th><th scope="col" class="hm">Rare</th><th scope="col" class="hm">Packs</th><th scope="col" class="hm">Duplicates</th></tr></thead>
+      <thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Score</th><th scope="col">Cards</th><th scope="col" class="hm">Legendary</th><th scope="col" class="hm">Epic</th><th scope="col" class="hm">Packs</th><th scope="col" class="hm">Duplicates</th></tr></thead>
       <tbody id="lbBody"></tbody>
     </table>
     <p class="lbnote" id="lbNote">Loading the leaderboard…</p>
@@ -489,31 +494,33 @@ body.locked .auth{display:grid;place-items:center}
 
 <script>
 {
-// 21 leaders. id = card number (01-21). r: 1 legendary (orange stripe), 2 rare (one-colour stripe), 3 common (stripe with brown, or none)
+// 21 leaders. id = card number (01-21). r: 1 legendary, 2 epic, 3 rare, 4 common.
+// Rarity (2026-12-22): Kayed and Karim legendary; the rest of the South District council and Ibrahim Antar epic;
+// unit leaders rare; assistants common.
 // role is empty until positions are added
 const CARDS=[
- {id:1,name:"Ch. Raed Bsat",role:"Boy Scout Leader",r:2},
- {id:2,name:"Ch. Amir Ghassani",role:"Assistant Pack Leader",r:3},
- {id:3,name:"Ch. Majed Bernawi",role:"Beavers Leader",r:2},
- {id:4,name:"Ch. Yara El Hassan",role:"Assistant Pack Leader",r:3},
- {id:5,name:"Ch. Habib Sayyad",role:"Assistant Rovers Leader",r:3},
- {id:6,name:"Ch. Ghida Makki",role:"Assistant Pioneer Leader",r:3},
- {id:7,name:"Ch. Ahmad Antar",role:"Assistant Rovers Leader",r:3},
- {id:8,name:"Ch. Salma Merhi",role:"Assistant Girl Scout Leader",r:3},
- {id:9,name:"Ch. Lynn Hijazi",role:"Pioneer Leader",r:2},
- {id:10,name:"Ch. Lana Hijazi",role:"Girl Scout Leader",r:2},
- {id:11,name:"Ch. Joelle Wazni",role:"Assistant Girl Scout Leader",r:3},
- {id:12,name:"Ch. Mhmd Aswad",role:"Assistant Administration Leader",r:3},
- {id:13,name:"Ch. Ahmad Abou Zad",role:"Assistant Pack Leader",r:3},
- {id:14,name:"Ch. Jad Issa",role:"Assistant Boy Scout Leader",r:3},
- {id:15,name:"Ch. Saad Bittar",role:"Assistant Administration Leader",r:3},
- {id:16,name:"Ch. Ibrahim Antar",role:"Assistant Group Leader",r:1},
- {id:17,name:"Ch. Raseel Habash",role:"Administration Leader",r:2},
- {id:18,name:"Ch. Hala Azzam",role:"Pack Leader",r:2},
- {id:19,name:"Ch. Wassim El Zein",role:"Assistant Boy Scout Leader",r:3},
- {id:20,name:"Ch. Abed Mobder",role:"Assistant Beavers Leader",r:3},
- {id:21,name:"Ch. Ahmad Kayello",role:"Rovers Leader",r:2},
- // South District council 2026-27 (from the lsa.south post); rarity follows the colour of their label in the post
+ {id:1,name:"Ch. Raed Bsat",role:"Boy Scout Leader",r:3},
+ {id:2,name:"Ch. Amir Ghassani",role:"Assistant Pack Leader",r:4},
+ {id:3,name:"Ch. Majed Bernawi",role:"Beavers Leader",r:3},
+ {id:4,name:"Ch. Yara El Hassan",role:"Assistant Pack Leader",r:4},
+ {id:5,name:"Ch. Habib Sayyad",role:"Assistant Rovers Leader",r:4},
+ {id:6,name:"Ch. Ghida Makki",role:"Assistant Pioneer Leader",r:4},
+ {id:7,name:"Ch. Ahmad Antar",role:"Assistant Rovers Leader",r:4},
+ {id:8,name:"Ch. Salma Merhi",role:"Assistant Girl Scout Leader",r:4},
+ {id:9,name:"Ch. Lynn Hijazi",role:"Pioneer Leader",r:3},
+ {id:10,name:"Ch. Lana Hijazi",role:"Girl Scout Leader",r:3},
+ {id:11,name:"Ch. Joelle Wazni",role:"Assistant Girl Scout Leader",r:4},
+ {id:12,name:"Ch. Mhmd Aswad",role:"Assistant Administration Leader",r:4},
+ {id:13,name:"Ch. Ahmad Abou Zad",role:"Assistant Pack Leader",r:4},
+ {id:14,name:"Ch. Jad Issa",role:"Assistant Boy Scout Leader",r:4},
+ {id:15,name:"Ch. Saad Bittar",role:"Assistant Administration Leader",r:4},
+ {id:16,name:"Ch. Ibrahim Antar",role:"Assistant Group Leader",r:2},
+ {id:17,name:"Ch. Raseel Habash",role:"Administration Leader",r:3},
+ {id:18,name:"Ch. Hala Azzam",role:"Pack Leader",r:3},
+ {id:19,name:"Ch. Wassim El Zein",role:"Assistant Boy Scout Leader",r:4},
+ {id:20,name:"Ch. Abed Mobder",role:"Assistant Beavers Leader",r:4},
+ {id:21,name:"Ch. Ahmad Kayello",role:"Rovers Leader",r:3},
+ // South District council 2026-27 (from the lsa.south post)
  {id:22,name:"Ch. Kayed El Miari",role:"South District Commissioner",r:1},
  {id:23,name:"Ch. Karim El Yaman",role:"Deputy District Commissioner",r:1},
  {id:24,name:"Ch. Wael Wehbe",role:"ADC · Leadership Development",r:2},
@@ -530,23 +537,39 @@ const CARDS=[
  {id:35,name:"Ch. Ibrahim Makari",role:"Group Leader · Saida 6",r:2},
  {id:36,name:"Ch. Rabih El Khalil",role:"Assistant Band Leader",r:2},
  {id:37,name:"Ch. Lara Hijazi",role:"Assistant Group Leader · Saida 4",r:2},
- // Saida 6 group council 2026-27 (from the lsa.s6 post). Unit leaders (one-colour label) are rare, assistants (brown label) common.
+ // Saida 6 group council 2026-27 (from the lsa.s6 post). Unit leaders are rare, assistants common.
  // Their group leader, Ibrahim Makari, is card 35 and heads the Saida 6 tree too.
- {id:38,name:"Ch. Rabieh Dimassi",role:"Administrative Leader · Saida 6",r:2},
- {id:39,name:"Ch. Mohammad Wehbe",role:"Assistant Administrative Leader · Saida 6",r:3},
- {id:40,name:"Ch. Nadia Khashoun",role:"Cub Pack Leader · Saida 6",r:2},
- {id:41,name:"Ch. Celine Hashem",role:"Assistant Cub Pack Leader · Saida 6",r:3},
- {id:42,name:"Ch. Lea Mrad",role:"Guides Unit Leader · Saida 6",r:2},
- {id:43,name:"Ch. Dima Hamdan",role:"Assistant Guides Leader · Saida 6",r:3},
- {id:44,name:"Ch. Ibrahim Azzam",role:"Assistant Scouts Leader · Saida 6",r:3},
- {id:45,name:"Ch. Abedelaziz Friejeh",role:"Assistant Scouts Leader · Saida 6",r:3},
- {id:46,name:"Ch. Loudji Sharafelddine",role:"Rangers Unit Leader · Saida 6",r:2},
- {id:47,name:"Ch. Raghd Al Sinn",role:"Assistant Rangers Leader · Saida 6",r:3},
- {id:48,name:"Ch. Ali Jardali",role:"Rovers Unit Leader · Saida 6",r:2},
- {id:49,name:"Ch. Mohammed Shehadeh",role:"Assistant Rovers Leader · Saida 6",r:3},
- {id:50,name:"Ch. Abdulrahman El Iskandarani",role:"Assistant Rovers Leader · Saida 6",r:3}];
-// weights follow the odds printed on the cards: legendary 1/24, rare 2/24, common 3/24 (per card)
-const W={1:1,2:2,3:3};
+ {id:38,name:"Ch. Rabieh Dimassi",role:"Administrative Leader · Saida 6",r:3},
+ {id:39,name:"Ch. Mohammad Wehbe",role:"Assistant Administrative Leader · Saida 6",r:4},
+ {id:40,name:"Ch. Nadia Khashoun",role:"Cub Pack Leader · Saida 6",r:3},
+ {id:41,name:"Ch. Celine Hashem",role:"Assistant Cub Pack Leader · Saida 6",r:4},
+ {id:42,name:"Ch. Lea Mrad",role:"Guides Unit Leader · Saida 6",r:3},
+ {id:43,name:"Ch. Dima Hamdan",role:"Assistant Guides Leader · Saida 6",r:4},
+ {id:44,name:"Ch. Ibrahim Azzam",role:"Assistant Scouts Leader · Saida 6",r:4},
+ {id:45,name:"Ch. Abedelaziz Friejeh",role:"Assistant Scouts Leader · Saida 6",r:4},
+ {id:46,name:"Ch. Loudji Sharafelddine",role:"Rangers Unit Leader · Saida 6",r:3},
+ {id:47,name:"Ch. Raghd Al Sinn",role:"Assistant Rangers Leader · Saida 6",r:4},
+ {id:48,name:"Ch. Ali Jardali",role:"Rovers Unit Leader · Saida 6",r:3},
+ {id:49,name:"Ch. Mohammed Shehadeh",role:"Assistant Rovers Leader · Saida 6",r:4},
+ {id:50,name:"Ch. Abdulrahman El Iskandarani",role:"Assistant Rovers Leader · Saida 6",r:4},
+ {id:51,name:"Ch. Tala Ayoub",role:"Leader · Saida 5",r:2},
+ {id:52,name:"Ch. Mohammad Samhoun",role:"Leader · Saida 5",r:3},
+ {id:53,name:"Ch. Manar Mawed",role:"Leader · Saida 5",r:4},
+ {id:54,name:"Ch. Yasser Al-Bizri",role:"Leader · Saida 5",r:4},
+ {id:55,name:"Ch. Tala Akoum",role:"Leader · Saida 5",r:3},
+ {id:56,name:"Ch. Rayan Abu Al-Naja",role:"Leader · Saida 5",r:4},
+ {id:57,name:"Ch. Yara Zantout",role:"Leader · Saida 5",r:4},
+ {id:58,name:"Ch. Mariam Bsat",role:"Leader · Saida 5",r:3},
+ {id:59,name:"Ch. Khaled Al-Azzi",role:"Leader · Saida 5",r:4},
+ {id:60,name:"Ch. Tala Adlouni",role:"Leader · Saida 5",r:4},
+ {id:61,name:"Ch. Ahmad Al-Dirani",role:"Leader · Saida 5",r:4},
+ {id:62,name:"Ch. Reem Al-Gharbi",role:"Leader · Saida 5",r:3},
+ {id:63,name:"Ch. Abbas Ayoub",role:"Leader · Saida 5",r:3},
+ {id:64,name:"Ch. Jad Hanqir",role:"Leader · Saida 5",r:4},
+ {id:65,name:"Ch. Dunia Merhi",role:"Leader · Saida 5",r:3},
+ {id:66,name:"Ch. Mohammad Al-Majzoub",role:"Leader · Saida 5",r:3}];
+// weight per card = its rarity number, the same rule the database uses: legendary 1, epic 2, rare 3, common 4
+const W={1:1,2:2,3:3,4:4};
 // booklet trees. Saida 1: the group leader (card 33, also in the council tree) at the top, the legendary leader under her, then one branch per unit (by shoulder-stripe colour, rare cards first)
 const TREE={title:"Saida 1 group",id:33,unit:"Group Leader",top:1,kids:[{id:16,unit:"Legend",kids:[
  {unit:"Boy Scouts & Girl Scouts",dot:"#2fa84f",ids:[1,10,8,11,14,19]},
@@ -567,13 +590,16 @@ const TREE3={title:"Saida 6 group 2026–27",id:35,unit:"Group Leader",top:1,kid
  {unit:"Cubs",dot:"#FFEF00",ids:[40,41]},
  {unit:"Scouts & Guides",dot:"#2fa84f",ids:[42,43,44,45]},
  {unit:"Rovers & Rangers",dot:"#e0262b",ids:[48,46,49,47,50]}]};
-const TREES=[TREE,TREE2,TREE3];
-const RAR={1:["Legendary","leg","t-leg"],2:["Rare","rare","t-rare"],3:["Common","com","t-com"]};
+// Saida 5 group: group leader (card 34, also in the council tree), then the group's leaders, rarest first
+const TREE4={title:"Saida 5 group 2026–27",id:34,unit:"Group Leader",top:1,kids:[
+ {unit:"Leaders",dot:"#33447c",ids:[51,52,55,58,62,63,65,66,53,54,56,57,59,60,61,64]}]};
+const TREES=[TREE,TREE2,TREE3,TREE4];
+const RAR={1:["Legendary","leg","t-leg"],2:["Epic","epic","t-epic"],3:["Rare","rare","t-rare"],4:["Common","com","t-com"]};
 const KEY="s1-pack-game-v2";
 const $=i=>document.getElementById(i);
 const src=c=>"cards/"+String(c.id).padStart(2,"0")+".webp";
 // card groups: 1-21 Saida 1, 22-37 South District council, 38-50 Saida 6 group council
-const GROUP=c=>c.id<=21?["S1","Saida 1"]:c.id<=37?["SD","South District"]:["S6","Saida 6"];
+const GROUP=c=>c.id<=21?["S1","Saida 1"]:c.id<=37?["SD","South District"]:c.id<=50?["S6","Saida 6"]:["S5","Saida 5"];
 const label=c=>c.role?`${c.name}, ${c.role}`:c.name;
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 let S={day:today(),opened:0,owned:{},total:0};
@@ -701,8 +727,9 @@ function tick(){
 }
 // ---------- confetti and background per rarity ----------
 const CONF={
-  3:{col:["#fff4c2","#ffffff","#f0b429","#e8dcc0"],sh:["rect","dot"]},
-  2:{col:["#4cc3ff","#9be3ff","#ffffff","#2f7dff","#c9d6ff"],sh:["rect","star","dot"]},
+  4:{col:["#fff4c2","#ffffff","#f0b429","#e8dcc0"],sh:["rect","dot"]},
+  3:{col:["#4cc3ff","#9be3ff","#ffffff","#2f7dff","#c9d6ff"],sh:["rect","star","dot"]},
+  2:{col:["#b36bff","#d9b8ff","#ffffff","#ff5cd6","#7a4dff"],sh:["rect","ribbon","star"]},
   1:{col:["#ffb020","#ffd56a","#ffffff","#ff6b2c","#fff0b8"],sh:["rect","ribbon","star"]}
 };
 let rainTimers=[];
@@ -721,14 +748,17 @@ function confetti(n,r,how){
 }
 function celebrate(r){
   rainTimers.forEach(clearTimeout);rainTimers=[];
-  if(r===3){confetti(80,3,"rain");rainTimers.push(setTimeout(()=>confetti(40,3,"rain"),800))}
-  else if(r===2){confetti(70,2,"left");confetti(70,2,"right");confetti(90,2,"rain");
-    rainTimers.push(setTimeout(()=>confetti(60,2,"rain"),900))}
+  if(r===4){confetti(80,4,"rain");rainTimers.push(setTimeout(()=>confetti(40,4,"rain"),800))}
+  else if(r===3){confetti(70,3,"left");confetti(70,3,"right");confetti(90,3,"rain");
+    rainTimers.push(setTimeout(()=>confetti(60,3,"rain"),900))}
+  else if(r===2){confetti(100,2,"left");confetti(100,2,"right");confetti(120,2,"rain");
+    rainTimers.push(setTimeout(()=>{confetti(70,2,"left");confetti(70,2,"right")},600));
+    [900,1800].forEach(ms=>rainTimers.push(setTimeout(()=>confetti(80,2,"rain"),ms)))}
   else{confetti(130,1,"left");confetti(130,1,"right");confetti(160,1,"rain");
     [500,1000].forEach(ms=>rainTimers.push(setTimeout(()=>{confetti(90,1,"left");confetti(90,1,"right")},ms)));
     [700,1500,2300,3100,3900].forEach(ms=>rainTimers.push(setTimeout(()=>confetti(110,1,"rain"),ms)))}
 }
-// 0 = normal, 3 = common, 2 = rare, 1 = legendary
+// 0 = normal, 4 = common, 3 = rare, 2 = epic, 1 = legendary
 // ---------- camp night scene: built once at load, with a fixed seed so it looks the same every visit ----------
 (function buildCamp(){
   let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
@@ -759,7 +789,7 @@ function celebrate(r){
     f+=`<i class="fly" style="left:${left.toFixed(1)}%;bottom:${(30+rnd()*170).toFixed(0)}px;--d:${(5+rnd()*6).toFixed(1)}s;--w:${(-rnd()*6).toFixed(1)}s;--x:${(rnd()*90-45).toFixed(0)}px;--y:${(rnd()*70-35).toFixed(0)}px"></i>`}
   $("flies").innerHTML=f;
 })();
-function setBg(r){const st=$("stage");st.classList.remove("bg-1","bg-2","bg-3");if(r)st.classList.add("bg-"+r)}
+function setBg(r){const st=$("stage");st.classList.remove("bg-1","bg-2","bg-3","bg-4");if(r)st.classList.add("bg-"+r)}
 const anim=(el,k,o)=>{const a=el.animate(k,Object.assign({fill:"forwards"},o));if(skipping)a.finish();return a.finished};
 function flash(op,col,ms){const f=$("flash");f.style.background=col||"#fff";return anim(f,[{opacity:0},{opacity:op,offset:.25},{opacity:0}],{duration:ms||300})}
 function quake(ms,amp){const w=document.querySelector(".stage .wrap"),k=[];for(let t=0;t<=20;t++){const a=amp*(1-t/20);k.push({transform:`translate(${(t%2?1:-1)*a}px,${(t%3-1)*a}px)`})}return w.animate(k,{duration:ms})}
@@ -767,7 +797,7 @@ function quake(ms,amp){const w=document.querySelector(".stage .wrap"),k=[];for(l
 // ---------- opening a pack ----------
 // One step: a tap or click on the pack (or the "Open pack" button) opens it and reveals the card. Tapping again skips the animation.
 const PK=$("pack"),RV=$("reveal"),ST=$("stage"),BU=$("burst"),AR=document.querySelector(".arena");
-const CW="#ffffff",BLUE="#4cc3ff",GOLD="#ffb020";
+const CW="#ffffff",BLUE="#4cc3ff",PURP="#b36bff",GOLD="#ffb020";
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 const OPEN_TXT=matchMedia("(hover:hover) and (pointer:fine)").matches?"Click to open":"Tap to open";$("badge").textContent=OPEN_TXT;
 let openedAt=0;      // when the pack was tapped: the second tap of a double tap must not skip the animation
@@ -821,7 +851,7 @@ async function openPack(){
 async function autoCharge(c){
   ST.classList.add("charging");
   AR.animate([{transform:"scale(1)"},{transform:"scale(1.14)"}],{duration:2600,easing:"ease-in",fill:"forwards"});
-  const chargeMs=c.r===1?2800:c.r===2?2300:1900;
+  const chargeMs=c.r===1?2800:c.r===2?2550:c.r===3?2300:1900;
   PK.style.setProperty("--lk",chargeMs+"ms");PK.classList.add("leak");
   let el=0;const iv=setInterval(()=>{el+=80;suck(3+Math.floor(el/250),[CW,"#ffe28a"])},80);
   const k=[],N=40;
@@ -845,15 +875,19 @@ async function rise(){
   await anim(RV,[{transform:"translateY(240px) scale(.2) rotateY(1260deg) rotateZ(-20deg)"},{transform:"translateY(-30px) scale(1.12) rotateY(200deg) rotateZ(3deg)",offset:.75},{transform:"translateY(0) scale(1) rotateY(180deg)"}],{duration:1150,easing:"cubic-bezier(.15,.85,.25,1)"});
   quake(260,8);ring("#fff",600,8);buzz(30);
 }
-// the rarity stages: white, then blue for rare and legendary, then gold for legendary
+// the rarity stages: white, then blue for rare and up, purple for epic and legendary, gold for legendary
 function goBlue(){ST.style.setProperty("--ray",BLUE);RV.style.setProperty("--bg-glow","40px");pillar(BLUE,true);BU.classList.add("hot");
   flash(.55,BLUE,350);ring(BLUE,800,12);quake(700,5);sparks(40,[BLUE,"#fff"],5);buzz(40)}
+function goPurple(){ST.style.setProperty("--ray",PURP);RV.style.setProperty("--bg-glow","60px");pillar(PURP,true);
+  flash(.8,PURP,450);ring(PURP,900,15);quake(1000,8);sparks(65,[PURP,"#fff","#d9b8ff"],7);buzz([50,30,60])}
 function goGold(){ST.style.setProperty("--ray",GOLD);RV.style.setProperty("--bg-glow","80px");pillar(GOLD,true);
   flash(1,GOLD,600);ring(GOLD,1000,18);ring("#fff",1300,22);quake(1300,12);sparks(90,[GOLD,"#fff","#ffe28a"],9);buzz([60,40,90])}
 async function autoSuspense(c){
   await anim(RV,[{transform:"rotateY(180deg) scale(1)"},{transform:"rotateY(180deg) scale(1.05)"},{transform:"rotateY(180deg) scale(1)"}],{duration:650,easing:"ease-in-out"});
-  if(c.r<3){goBlue();
+  if(c.r<4){goBlue();
     await anim(RV,[{transform:"rotateY(180deg) scale(1)"},{transform:"rotateY(180deg) scale(1.09)"},{transform:"rotateY(180deg) scale(1.02)"},{transform:"rotateY(180deg) scale(1.1)"}],{duration:1000,easing:"ease-in-out"})}
+  if(c.r<=2){goPurple();
+    await anim(RV,[{transform:"rotateY(180deg) scale(1.1)"},{transform:"rotateY(180deg) scale(1.04)"},{transform:"rotateY(180deg) scale(1.12)"}],{duration:900,easing:"ease-in-out"})}
   if(c.r===1){
     await anim(RV,[{transform:"rotateY(180deg) scale(1.1)"},{transform:"rotateY(180deg) scale(.92)"}],{duration:500,easing:"ease-in"});
     goGold();
@@ -868,16 +902,18 @@ async function finale(c){
   setBg(c.r);celebrate(c.r);
   if(c.r===1){flash(1,GOLD,800);quake(1100,20);ring(GOLD,1200,24);ring("#fff",900,14);sparks(260,[GOLD,"#ffe28a","#fff","#ff6b2c"],14);buzz([80,50,120]);
     if(!skipping)[700,1400,2100].forEach(ms=>rainTimers.push(setTimeout(()=>sparks(110,[GOLD,"#fff","#ff6b2c","#ffe28a"],12),ms)))}
-  else if(c.r===2){flash(.85,BLUE,500);quake(600,10);ring(BLUE,1000,18);sparks(150,[BLUE,"#fff","#b8e8ff"],11);buzz(80);
+  else if(c.r===2){flash(.95,PURP,650);quake(850,15);ring(PURP,1100,21);ring("#fff",850,12);sparks(200,[PURP,"#fff","#d9b8ff","#ff5cd6"],12);buzz([70,40,90]);
+    if(!skipping)[700,1400].forEach(ms=>rainTimers.push(setTimeout(()=>sparks(80,[PURP,"#fff","#ff5cd6"],10),ms)))}
+  else if(c.r===3){flash(.85,BLUE,500);quake(600,10);ring(BLUE,1000,18);sparks(150,[BLUE,"#fff","#b8e8ff"],11);buzz(80);
     if(!skipping)rainTimers.push(setTimeout(()=>sparks(70,[BLUE,"#fff"],9),700))}
   else{flash(.6,"#fff",300);quake(250,5);ring("#fff",700,10);sparks(70,["#ffe28a","#fff","#f0b429"],8);buzz(40)}
-  if(c.r<3){const sl=$("slam");sl.textContent=c.r===1?"LEGENDARY!":"RARE!";
-    sl.animate([{transform:"scale(4) rotate(-6deg)",opacity:0},{transform:"scale(.9) rotate(-3deg)",opacity:1,offset:.15},{transform:"scale(1) rotate(-3deg)",opacity:1,offset:.25},{transform:"scale(1.06) rotate(-3deg)",opacity:1,offset:.85},{transform:"scale(1.4) rotate(-3deg)",opacity:0}],{duration:c.r===1?2400:1600,easing:"ease-out"})}
+  if(c.r<4){const sl=$("slam");sl.textContent=c.r===1?"LEGENDARY!":c.r===2?"EPIC!":"RARE!";
+    sl.animate([{transform:"scale(4) rotate(-6deg)",opacity:0},{transform:"scale(.9) rotate(-3deg)",opacity:1,offset:.15},{transform:"scale(1) rotate(-3deg)",opacity:1,offset:.25},{transform:"scale(1.06) rotate(-3deg)",opacity:1,offset:.85},{transform:"scale(1.4) rotate(-3deg)",opacity:0}],{duration:c.r===1?2400:c.r===2?2000:1600,easing:"ease-out"})}
   await fl;
   RV.classList.add("shine");if(c.r===1)RV.classList.add("float");
   AR.animate([{transform:getComputedStyle(AR).transform.replace("none","scale(1)")},{transform:"scale(1)"}],{duration:700,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"});
   BU.classList.remove("hot");
-  if(c.r===3)BU.classList.remove("on");
+  if(c.r===4)BU.classList.remove("on");
 }
 
 // TAP TO OPEN: a tap, a click, or Enter/Space on the pack opens it
@@ -901,7 +937,7 @@ function resetStage(){
   $("againBtn").hidden=true;$("openBtn").hidden=false;$("tags").innerHTML="";
   $("badge").textContent=OPEN_TXT;
   if(left()>0){$("title").textContent="Ready for the next pack";
-    $("desc").textContent=OPEN_TXT.split(" ")[0]+" the pack to reveal your next leader. Keep going to find the rare and legendary leaders."}
+    $("desc").textContent=OPEN_TXT.split(" ")[0]+" the pack to reveal your next leader. Keep going to find the rare, epic and legendary leaders."}
   else{$("title").textContent="You're out of packs";$("badge").textContent="No packs left";
     $("desc").textContent="Everyone starts with 5 packs. A code from the admin adds more: scan its QR code from the Code button below, or type it in."}
   PK.animate([{transform:"translateY(240px) scale(.8)",opacity:0},{transform:"none",opacity:1}],{duration:500,easing:"cubic-bezier(.2,1.3,.4,1)"});
@@ -1016,7 +1052,7 @@ function showTab(t){
   if(t==="board")loadBoard();
 }
 document.querySelector(".tabbar").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b)showTab(b.dataset.tab)});
-// phones: the booklet opens as one screen with all 50 cards; "Tree view" switches to the group trees.
+// phones: the booklet opens as one screen with all 66 cards; "Tree view" switches to the group trees.
 // fitGrid picks the number of columns that makes every card fit the space without scrolling.
 const BK=document.querySelector('[data-page="book"]');
 function fitGrid(){
@@ -1049,26 +1085,26 @@ $("askBtn").addEventListener("click",async()=>{
 });
 // ---- leaderboard ----
 // score: points for each different leader collected, by rarity (duplicates don't count)
-const PTS={1:100,2:30,3:10};
+const PTS={1:100,2:50,3:25,4:10};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let lbRows=null,lbBusy=false;
 function lbNote(t){$("lbTable").hidden=!!t;$("lbNote").hidden=!t;$("lbNote").textContent=t||""}
 function renderBoard(){
   if(!AUTH||!lbRows)return;
-  const me=AUTH.username.toLowerCase(),nLeg=CARDS.filter(c=>c.r===1).length,nRare=CARDS.filter(c=>c.r===2).length;
+  const me=AUTH.username.toLowerCase(),nLeg=CARDS.filter(c=>c.r===1).length,nEpic=CARDS.filter(c=>c.r===2).length;
   // your own row always uses the booklet on screen, so it is never behind
   const mineRow=lbRows.find(r=>String(r.username||"").toLowerCase()===me);
   const rows=lbRows.filter(r=>String(r.username||"").toLowerCase()!==me);
   rows.push({username:AUTH.username,owned:S.owned,total:S.total,updated_at:mineRow&&mineRow.updated_at||new Date().toISOString()});
   const list=rows.map(r=>{
-    const o=r.owned&&typeof r.owned==="object"?r.owned:{};let score=0,n=0,leg=0,rare=0,copies=0;
-    for(const c of CARDS){const k=Math.max(0,Math.floor(+o[c.id]||0));if(k){n++;copies+=k;score+=PTS[c.r];if(c.r===1)leg++;if(c.r===2)rare++}}
-    return{name:String(r.username||""),score,n,leg,rare,packs:Math.max(copies,Math.floor(+r.total||0)),dup:copies-n,at:String(r.updated_at||"")};
+    const o=r.owned&&typeof r.owned==="object"?r.owned:{};let score=0,n=0,leg=0,epic=0,copies=0;
+    for(const c of CARDS){const k=Math.max(0,Math.floor(+o[c.id]||0));if(k){n++;copies+=k;score+=PTS[c.r];if(c.r===1)leg++;if(c.r===2)epic++}}
+    return{name:String(r.username||""),score,n,leg,epic,packs:Math.max(copies,Math.floor(+r.total||0)),dup:copies-n,at:String(r.updated_at||"")};
   }).filter(p=>p.n).sort((a,b)=>b.score-a.score||a.packs-b.packs||(a.at<b.at?-1:a.at>b.at?1:0));
   if(!list.length){lbNote("Nobody is on the board yet. Open a pack to be the first.");$("lbStats").textContent="";return}
   let myRank=0;
   $("lbBody").innerHTML=list.map((p,i)=>{const mine=p.name.toLowerCase()===me;if(mine)myRank=i+1;
-    return `<tr class="${i<3?"r"+(i+1):""}${mine?" me":""}"><td class="rk">${i+1}</td><td class="nm"><span>${esc(p.name)}</span>${mine?`<b class="you">You</b>`:""}<small class="lbsub">${p.leg} legendary · ${p.rare} rare · ${p.packs.toLocaleString("en")} pack${p.packs===1?"":"s"}</small></td><td class="sc">${p.score.toLocaleString("en")}</td><td>${p.n}/${CARDS.length}<span class="mini" aria-hidden="true"><i style="width:${p.n/CARDS.length*100}%"></i></span></td><td class="cl hm">${p.leg}/${nLeg}</td><td class="cr hm">${p.rare}/${nRare}</td><td class="hm">${p.packs.toLocaleString("en")}</td><td class="hm">${p.dup.toLocaleString("en")}</td></tr>`}).join("");
+    return `<tr class="${i<3?"r"+(i+1):""}${mine?" me":""}"><td class="rk">${i+1}</td><td class="nm"><span>${esc(p.name)}</span>${mine?`<b class="you">You</b>`:""}<small class="lbsub">${p.leg} legendary · ${p.epic} epic · ${p.packs.toLocaleString("en")} pack${p.packs===1?"":"s"}</small></td><td class="sc">${p.score.toLocaleString("en")}</td><td>${p.n}/${CARDS.length}<span class="mini" aria-hidden="true"><i style="width:${p.n/CARDS.length*100}%"></i></span></td><td class="cl hm">${p.leg}/${nLeg}</td><td class="cr hm">${p.epic}/${nEpic}</td><td class="hm">${p.packs.toLocaleString("en")}</td><td class="hm">${p.dup.toLocaleString("en")}</td></tr>`}).join("");
   lbNote("");
   $("lbStats").textContent=`${list.length} player${list.length===1?"":"s"} on the board`+(myRank?` · You are number ${myRank}`:" · Open a pack to join the board");
 }
@@ -1149,9 +1185,9 @@ document.addEventListener("visibilitychange",async()=>{
   }catch(e){}
 });
 // odds panel, worked out from the weights so it always matches the card list
-{const tot=CARDS.reduce((a,c)=>a+W[c.r],0),cols={1:"var(--leg)",2:"var(--rare)",3:"#e9dfd8"};
- $("oddsRows").innerHTML=[1,2,3].map(r=>{const n=CARDS.filter(c=>c.r===r).length,each=W[r]/tot*100;
-  return `<div class="orow"><b style="color:${r<3?cols[r]:"inherit"}">${RAR[r][0]}</b><div class="ob"><i style="width:${Math.max(2,n*each)}%;background:${cols[r]}"></i></div><span>${each.toFixed(1)}% each · ${n}</span></div>`}).join("")}
+{const tot=CARDS.reduce((a,c)=>a+W[c.r],0),cols={1:"var(--leg)",2:"var(--epic)",3:"var(--rare)",4:"#e9dfd8"};
+ $("oddsRows").innerHTML=[1,2,3,4].map(r=>{const n=CARDS.filter(c=>c.r===r).length,each=W[r]/tot*100;
+  return `<div class="orow"><b style="color:${r<4?cols[r]:"inherit"}">${RAR[r][0]}</b><div class="ob"><i style="width:${Math.max(2,n*each)}%;background:${cols[r]}"></i></div><span>${each.toFixed(1)}% each · ${n}</span></div>`}).join("")}
 renderDaily();renderBook();
 {let t="packs";try{t=sessionStorage.getItem("s1-tab")||t}catch(e){}showTab(t)}
 addEventListener("load",()=>setTimeout(warmAll,1200));

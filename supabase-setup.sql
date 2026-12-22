@@ -506,8 +506,27 @@ create table if not exists public.s1_chat (
   created_at timestamptz not null default now()
 );
 create index if not exists s1_chat_created on public.s1_chat (created_at);
-alter table public.s1_chat enable row level security;
-revoke all on public.s1_chat from anon, authenticated;
+-- A message can answer an earlier one.
+alter table public.s1_chat add column if not exists reply_to bigint references public.s1_chat(id) on delete set null;
+
+-- One reaction per player per message: like, love, laugh or fire.
+create table if not exists public.s1_chat_react (
+  message_id bigint not null references public.s1_chat(id) on delete cascade,
+  account_id uuid   not null references public.s1_accounts(id) on delete cascade,
+  emoji      text   not null check (emoji in ('like', 'love', 'laugh', 'fire')),
+  primary key (message_id, account_id)
+);
+
+-- When each player last had the chat open: this is how "online" is counted.
+create table if not exists public.s1_chat_seen (
+  account_id uuid primary key references public.s1_accounts(id) on delete cascade,
+  seen_at    timestamptz not null default now()
+);
+
+alter table public.s1_chat       enable row level security;
+alter table public.s1_chat_react enable row level security;
+alter table public.s1_chat_seen  enable row level security;
+revoke all on public.s1_chat, public.s1_chat_react, public.s1_chat_seen from anon, authenticated;
 
 -- When today's chat began: the last midnight in Beirut.
 create or replace function public.s1_chat_day()
@@ -515,34 +534,52 @@ returns timestamptz language sql stable as $$
   select date_trunc('day', now() at time zone 'Asia/Beirut') at time zone 'Asia/Beirut';
 $$;
 
--- Today's messages after message number p_after (0 for all of them), oldest first, 200 at most.
+-- Today's messages after message number p_after (0 for all of them), oldest first, 200 at most,
+-- with every reaction on today's messages and how many players have the chat open.
+-- The game calls this every few seconds while the chat is open, which is also what marks a player as online.
 create or replace function public.s1_chat_list(p_token text, p_after bigint)
-returns json language plpgsql stable security definer set search_path = public, extensions as $$
+returns json language plpgsql security definer set search_path = public, extensions as $$
 declare
-  v_id uuid := s1_account_by_token(p_token);
+  v_id  uuid := s1_account_by_token(p_token);
+  v_day timestamptz := s1_chat_day();
 begin
   if v_id is null then
     return json_build_object('ok', false, 'error', 'NO_SESSION');
   end if;
+  insert into s1_chat_seen (account_id, seen_at) values (v_id, now())
+    on conflict (account_id) do update set seen_at = now();
   return json_build_object(
     'ok', true,
     'day', to_char(now() at time zone 'Asia/Beirut', 'YYYY-MM-DD'),
+    'online', (select count(*) from s1_chat_seen where seen_at > now() - interval '25 seconds'),
     'messages', coalesce((
       select json_agg(m order by m.id) from (
-        select c.id, c.username as u, c.body as t, c.created_at as at, (c.account_id = v_id) as me
+        select c.id, c.username as u, c.body as t, c.created_at as at, (c.account_id = v_id) as me,
+               case when p.id is not null then json_build_object('u', p.username, 't', left(p.body, 90)) end as r
         from s1_chat c
-        where c.created_at >= s1_chat_day() and c.id > coalesce(p_after, 0)
-        order by c.id desc limit 200) m), '[]'::json));
+        left join s1_chat p on p.id = c.reply_to and p.created_at >= v_day
+        where c.created_at >= v_day and c.id > coalesce(p_after, 0)
+        order by c.id desc limit 200) m), '[]'::json),
+    'reacts', coalesce((
+      select json_agg(x) from (
+        select r.message_id as id, r.emoji as e, count(*) as n, bool_or(r.account_id = v_id) as me
+        from s1_chat_react r
+        join s1_chat c on c.id = r.message_id
+        where c.created_at >= v_day
+        group by r.message_id, r.emoji) x), '[]'::json));
 end $$;
 
 -- Send a message: 300 characters at most, one every 2 seconds and 15 a minute per player.
+-- p_reply is the number of the message being answered, if any.
 -- Sending also throws away the messages of earlier days.
-create or replace function public.s1_chat_send(p_token text, p_text text)
+drop function if exists public.s1_chat_send(text, text);
+create or replace function public.s1_chat_send(p_token text, p_text text, p_reply bigint default null)
 returns json language plpgsql security definer set search_path = public, extensions as $$
 declare
-  a      s1_accounts%rowtype;
-  v_text text := btrim(regexp_replace(coalesce(p_text, ''), '\s+', ' ', 'g'));
-  v_id   bigint;
+  a       s1_accounts%rowtype;
+  v_text  text := btrim(regexp_replace(coalesce(p_text, ''), '\s+', ' ', 'g'));
+  v_reply bigint;
+  v_id    bigint;
 begin
   select * into a from s1_accounts where id = s1_account_by_token(p_token);
   if not found then
@@ -559,8 +596,35 @@ begin
      or (select count(*) from s1_chat where account_id = a.id and created_at > now() - interval '1 minute') >= 15 then
     return json_build_object('ok', false, 'error', 'SLOW_DOWN');
   end if;
-  insert into s1_chat (account_id, username, body) values (a.id, a.username, v_text) returning id into v_id;
+  select c.id into v_reply from s1_chat c where c.id = p_reply;   -- a reply to a message that is gone is sent as a plain message
+  insert into s1_chat (account_id, username, body, reply_to) values (a.id, a.username, v_text, v_reply) returning id into v_id;
   return json_build_object('ok', true, 'id', v_id);
+end $$;
+
+-- React to a message. The same reaction again takes it back; a different one replaces it.
+create or replace function public.s1_chat_react(p_token text, p_id bigint, p_emoji text)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare
+  v_id  uuid := s1_account_by_token(p_token);
+  v_old text;
+begin
+  if v_id is null then
+    return json_build_object('ok', false, 'error', 'NO_SESSION');
+  end if;
+  if p_emoji is null or p_emoji not in ('like', 'love', 'laugh', 'fire') then
+    return json_build_object('ok', false, 'error', 'BAD_REACTION');
+  end if;
+  if not exists (select 1 from s1_chat where id = p_id and created_at >= s1_chat_day()) then
+    return json_build_object('ok', false, 'error', 'GONE');
+  end if;
+  select emoji into v_old from s1_chat_react where message_id = p_id and account_id = v_id;
+  if v_old = p_emoji then
+    delete from s1_chat_react where message_id = p_id and account_id = v_id;
+  else
+    insert into s1_chat_react (message_id, account_id, emoji) values (p_id, v_id, p_emoji)
+      on conflict (message_id, account_id) do update set emoji = excluded.emoji;
+  end if;
+  return json_build_object('ok', true);
 end $$;
 
 -- Helpers: never callable through the API.
@@ -574,7 +638,8 @@ from public, anon, authenticated;
 revoke execute on function
   public.s1_signup(text, text), public.s1_login(text, text), public.s1_session(text), public.s1_logout(text),
   public.s1_open(text), public.s1_reset(text), public.s1_redeem(text, text), public.s1_request(text),
-  public.s1_leaderboard(), public.s1_chat_list(text, bigint), public.s1_chat_send(text, text),
+  public.s1_leaderboard(), public.s1_chat_list(text, bigint), public.s1_chat_send(text, text, bigint),
+  public.s1_chat_react(text, bigint, text),
   public.s1_admin_login(text), public.s1_admin_logout(text), public.s1_admin_dashboard(text),
   public.s1_admin_new_codes(text, int, int), public.s1_admin_delete_code(text, text),
   public.s1_admin_grant(text, text, int), public.s1_admin_decide(text, bigint, boolean, int)
@@ -582,7 +647,8 @@ from public;
 grant execute on function
   public.s1_signup(text, text), public.s1_login(text, text), public.s1_session(text), public.s1_logout(text),
   public.s1_open(text), public.s1_reset(text), public.s1_redeem(text, text), public.s1_request(text),
-  public.s1_leaderboard(), public.s1_chat_list(text, bigint), public.s1_chat_send(text, text),
+  public.s1_leaderboard(), public.s1_chat_list(text, bigint), public.s1_chat_send(text, text, bigint),
+  public.s1_chat_react(text, bigint, text),
   public.s1_admin_login(text), public.s1_admin_logout(text), public.s1_admin_dashboard(text),
   public.s1_admin_new_codes(text, int, int), public.s1_admin_delete_code(text, text),
   public.s1_admin_grant(text, text, int), public.s1_admin_decide(text, bigint, boolean, int)

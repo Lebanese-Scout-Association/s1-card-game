@@ -30,11 +30,14 @@ create table if not exists public.s1_sessions (
   expires_at timestamptz not null default now() + interval '90 days'
 );
 
--- The cards and their rarity (1 legendary, 2 rare, 3 common). Must match the CARDS list in index.html.
+-- The cards and their rarity (1 legendary, 2 epic, 3 rare, 4 common). Must match the CARDS list in index.html.
 create table if not exists public.s1_cards (
   id int primary key,
-  r  smallint not null check (r between 1 and 3)
+  r  smallint not null check (r between 1 and 4)
 );
+-- Upgrade: databases made before the epic tier only allowed 1-3.
+alter table public.s1_cards drop constraint if exists s1_cards_r_check;
+alter table public.s1_cards add constraint s1_cards_r_check check (r between 1 and 4);
 
 -- One-time codes. Each adds packs to the first account that uses it.
 create table if not exists public.s1_codes (
@@ -100,12 +103,12 @@ begin
 end $$;
 
 insert into public.s1_cards (id, r)
--- 2026-12-22: the South District council (22-37) is all rare except Kayed El Miari (22) and Karim El Yaman (23),
--- who are legendary; Raseel Habash (17) is rare.
-select id, case when id in (16, 22, 23) then 1
-                when id in (1, 3, 9, 10, 17, 18, 21, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37,
-                            38, 40, 42, 46, 48) then 2
-                else 3 end
+-- 2026-12-22: Kayed El Miari (22) and Karim El Yaman (23) legendary; the rest of the South District council (24-37)
+-- and Ibrahim Antar (16) epic; unit leaders rare; all assistants common.
+select id, case when id in (22, 23) then 1
+                when id in (16, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37) then 2
+                when id in (1, 3, 9, 10, 17, 18, 21, 38, 40, 42, 46, 48) then 3
+                else 4 end
 from generate_series(1, 50) as id
 on conflict (id) do update set r = excluded.r;
 
@@ -228,7 +231,7 @@ end $$;
 -- ---------------------------------------------------------------- playing
 
 -- Open one pack. The database checks the limit and draws the card, so neither can be faked.
--- Odds per card: legendary 1, rare 2, common 3 (the same weights the game shows).
+-- Odds per card: legendary 1, epic 2, rare 3, common 4 (the same weights the game shows).
 create or replace function public.s1_open(p_token text)
 returns json language plpgsql security definer set search_path = public, extensions as $$
 declare

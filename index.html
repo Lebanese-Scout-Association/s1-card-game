@@ -252,61 +252,6 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 .chatform input{flex:1 1 0;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:999px;color:var(--ink);font:inherit;font-size:16px;padding:10px 16px}
 .chatform .btn{flex:none}
 #chatMsg{min-height:18px;margin:6px 0 0}
-.chathead{align-items:center}
-.conline{flex:none;display:inline-flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
-.conline::before{content:"";width:8px;height:8px;border-radius:50%;background:#43d17a}
-.cm{cursor:pointer;-webkit-tap-highlight-color:transparent}
-.cm .ct,.cm b,.cq{unicode-bidi:plaintext;text-align:start}
-.cm.open{box-shadow:0 0 0 1.5px var(--gold)}
-.cq{display:block;border-inline-start:3px solid var(--gold);background:rgba(0,0,0,.22);border-radius:6px;padding:4px 8px;margin:2px 0 5px;font-size:13px;color:var(--mute);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.cq i{font-style:normal;font-weight:600;color:var(--ink)}
-.cr{display:flex;flex-wrap:wrap;gap:5px}
-.cr:not(:empty){margin-top:5px}
-.rc{display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font:inherit;font-size:13px;font-weight:600}
-.rc.on{border-color:var(--gold);background:rgba(240,180,41,.2)}
-.ca{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px;padding-top:7px;border-top:1px solid var(--line)}
-.ca button{min-width:40px;min-height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink);font:inherit;font-size:19px;padding:0 8px}
-.ca button.rep{font-size:13.5px;font-weight:600;padding:0 12px}
-.ca button.on{border-color:var(--gold);background:rgba(240,180,41,.2)}
-.creply{display:flex;align-items:center;gap:8px;margin-top:10px;background:var(--panel);border:1px solid var(--line);border-inline-start:3px solid var(--gold);border-radius:12px;padding:6px 6px 6px 12px;font-size:13.5px;color:var(--mute)}
-.creply[hidden]{display:none}
-.creply span{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;unicode-bidi:plaintext;text-align:start}
-.creply button{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:var(--ink);font-size:15px}
-.creply+.chatform{margin-top:6px}
-/* chat, modern look: avatars, grouped bubbles, gold bubbles for your own messages, a pill composer */
-.chatbox{position:relative}
-.chatlog{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));border-color:rgba(255,255,255,.07);gap:10px;padding:16px 14px}
-.crow{display:flex;align-items:flex-end;gap:8px;animation:cmin .24s cubic-bezier(.2,.9,.3,1)}
-.crow.me{flex-direction:row-reverse}
-.crow.cont{margin-top:-6px}
-.cav{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 13px Oswald,sans-serif;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
-.crow.me .cav{display:none}
-.crow.cont .cav{visibility:hidden}
-.crow.cont .cm>b{display:none}
-.crow .cm{max-width:min(76%,520px);background:#1b2a23;border:1px solid rgba(255,255,255,.06);border-radius:18px 18px 18px 6px;padding:8px 12px 7px;box-shadow:0 2px 10px rgba(0,0,0,.22)}
-.crow.me .cm{background:linear-gradient(140deg,#ffd15c,#f0b429);color:#1a0f00;border-color:transparent;border-radius:18px 18px 6px 18px}
-.cm time{font-size:10.5px;margin-top:3px}
-.crow.me .cm time{color:rgba(26,15,0,.62)}
-.crow.me .cq{background:rgba(26,15,0,.12);color:rgba(26,15,0,.78);border-inline-start-color:#1a0f00}
-.crow.me .cq i{color:#1a0f00}
-.crow.me .rc{background:rgba(26,15,0,.14);border-color:rgba(26,15,0,.2);color:#1a0f00}
-.crow.me .rc.on{background:#1a0f00;color:#ffd76a;border-color:#1a0f00}
-.crow.me .ca{border-top-color:rgba(26,15,0,.18)}
-.crow.me .ca button{background:rgba(26,15,0,.14);border-color:rgba(26,15,0,.2);color:#1a0f00}
-.crow.me .ca button.on{background:#1a0f00;border-color:#1a0f00}
-.crow.me .cm.open{box-shadow:0 0 0 2px #fff}
-.ca{flex-wrap:nowrap;gap:5px}
-.ca button{flex:none;min-width:36px;min-height:36px;padding:0 5px;font-size:17px;border-radius:50%}
-.ca button.rep{padding:0 11px;border-radius:999px;white-space:nowrap;font-size:13px}
-.chatform{align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 5px 5px 6px}
-.chatform:focus-within{border-color:rgba(240,180,41,.6)}
-.chatform input{background:none;border:0;padding:8px 12px;outline:none}
-.csend{width:42px;height:42px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center}
-.csend svg{width:20px;height:20px;fill:currentColor}
-.cjump{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);border:0;border-radius:999px;background:var(--gold);color:#1a0f00;font:inherit;font-size:13px;font-weight:700;padding:8px 14px;box-shadow:0 8px 20px rgba(0,0,0,.45)}
-.cjump[hidden]{display:none}
-@keyframes cmin{from{opacity:0;transform:translateY(8px) scale(.98)}}
-@media(prefers-reduced-motion:reduce){.crow{animation:none}}
 .tabbar button.qr{color:var(--ink)}
 .tabbar .qi{width:50px;height:50px;margin-top:-24px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#ffcc4d,#f0b429);color:#1a0f00;box-shadow:0 0 0 5px #0a130f,0 8px 18px rgba(0,0,0,.5)}
 .tabbar button.qr.on .qi{box-shadow:0 0 0 5px #0a130f,0 0 0 7px var(--gold),0 8px 18px rgba(0,0,0,.5)}
@@ -319,6 +264,46 @@ body.locked .tabbar{display:none}
 .setcard p{margin:0;color:var(--mute);font-size:15px}
 .setcard p b{color:var(--ink);overflow-wrap:anywhere}
 .setcard .btn{justify-self:start}
+/* trading */
+.bkb{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.ndot{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:7px;border-radius:99px;background:var(--orange);color:#fff;font-size:12px;font-weight:700;line-height:1}
+.tabbar button{position:relative}
+.tabbar .tdot{position:absolute;top:7px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:var(--orange)}
+.tseg{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:14px}
+.tseg button{flex:1 1 0;min-height:44px;border:0;border-radius:10px;background:none;color:var(--mute);font-weight:600;font-size:15px}
+.tseg button.on{background:rgba(240,180,41,.16);color:var(--gold)}
+.tnote{margin:0 0 12px;color:var(--mute);font-size:14.5px}
+.tchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tchips button{min-height:40px;padding:6px 14px;border-radius:99px;background:var(--panel);border:1.5px solid var(--line);color:var(--ink);font-weight:600;font-size:14px}
+.tchips button.on{border-color:var(--rc,var(--gold));box-shadow:inset 0 0 0 1px var(--rc,var(--gold))}
+.tchips b{color:var(--rc,inherit);font-weight:600}
+.tcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px}
+.tcard h3{margin:0 0 10px;font:600 20px/1.2 Oswald,sans-serif}
+.tray{position:sticky;top:calc(75px + 8px);z-index:3;box-shadow:0 12px 26px rgba(0,0,0,.4)}
+.tslots{display:grid;grid-template-columns:repeat(5,minmax(0,84px));gap:8px;justify-content:center;margin-bottom:10px}
+.tslots .slot{width:100%}
+.tray .row{justify-content:center}
+.tray .btn,.tcard .btn{min-height:44px;padding:9px 18px;font-size:15px;border-radius:12px}
+.twarn{margin:8px 0 0;text-align:center;font-size:13.5px;color:#ffd08a}.twarn:empty{display:none}
+.tmsg{min-height:0;margin:8px 0 0}.tmsg:empty{display:none}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:10px}
+.tgrid .slot:disabled{opacity:.35;cursor:default}
+.trow{display:flex;gap:9px;overflow-x:auto;padding:4px 3px 10px;overscroll-behavior-x:contain}
+.trow .slot{flex:0 0 82px}
+.trow .slot:disabled{opacity:.3;cursor:default}
+.slot.sel{box-shadow:0 0 0 3px var(--gold)!important}
+.slot .tnew{position:absolute;left:0;right:0;bottom:0;background:var(--orange);color:#fff;font-size:11px;font-weight:700;line-height:1.5}
+.tlab{margin:10px 0 6px;font-weight:600;font-size:14px}.tlab span{color:var(--mute);font-weight:500}
+.tsel{width:100%;min-height:46px;border-radius:12px;border:1.5px solid rgba(255,255,255,.16);background:#0c1713;color:var(--ink);font:inherit;font-size:16px;padding:8px 12px}
+.tempty{margin:0;color:var(--mute);font-size:14.5px}
+.offer{border-top:1px solid var(--line);padding:12px 0}.offer:first-of-type{border-top:0;padding-top:0}.offer:last-child{padding-bottom:0}
+.offer .ot{margin:0 0 8px;font-size:15px;overflow-wrap:anywhere}
+.oswap{display:grid;grid-template-columns:72px 22px 72px minmax(0,1fr);gap:8px;align-items:center}
+.oswap small{display:block;text-align:center;font-size:12px;color:var(--mute);margin-bottom:4px}
+.oswap .ar{text-align:center;color:var(--gold);font-size:20px;padding-top:16px}
+.oacts{display:grid;gap:8px;justify-items:stretch;max-width:190px;justify-self:end;width:100%}
+.offer .on{margin:8px 0 0;font-size:13px;color:#ffd08a}
+.tlast{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:14px;color:var(--mute)}.tlast b{color:var(--ink);overflow-wrap:anywhere}
 /* out of packs + code dialog */
 .info .more{margin:12px 0 0;color:var(--gold);font-weight:600}
 .more:empty{display:none}
@@ -384,14 +369,16 @@ body.locked .auth{display:grid;place-items:center}
   .tabbar{position:relative;flex:none}
   .chips{flex-wrap:nowrap;gap:6px}.gear{width:34px;height:34px}
   .chatpage.on{display:flex;flex-direction:column}
+  .tradepage.page.on{display:block;padding-top:14px}.tradepage>.wrap{display:block}
+  .tray{top:0;padding:10px}.tslots{gap:6px}
+  .bkb{flex-wrap:nowrap}.bkb .btn{padding:8px 12px;white-space:nowrap}
+  .tchips{gap:6px}.tchips button{padding:6px 11px;font-size:13px}
+  .tgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .tcard{padding:12px;border-radius:16px}.tcard h3{font-size:18px}
   .chatpage .wrap{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding-top:10px;padding-bottom:8px}
   .chatpage .bookhead{margin-bottom:8px}
-  .chatbox{flex:1 1 0;min-height:0;display:flex}
-  .chatlog{flex:1 1 0;min-width:0;min-height:0;height:auto;border-radius:18px;padding:12px 10px}
-  .crow .cm{max-width:80%}
+  .chatlog{flex:1 1 0;min-height:0;height:auto;border-radius:16px;padding:10px}
   #chatMsg{min-height:0}
-  .conline{padding:4px 10px;font-size:12.5px}
-  .creply{margin-top:8px}
   .tabbar button{min-height:58px;padding:7px 2px 6px;font-size:11px;min-width:0}
   .page.on{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
   .wrap{padding:0 14px}
@@ -526,7 +513,7 @@ body.locked .auth{display:grid;place-items:center}
 <section class="book page" data-page="book" data-view="grid"><div class="rope" aria-hidden="true"></div><div class="wrap">
   <div class="done" id="done"><b>Booklet complete!</b>You have collected every leader. You are the Ace of Leaders. Well done, scout.</div>
   <div class="bookhead">
-    <div><h2>Your booklet</h2><p class="sub">Every leader has a place in the group tree, under their unit.</p></div><button class="btn ghost vt" id="viewBtn" type="button">Tree view</button>
+    <div><h2>Your booklet</h2><p class="sub">Every leader has a place in the group tree, under their unit.</p></div><div class="bkb"><button class="btn ghost" id="tradeBtn" type="button">Trade<span class="ndot" id="tradeN" hidden></span></button><button class="btn ghost vt" id="viewBtn" type="button">Tree view</button></div>
     <div class="prog"><div><span id="progTxt"></span><span id="progPct"></span></div><div class="bar"><i id="progBar"></i></div></div>
   </div>
   <div class="hint" id="hint">Swipe sideways to see the whole tree</div>
@@ -567,22 +554,48 @@ body.locked .auth{display:grid;place-items:center}
 </div></div></section>
 
 <section class="book page chatpage" data-page="chat" id="chat" aria-labelledby="chatH"><div class="wrap">
-  <div class="bookhead chathead"><div><h2 id="chatH">Group chat</h2><p class="sub">Everyone in the game can read and write here. Tap a message to react or reply. The chat starts empty every day at midnight.</p></div><span class="conline" id="chatOnline" hidden></span></div>
-  <div class="chatbox"><div class="chatlog" id="chatLog" role="log" aria-live="polite" tabindex="0" aria-label="Messages"></div><button type="button" class="cjump" id="chatJump" hidden>New messages ↓</button></div>
-  <div class="creply" id="chatReply" hidden><span id="chatReplyTxt"></span><button type="button" id="chatReplyX" aria-label="Cancel the reply">✕</button></div>
-  <form class="chatform" id="chatForm"><input id="chatIn" dir="auto" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Write a message" aria-label="Message"><button class="btn csend" type="submit" id="chatGo" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.1 15 12 3.4 13.9z"/></svg></button></form>
+  <div class="bookhead"><div><h2 id="chatH">Group chat</h2><p class="sub">Everyone in the game can read and write here. The chat starts empty every day at midnight.</p></div></div>
+  <div class="chatlog" id="chatLog" role="log" aria-live="polite" tabindex="0" aria-label="Messages"></div>
+  <form class="chatform" id="chatForm"><input id="chatIn" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Write a message" aria-label="Message"><button class="btn" type="submit" id="chatGo">Send</button></form>
   <p class="aerr" id="chatMsg" role="status"></p>
+</div></section>
+
+<section class="book page tradepage" data-page="trade" aria-labelledby="tradeH"><div class="wrap">
+  <div class="bookhead"><div><h2 id="tradeH">Trade cards</h2><p class="sub">Turn 5 cards into a better one, or swap with another player.</p></div><button class="btn ghost" id="tradeBack" type="button">← Booklet</button></div>
+  <div class="tseg" id="tSeg"><button type="button" data-mode="up" class="on" aria-pressed="true">Trade up</button><button type="button" data-mode="swap" aria-pressed="false">With players<span class="ndot" id="swapN" hidden></span></button></div>
+  <div id="upBox">
+    <p class="tnote">Give 5 cards of the same rarity and get 1 random card of the next rarity up.</p>
+    <div class="tchips" id="upChips"></div>
+    <div class="tcard tray"><div class="tslots" id="upSlots"></div>
+      <div class="row"><button class="btn ghost" id="upAuto" type="button">Add duplicates</button><button class="btn" id="upGo" type="button">Trade up</button></div>
+      <p class="twarn" id="upWarn"></p><p class="aerr tmsg" id="upMsg" role="status"></p></div>
+    <div class="tgrid" id="upGrid"></div>
+  </div>
+  <div id="swapBox" hidden>
+    <p class="aerr tmsg" id="swMsg" role="status" style="margin-bottom:10px"></p>
+    <div class="tcard"><h3>Offers for you</h3><div id="inBox"></div></div>
+    <div class="tcard"><h3>Make an offer</h3>
+      <select class="tsel" id="ofWho" aria-label="Player to trade with"></select>
+      <div id="ofForm"><p class="tlab">Rarity <span>· both cards must match</span></p><div class="tchips" id="ofChips"></div>
+      <p class="tlab">You give</p><div class="trow" id="ofGive"></div>
+      <p class="tlab">You get</p><div class="trow" id="ofGet"></div>
+      <button class="btn" id="ofGo" type="button">Send offer</button><p class="twarn" id="ofWarn"></p></div>
+      <p class="aerr tmsg" id="ofMsg" role="status"></p></div>
+    <div class="tcard"><h3>Offers you sent</h3><div id="outBox"></div></div>
+    <div class="tcard" id="lastCard" hidden><h3>Last 7 days</h3><ul class="tlast" id="lastBox"></ul></div>
+  </div>
 </div></section>
 
 <nav class="tabbar" aria-label="Pages">
   <button type="button" data-tab="packs" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M6 8h12M12 12.5v4M10 14.5h4"/></svg>Packs</button>
-  <button type="button" data-tab="book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"/></svg>Booklet</button>
+  <button type="button" data-tab="book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"/></svg>Booklet<i class="tdot" id="tabDot" hidden></i></button>
   <button type="button" data-tab="code" class="qr"><span class="qi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18v2M18 18h2v2"/></svg></span>Code</button>
   <button type="button" data-tab="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 10h8M8 13.5h5"/></svg>Chat</button>
   <button type="button" data-tab="board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 3.5M16 6h3a3 3 0 0 1-3 3.5M12 13v4M8.5 20h7M10 17h4"/></svg>Leaderboard</button>
 </nav>
 
 <div class="modal" id="view" role="dialog" aria-modal="true" aria-label="Card"><div class="box"><img id="viewImg" alt=""><p id="viewTxt"></p><button class="btn" data-close>Close</button></div></div>
+<div class="modal" id="upConf" role="dialog" aria-modal="true" aria-label="Trade up"><div class="box"><p id="upConfTxt"></p><div class="row" style="justify-content:center"><button class="btn" id="upYes" type="button">Trade</button><button class="btn ghost" type="button" data-close>Cancel</button></div></div></div>
 <div class="modal" id="confirm"role="dialog" aria-modal="true" aria-label="Start over"><div class="box"><p><b>Start a new booklet?</b><br>All your collected cards will be cleared. You don't get your packs back: the ones you have opened still count.</p><p class="aerr" id="resetMsg" role="alert"></p><div class="row" style="justify-content:center"><button class="btn" id="yesReset">Clear booklet</button><button class="btn ghost" data-close>Keep it</button></div></div></div>
 
 <script>
@@ -1148,11 +1161,11 @@ async function startCam(){
   camRaf=requestAnimationFrame(tick);
 }
 // ---- pages: the bottom bar switches between Packs, Booklet, Leaderboard and Settings ----
-const TABS=["packs","book","code","chat","board","settings"];let bookCentred=false;
+const TABS=["packs","book","code","chat","board","settings","trade"];let bookCentred=false;
 function showTab(t){
   if(!TABS.includes(t))t="packs";
   document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.dataset.page===t));
-  document.querySelectorAll(".tabbar button").forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  document.querySelectorAll(".tabbar button").forEach(b=>{const on=b.dataset.tab===(t==="trade"?"book":t);b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   try{sessionStorage.setItem("s1-tab",t)}catch(e){}
   if(t!=="code")stopCam();   // leaving the Code page lets go of the camera
   scrollTo(0,0);
@@ -1161,70 +1174,20 @@ function showTab(t){
   if(t==="packs")dispatchEvent(new Event("resize"));   // the effects canvas re-measures itself
   if(t==="board")loadBoard();
   if(t==="chat")chatStart();else chatStop();
+  if(t==="trade")tradeStart();else tradeStop();
   $("setBtn").classList.toggle("on",t==="settings");
 }
 document.querySelector(".tabbar").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b)showTab(b.dataset.tab)});
 // ---------- group chat: one room for everyone; the server empties it each day at midnight (Beirut time) ----------
-// Tap a message to react to it or reply. Messages are fetched every few seconds, and at once when another
-// player's game says "new" over the live connection (see chatLive).
-const REACT={like:"\u{1F44D}",love:"\u2764\uFE0F",laugh:"\u{1F602}",fire:"\u{1F525}"};
-let chatLast=0,chatDay="",chatUser="",chatTimer=0,chatBusy=false,chatAgain=false,chatReply=null,chatOpenId=0,chatPrev=null;
-const chatEls=new Map();   // message id -> its bubble and data
+let chatLast=0,chatDay="",chatUser="",chatTimer=0,chatBusy=false,chatAgain=false;
 const chatNote=t=>{$("chatMsg").textContent=t||""};
-function chatClear(){chatLast=0;chatOpenId=0;chatPrev=null;$("chatJump").hidden=true;chatEls.clear();chatSetReply(null);$("chatLog").innerHTML='<p class="chatnone">No messages yet today. Say hello!</p>'}
-function chatSetReply(m){
-  chatReply=m;$("chatReply").hidden=!m;
-  if(m){$("chatReplyTxt").textContent="Replying to "+m.u+": "+m.t;if(matchMedia("(hover:hover)").matches)$("chatIn").focus()}
-}
-function chatToggle(id){
-  const was=chatEls.get(chatOpenId);
-  if(was){was.el.classList.remove("open");const a=was.el.querySelector(".ca");if(a)a.remove()}
-  if(chatOpenId===id||!chatEls.has(id)){chatOpenId=0;return}
-  chatOpenId=id;const it=chatEls.get(id),bar=document.createElement("div");bar.className="ca";
-  for(const k in REACT){const b=document.createElement("button");b.type="button";b.textContent=REACT[k];b.setAttribute("aria-label",k);if(it.mine===k)b.className="on";
-    b.addEventListener("click",e=>{e.stopPropagation();chatToggle(id);chatReact(id,k)});bar.append(b)}
-  const rep=document.createElement("button");rep.type="button";rep.className="rep";rep.textContent="Reply";
-  rep.addEventListener("click",e=>{e.stopPropagation();chatToggle(id);chatSetReply({id,u:it.m.u,t:it.m.t})});bar.append(rep);
-  it.el.classList.add("open");it.el.append(bar);
-  const log=$("chatLog"),lb=log.getBoundingClientRect(),eb=it.el.getBoundingClientRect();if(eb.bottom>lb.bottom)log.scrollTop+=eb.bottom-lb.bottom+8;
-}
+function chatClear(){chatLast=0;$("chatLog").innerHTML='<p class="chatnone">No messages yet today. Say hello!</p>'}
 function chatAdd(m){
   const log=$("chatLog"),none=log.querySelector(".chatnone");if(none)none.remove();
-  const d=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span"),tm=document.createElement("time"),cr=document.createElement("div");
-  d.className="cm"+(m.me?" me":"");d.tabIndex=0;d.setAttribute("role","group");b.dir="auto";b.textContent=m.u;
-  s.className="ct";s.dir="auto";s.textContent=m.t;cr.className="cr";
+  const d=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span"),tm=document.createElement("time");
+  d.className="cm"+(m.me?" me":"");b.textContent=m.u;s.textContent=m.t;
   const at=new Date(m.at);if(!isNaN(at)){tm.dateTime=at.toISOString();tm.textContent=at.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}
-  d.append(b);
-  if(m.r&&m.r.u){const qd=document.createElement("span"),qi=document.createElement("i");qd.className="cq";qd.dir="auto";qi.textContent=m.r.u+": ";qd.append(qi,String(m.r.t||""));d.append(qd)}
-  d.append(s,cr,tm);
-  d.addEventListener("click",()=>chatToggle(m.id));
-  d.addEventListener("keydown",e=>{if(e.target===d&&(e.key==="Enter"||e.key===" ")){e.preventDefault();chatToggle(m.id)}});
-  // a row: the sender's round initial, then the bubble. Messages from the same player within 5 minutes sit together under one name
-  const row=document.createElement("div"),av=document.createElement("div"),when=isNaN(at)?0:+at,cont=!!chatPrev&&chatPrev.u===m.u&&when-chatPrev.at<300000;
-  let hue=0;for(const ch of String(m.u))hue=(hue*31+ch.codePointAt(0))%360;
-  row.className="crow"+(m.me?" me":"")+(cont?" cont":"");av.className="cav";av.setAttribute("aria-hidden","true");
-  av.textContent=(String(m.u).trim()[0]||"?").toUpperCase();av.style.background=`hsl(${hue} 55% 40%)`;b.style.color=`hsl(${hue} 75% 74%)`;
-  row.append(av,d);log.append(row);chatPrev={u:m.u,at:when};chatEls.set(m.id,{el:d,m,mine:"",sig:""});
-}
-// the reaction chips under each message, from the full list the server sends with every answer
-function chatReacts(list){
-  const by=new Map();
-  for(const r of list){if(!REACT[r.e]||!chatEls.has(r.id))continue;if(!by.has(r.id))by.set(r.id,[]);by.get(r.id).push(r)}
-  for(const [id,it] of chatEls){
-    const rs=(by.get(id)||[]).sort((a,b)=>b.n-a.n||(a.e<b.e?-1:1)),sig=rs.map(r=>r.e+r.n+(r.me?"*":"")).join(",");
-    it.mine=(rs.find(r=>r.me)||{}).e||"";
-    if(sig===it.sig)continue;it.sig=sig;
-    const row=it.el.querySelector(".cr");row.textContent="";
-    for(const r of rs){const c=document.createElement("button");c.type="button";c.className="rc"+(r.me?" on":"");c.textContent=REACT[r.e]+" "+r.n;
-      c.setAttribute("aria-label",r.e+", "+r.n+(r.me?", yours":""));c.addEventListener("click",e=>{e.stopPropagation();chatReact(id,r.e)});row.append(c)}
-  }
-}
-async function chatReact(id,k){
-  if(!AUTH)return;
-  try{const r=await rpc("s1_chat_react",{p_token:AUTH.token,p_id:id,p_emoji:k});
-    if(r.error==="NO_SESSION"){chatStop();return kicked()}
-    if(r.ok){chatPing();chatPoll()}else if(r.error==="GONE")chatNote("That message is no longer there.");
-  }catch(e){chatNote("That reaction wasn't saved. Check your connection and try again.")}
+  d.append(b,s,tm);log.append(d);
 }
 async function chatPoll(){
   if(!AUTH||document.hidden)return;
@@ -1237,62 +1200,35 @@ async function chatPoll(){
       if(chatDay&&r.day!==chatDay)chatClear();   // midnight passed: a new day, an empty room
       chatDay=r.day;
       const log=$("chatLog"),stick=log.scrollHeight-log.scrollTop-log.clientHeight<80,list=Array.isArray(r.messages)?r.messages:[];
-      let mine=false,added=false;
-      for(const m of list){if(m.id>chatLast){chatAdd(m);chatLast=m.id;added=true;if(m.me)mine=true}}
-      chatReacts(Array.isArray(r.reacts)?r.reacts:[]);
-      if(stick||mine){log.scrollTop=log.scrollHeight;$("chatJump").hidden=true}else if(added)$("chatJump").hidden=false;
-      const n=+r.online||0,on=$("chatOnline");on.hidden=n<1;on.textContent=n+" online";
+      let mine=false;
+      for(const m of list){if(m.id>chatLast){chatAdd(m);chatLast=m.id;if(m.me)mine=true}}
+      if(list.length&&(stick||mine))log.scrollTop=log.scrollHeight;
       if($("chatMsg").dataset.net){chatNote("");delete $("chatMsg").dataset.net}
     }
   }catch(e){chatNote("The chat can't be reached right now. It will keep trying.");$("chatMsg").dataset.net="1"}
   chatBusy=false;
   if(chatAgain){chatAgain=false;chatPoll()}
 }
-// LIVE CONNECTION: every game with the chat open joins one Supabase Realtime channel. After sending a message or a
-// reaction a game says "new" on it, and the others fetch at once instead of waiting for the next timed fetch.
-// Nothing private travels on it, and if it can't connect the chat simply keeps fetching every few seconds.
-let chatWs=null,chatWsRetry=0,chatBeat=0,chatRef=0,chatSoonT=0,chatLiveOn=false;
-const CHAN="realtime:s1-chat";
-function chatSay(topic,event,payload){if(chatWs&&chatWs.readyState===1)chatWs.send(JSON.stringify({topic,event,payload,ref:String(++chatRef)}))}
-function chatPing(){chatSay(CHAN,"broadcast",{type:"broadcast",event:"new",payload:{}})}
-function chatLive(){
-  if(chatWs||!window.WebSocket||!chatTimer)return;
-  let ws;try{ws=new WebSocket(API.url.replace(/^http/,"ws").replace(/\/+$/,"")+"/realtime/v1/websocket?apikey="+encodeURIComponent(API.key)+"&vsn=1.0.0")}catch(e){return}
-  chatWs=ws;
-  ws.onopen=()=>{chatSay(CHAN,"phx_join",{config:{broadcast:{ack:false,self:false},presence:{key:""},postgres_changes:[],private:false}});
-    clearInterval(chatBeat);chatBeat=setInterval(()=>chatSay("phoenix","heartbeat",{}),25000)};
-  ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}
-    if(d.topic===CHAN&&d.event==="phx_reply"&&d.payload&&d.payload.status==="ok")chatLiveOn=true;
-    if(d.topic===CHAN&&d.event==="broadcast"&&d.payload&&d.payload.event==="new"){clearTimeout(chatSoonT);chatSoonT=setTimeout(chatPoll,150)}};
-  const gone=()=>{if(chatWs!==ws)return;chatWs=null;chatLiveOn=false;clearInterval(chatBeat);clearTimeout(chatWsRetry);if(chatTimer)chatWsRetry=setTimeout(chatLive,8000)};
-  ws.onclose=gone;ws.onerror=()=>{try{ws.close()}catch(e){}gone()};
-}
 function chatStart(){
   if(!AUTH)return;
   if(chatUser!==AUTH.username){chatUser=AUTH.username;chatDay="";chatClear()}   // another player logged in on this device
-  clearInterval(chatTimer);chatTimer=setInterval(chatPoll,5000);chatPoll();chatLive();
+  clearInterval(chatTimer);chatTimer=setInterval(chatPoll,4000);chatPoll();
 }
-function chatStop(){
-  clearInterval(chatTimer);chatTimer=0;clearInterval(chatBeat);clearTimeout(chatWsRetry);clearTimeout(chatSoonT);
-  const ws=chatWs;chatWs=null;chatLiveOn=false;if(ws){ws.onclose=ws.onerror=ws.onmessage=null;try{ws.close()}catch(e){}}
-}
-$("chatReplyX").addEventListener("click",()=>chatSetReply(null));
-$("chatJump").addEventListener("click",()=>{const l=$("chatLog");l.scrollTop=l.scrollHeight;$("chatJump").hidden=true});
-$("chatLog").addEventListener("scroll",()=>{const l=$("chatLog");if(l.scrollHeight-l.scrollTop-l.clientHeight<80)$("chatJump").hidden=true},{passive:true});
+function chatStop(){clearInterval(chatTimer);chatTimer=0}
 $("chatForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const inp=$("chatIn"),text=inp.value.replace(/\s+/g," ").trim();
   if(!text||!AUTH||$("chatGo").disabled)return;
   $("chatGo").disabled=true;chatNote("");
   try{
-    const r=await rpc("s1_chat_send",{p_token:AUTH.token,p_text:text,p_reply:chatReply?chatReply.id:null});
+    const r=await rpc("s1_chat_send",{p_token:AUTH.token,p_text:text});
     if(r.error==="NO_SESSION"){chatStop();kicked()}
-    else if(r.ok){inp.value="";chatSetReply(null);chatPing();await chatPoll()}
+    else if(r.ok){inp.value="";await chatPoll()}
     else chatNote(r.error==="SLOW_DOWN"?"You're writing too fast. Wait a moment and send again.":r.error==="TOO_LONG"?"That message is too long. Keep it under 300 characters.":"That message couldn't be sent.");
   }catch(err){chatNote("That message wasn't sent. Check your connection and try again.")}
   $("chatGo").disabled=false;if(matchMedia("(hover:hover)").matches)inp.focus();
 });
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&chatTimer){chatPoll();chatLive()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&chatTimer)chatPoll()});
 $("setBtn").addEventListener("click",()=>showTab("settings"));
 
 // phones: the booklet opens as one screen with all 66 cards; "Tree view" switches to the group trees.
@@ -1353,11 +1289,146 @@ function renderBoard(){
 }
 async function loadBoard(){
   if(lbBusy||!AUTH)return;lbBusy=true;$("lbRefresh").disabled=true;
-  try{const rows=await rpc("s1_leaderboard",{});lbRows=Array.isArray(rows)?rows:[];renderBoard()}
+  try{const rows=await rpc("s1_leaderboard",{});lbRows=Array.isArray(rows)?rows:[];renderBoard();if(tradeTimer)renderSwap()}
   catch(e){if(!lbRows)lbNote("The leaderboard can't be loaded right now. Try Refresh in a moment.")}
   lbBusy=false;$("lbRefresh").disabled=false;
 }
 $("lbRefresh").addEventListener("click",loadBoard);
+// ---------- trading ----------
+// Trade up: 5 cards of one rarity for 1 random card of the next. With players: one card for one card of the same rarity.
+// The database checks and moves the cards (s1_trade_…); this page only shows them and sends the choice.
+const RCOL={1:"var(--leg)",2:"var(--epic)",3:"var(--rare)",4:"#e9dfd8"},byId=id=>CARDS.find(c=>c.id===+id);
+const TR_ERR={NOT_OWNED:"You don't have that card any more.",THEY_DONT_HAVE:"The other player doesn't have that card any more.",NOT_SAME_RARITY:"Both cards must be the same rarity.",
+  TOP_RARITY:"Legendary is the highest rarity.",NO_PLAYER:"That player can't be found.",TOO_MANY:"You already have 10 offers waiting. Cancel one first.",ALREADY_SENT:"You already sent that offer.",NO_TRADE:"That offer is no longer there."};
+const trNet=e=>String(e&&e.message)==="HTTP 404"?"Trading isn't switched on yet. Please try again later.":"Can't reach the server. Check your connection and try again.";
+const trNote=(id,t,good)=>{const m=$(id);m.textContent=t||"";m.classList.toggle("good",!!good)};
+const put=(id,h)=>{const e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h}};   // only redraw what changed, so lists keep their scroll position
+const thumb=(c,n,o={})=>`<button type="button" class="slot got ${RAR[c.r][1]}${o.sel?" sel":""}" data-id="${c.id}"${o.off?" disabled":""}${"sel" in o?` aria-pressed="${!!o.sel}"`:""} aria-label="${label(c)}${n>1?`, ${n} copies`:""}${o.isNew?", you don't have this one":""}"><img src="${src(c)}" alt="" loading="lazy" decoding="async">${n>1?`<span class="cnt">×${n}</span>`:""}${o.isNew?`<span class="tnew">New for you</span>`:""}</button>`;
+let trMode="up",upR=4,upSel=[],ofR=4,ofG=0,ofT=0,trades=[],trBusy=false,trLoading=false,tradeTimer=0;
+// after cards moved: redraw everything that shows them
+function cardsChanged(fresh){renderBook(fresh);renderDaily();renderBoard();renderUp();renderSwap()}
+
+function renderUp(){
+  const cnt=id=>upSel.filter(x=>x===id).length;
+  upSel=upSel.filter((id,i)=>upSel.slice(0,i+1).filter(x=>x===id).length<=(S.owned[id]||0));
+  put("upChips",[4,3,2].map(r=>`<button type="button" data-r="${r}" class="${r===upR?"on":""}" aria-pressed="${r===upR}" style="--rc:${RCOL[r]}"><b>5 ${RAR[r][0]}</b> → 1 ${RAR[r-1][0]}</button>`).join(""));
+  put("upSlots",[0,1,2,3,4].map(i=>upSel[i]?`<button type="button" class="slot got ${RAR[upR][1]}" data-i="${i}" aria-label="Take out ${label(byId(upSel[i]))}"><img src="${src(byId(upSel[i]))}" alt=""></button>`:`<div class="slot"><div class="num">${i+1}</div></div>`).join(""));
+  const mine=CARDS.filter(c=>c.r===upR&&S.owned[c.id]).sort((a,b)=>S.owned[b.id]-S.owned[a.id]||a.id-b.id),full=upSel.length>=5;
+  put("upGrid",mine.length?mine.map(c=>{const n=S.owned[c.id]-cnt(c.id);return thumb(c,n,{off:full||n<1})}).join(""):`<p class="tempty" style="grid-column:1/-1">You don't have any ${RAR[upR][0].toLowerCase()} cards yet.</p>`);
+  const last=[...new Set(upSel)].filter(id=>cnt(id)>=S.owned[id]).map(id=>byId(id).name);
+  $("upWarn").textContent=last.length?`This uses your only cop${last.length>1?"ies":"y"} of ${last.join(", ")}.`:"";
+  $("upGo").disabled=!full||trBusy;$("upGo").textContent=full?`Trade for 1 ${RAR[upR-1][0]}`:`${upSel.length} of 5 chosen`;$("upAuto").disabled=full||trBusy;
+}
+$("upChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||trBusy)return;upR=+b.dataset.r;upSel=[];trNote("upMsg","");renderUp()});
+$("upGrid").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||trBusy||upSel.length>=5)return;upSel.push(+b.dataset.id);trNote("upMsg","");renderUp()});
+$("upSlots").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||trBusy)return;upSel.splice(+b.dataset.i,1);renderUp()});
+// fill the free places with spare copies only, from the cards with the most copies: one of each always stays in the booklet
+$("upAuto").addEventListener("click",()=>{
+  while(upSel.length<5){
+    const best=CARDS.filter(c=>c.r===upR).map(c=>[c.id,(S.owned[c.id]||0)-1-upSel.filter(x=>x===c.id).length]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])[0];
+    if(!best)break;upSel.push(best[0])}
+  trNote("upMsg",upSel.length<5?"You don't have enough duplicates. Open more packs, or choose other cards.":"",false);renderUp();
+});
+$("upGo").addEventListener("click",()=>{
+  if(upSel.length!==5||trBusy)return;
+  const n={};upSel.forEach(id=>n[id]=(n[id]||0)+1);
+  $("upConfTxt").innerHTML=`<b>Trade these 5 cards for 1 random ${RAR[upR-1][0].toLowerCase()} leader?</b><br>${Object.keys(n).map(id=>esc(byId(id).name)+(n[id]>1?" ×"+n[id]:"")).join(", ")}<br>${$("upWarn").textContent?`<span style="color:#ffd08a">${esc($("upWarn").textContent)}</span><br>`:""}You can't undo this.`;
+  $("upConf").classList.add("on");
+});
+$("upYes").addEventListener("click",async()=>{
+  if(trBusy||upSel.length!==5||!AUTH)return;$("upConf").classList.remove("on");
+  if(busy){trNote("upMsg","Wait for your pack to finish opening, then try again.");return}
+  trBusy=true;renderUp();trNote("upMsg","Trading…",true);
+  const had=S.owned,before=JSON.stringify(S.owned);let r=null,err=null;
+  try{r=await rpc("s1_trade_up",{p_token:AUTH.token,p_cards:upSel})}catch(e){err=e}
+  trBusy=false;
+  if(r&&r.error==="NO_SESSION")return kicked();
+  if(r&&r.ok){const c=byId(r.card),isNew=!had[r.card];upSel=[];apply(r);trNote("upMsg",`You got ${c.name}!`,true);cardsChanged(r.card);
+    $("viewImg").removeAttribute("src");$("viewImg").src=src(c);$("viewImg").alt=c.name;$("viewTxt").innerHTML=`<b>${isNew?"New card!":"You got a duplicate."}</b><br>${esc([c.name,c.role,RAR[c.r][0]].filter(Boolean).join(" · "))}`;
+    $("view").classList.add("on");buzz(60);return}
+  if(r){if(r.state)apply(r);cardsChanged();trNote("upMsg",TR_ERR[r.error]||"That didn't work. Please try again.");return}
+  // no answer does not mean nothing happened: look at the booklet before saying so
+  await loadTrades();
+  trNote("upMsg",JSON.stringify(S.owned)!==before?"The connection dropped, but the trade went through. Your new card is in your booklet.":trNet(err));renderUp();
+});
+
+function renderSwap(){
+  if(!AUTH)return;
+  const me=AUTH.username.toLowerCase(),pend=trades.filter(t=>t.status==="pending"),inn=pend.filter(t=>t.dir==="in"),out=pend.filter(t=>t.dir==="out"),done=trades.filter(t=>t.status!=="pending");
+  [["tradeN"],["swapN"]].forEach(([i])=>{$(i).hidden=!inn.length;$(i).textContent=inn.length});$("tabDot").hidden=!inn.length;
+  const offer=(t,acts)=>{const g=byId(t.give),h=byId(t.get);if(!g||!h)return"";const only=t.dir==="in"&&S.owned[g.id]===1;
+    return `<div class="offer"><p class="ot">${t.dir==="in"?`<b>${esc(t.who)}</b> wants to trade`:`To <b>${esc(t.who)}</b>`} · ${RAR[g.r][0]}</p><div class="oswap"><div><small>You give</small>${thumb(g,1)}</div><div class="ar" aria-hidden="true">⇄</div><div><small>You get</small>${thumb(h,1,{isNew:!S.owned[h.id]})}</div><div class="oacts">${acts}</div></div>${!t.ready?`<p class="on">One of these cards isn't available any more.</p>`:only?`<p class="on">This is your only copy of ${esc(g.name)}.</p>`:""}</div>`};
+  const dis=trBusy?" disabled":"";
+  put("inBox",inn.length?inn.map(t=>offer(t,`<button class="btn" type="button" data-yes="${t.id}"${t.ready?dis:" disabled"}>Accept</button><button class="btn ghost" type="button" data-no="${t.id}"${dis}>Decline</button>`)).join(""):`<p class="tempty">No offers right now.</p>`);
+  put("outBox",out.length?out.map(t=>offer(t,`<button class="btn ghost" type="button" data-cancel="${t.id}"${dis}>Cancel</button>`)).join(""):`<p class="tempty">No offers waiting. An offer stays open for 7 days.</p>`);
+  $("lastCard").hidden=!done.length;
+  put("lastBox",done.map(t=>{const g=byId(t.give),h=byId(t.get);return !g||!h?"":t.status==="accepted"?`<li>You gave <b>${esc(g.name)}</b> to <b>${esc(t.who)}</b> and got <b>${esc(h.name)}</b>.</li>`:`<li>${t.dir==="in"?`You declined <b>${esc(t.who)}</b>'s offer`:`<b>${esc(t.who)}</b> declined your offer`} of <b>${esc((t.dir==="in"?h:g).name)}</b> for <b>${esc((t.dir==="in"?g:h).name)}</b>.</li>`}).join(""));
+  // the form: other players come from the leaderboard, which already lists everyone's cards
+  const others=(lbRows||[]).filter(p=>String(p.username||"").toLowerCase()!==me).sort((a,b)=>String(a.username).localeCompare(String(b.username))),keep=$("ofWho").value;
+  put("ofWho",`<option value="">${lbRows?others.length?"Choose a player":"No other players have cards yet":"Loading players…"}</option>`+others.map(p=>`<option value="${esc(p.username)}">${esc(p.username)}</option>`).join(""));
+  if(others.some(p=>p.username===keep))$("ofWho").value=keep;
+  const who=others.find(p=>p.username===$("ofWho").value);$("ofForm").hidden=!who;if(!who)return;
+  const his=who.owned&&typeof who.owned==="object"?who.owned:{};
+  if(!S.owned[ofG])ofG=0;if(!his[ofT])ofT=0;
+  put("ofChips",[4,3,2,1].map(r=>`<button type="button" data-r="${r}" class="${r===ofR?"on":""}" aria-pressed="${r===ofR}" style="--rc:${RCOL[r]}"><b>${RAR[r][0]}</b></button>`).join(""));
+  const nm=RAR[ofR][0].toLowerCase(),A=CARDS.filter(c=>c.r===ofR&&S.owned[c.id]).sort((a,b)=>S.owned[b.id]-S.owned[a.id]||a.id-b.id),B=CARDS.filter(c=>c.r===ofR&&his[c.id]>0).sort((a,b)=>!!S.owned[a.id]-!!S.owned[b.id]||a.id-b.id);
+  put("ofGive",A.length?A.map(c=>thumb(c,S.owned[c.id],{sel:c.id===ofG,off:c.id===ofT})).join(""):`<p class="tempty">You have no ${nm} cards.</p>`);
+  put("ofGet",B.length?B.map(c=>thumb(c,+his[c.id],{sel:c.id===ofT,off:c.id===ofG,isNew:!S.owned[c.id]})).join(""):`<p class="tempty">${esc(who.username)} has no ${nm} cards.</p>`);
+  $("ofGo").disabled=!ofG||!ofT||trBusy;$("ofWarn").textContent=ofG&&S.owned[ofG]===1?`This is your only copy of ${byId(ofG).name}.`:"";
+}
+$("ofWho").addEventListener("change",()=>{ofG=ofT=0;trNote("ofMsg","");renderSwap()});
+$("ofChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;ofR=+b.dataset.r;ofG=ofT=0;trNote("ofMsg","");renderSwap()});
+$("ofGive").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const l=e.currentTarget.scrollLeft;ofG=ofG===+b.dataset.id?0:+b.dataset.id;renderSwap();$("ofGive").scrollLeft=l});
+$("ofGet").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const l=e.currentTarget.scrollLeft;ofT=ofT===+b.dataset.id?0:+b.dataset.id;renderSwap();$("ofGet").scrollLeft=l});
+// one trade request at a time; returns the answer, or null when the server can't be reached (the note is already shown)
+async function trCall(fn,args,note){
+  if(trBusy||!AUTH)return null;trBusy=true;renderSwap();trNote(note,"");let r=null;
+  try{r=await rpc(fn,Object.assign({p_token:AUTH.token},args))}catch(e){trNote(note,trNet(e))}
+  trBusy=false;
+  if(r&&r.error==="NO_SESSION"){kicked();return null}
+  if(r&&!r.ok)trNote(note,TR_ERR[r.error]||"That didn't work. Please try again.");
+  return r;
+}
+$("ofGo").addEventListener("click",async()=>{
+  const who=$("ofWho").value;if(!who||!ofG||!ofT)return;
+  const r=await trCall("s1_trade_offer",{p_username:who,p_give:ofG,p_get:ofT},"ofMsg");
+  if(r&&r.ok){ofG=ofT=0;trNote("ofMsg",`Offer sent to ${who}. The cards move only if they accept.`,true)}
+  else if(r)loadBoard();
+  await loadTrades();renderSwap();
+});
+$("swapBox").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-yes],[data-no],[data-cancel]");if(!b||trBusy)return;const d=b.dataset;let r;
+  if(busy){trNote("swMsg","Wait for your pack to finish opening, then try again.");return}
+  if(d.cancel)r=await trCall("s1_trade_cancel",{p_trade:+d.cancel},"swMsg");
+  else{r=await trCall("s1_trade_answer",{p_trade:+(d.yes||d.no),p_accept:!!d.yes},"swMsg");
+    if(r&&r.ok){apply(r);if(d.yes){const c=byId(r.card);trNote("swMsg",`Trade done! You got ${c.name}.`,true);buzz(60);loadBoard()}cardsChanged(d.yes?r.card:null)}}
+  await loadTrades();renderSwap();
+});
+// waiting offers, and the booklet as the database has it (someone may have accepted your offer meanwhile)
+async function loadTrades(){
+  if(trLoading||!AUTH)return;trLoading=true;const was=S,mut=trBusy;
+  try{const r=await rpc("s1_trade_list",{p_token:AUTH.token});
+    if(r.error==="NO_SESSION"){trLoading=false;return kicked()}
+    if(r.ok){trades=Array.isArray(r.trades)?r.trades:[];
+      // skip the booklet if it changed here while this was loading: ours is newer then
+      if(S===was&&!busy&&!trBusy&&!mut&&JSON.stringify(r.state&&r.state.owned)!==JSON.stringify(S.owned)){apply(r);cardsChanged()}
+      if($("swMsg").dataset.net){delete $("swMsg").dataset.net;trNote("swMsg","")}
+      renderSwap()}
+  }catch(e){if(tradeTimer&&!$("swMsg").textContent){trNote("swMsg",trNet(e));$("swMsg").dataset.net="1"}}
+  trLoading=false;
+}
+function setTrMode(m){trMode=m;document.querySelectorAll("#tSeg button").forEach(b=>{const on=b.dataset.mode===m;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});$("upBox").hidden=m!=="up";$("swapBox").hidden=m!=="swap"}
+function tradeStart(){
+  if(tradeTimer)return;tradeTimer=setInterval(()=>{if(!document.hidden)loadTrades()},8000);
+  if(trades.some(t=>t.status==="pending"&&t.dir==="in"))setTrMode("swap");
+  trNote("upMsg","");trNote("ofMsg","");renderUp();renderSwap();if(AUTH){loadTrades();loadBoard()}
+}
+function tradeStop(){clearInterval(tradeTimer);tradeTimer=0}
+$("tSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setTrMode(b.dataset.mode)});
+$("tradeBtn").addEventListener("click",()=>showTab("trade"));$("tradeBack").addEventListener("click",()=>showTab("book"));
+// the orange dot: look for new offers once a minute, and when the player comes back to the page
+setInterval(()=>{if(!document.hidden&&!tradeTimer)loadTrades()},60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadTrades()});
 // ---- login gate ----
 let signUp=false,authBusy=false;
 const authErr=t=>{$("authErr").textContent=t||""};
@@ -1382,7 +1453,7 @@ function enter(r,token){
   document.body.classList.remove("locked");
   if(left()<=0)resetStage();
   else if(S.total){$("title").textContent="Welcome back";$("desc").textContent="Your booklet is right where you left it. Open another pack."}
-  renderDaily();renderBook();loadBoard();
+  renderDaily();renderBook();loadBoard();renderUp();loadTrades();
   const pg=$("pages");pg.scrollLeft=(pg.scrollWidth-pg.clientWidth)/2;
   // arrived from a QR code link (…?code=XXXX): use it now
   if(urlCode){const c=urlCode;urlCode="";openCode();$("codeIn").value=c;redeem(c)}

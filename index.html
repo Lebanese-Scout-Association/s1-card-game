@@ -232,6 +232,22 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 .tabbar button{flex:1 1 0;max-width:180px;display:grid;justify-items:center;gap:3px;padding:9px 4px 8px;min-height:66px;background:none;border:0;color:var(--mute);font-size:12px;font-weight:600}
 .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabbar button.on{color:var(--gold)}
+/* group chat */
+.gear{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);color:var(--mute);padding:0}
+.gear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gear.on{color:var(--gold);border-color:var(--gold)}
+.chatlog{height:min(54vh,520px);overflow-y:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.cm{max-width:min(78%,560px);align-self:flex-start;background:rgba(255,255,255,.06);border-radius:14px 14px 14px 4px;padding:7px 11px 8px;overflow-wrap:anywhere}
+.cm.me{align-self:flex-end;background:rgba(240,180,41,.16);border-radius:14px 14px 4px 14px}
+.cm b{display:block;font-size:12.5px;color:var(--gold);font-weight:600}
+.cm.me b{display:none}
+.cm span{font-size:15px;line-height:1.35;white-space:pre-wrap}
+.cm time{display:block;text-align:right;font-size:11px;color:var(--mute);margin-top:2px}
+.chatnone{margin:auto;color:var(--mute);font-size:14px;text-align:center}
+.chatform{display:flex;gap:8px;margin-top:10px}
+.chatform input{flex:1 1 0;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:999px;color:var(--ink);font:inherit;font-size:16px;padding:10px 16px}
+.chatform .btn{flex:none}
+#chatMsg{min-height:18px;margin:6px 0 0}
 .tabbar button.qr{color:var(--ink)}
 .tabbar .qi{width:50px;height:50px;margin-top:-24px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#ffcc4d,#f0b429);color:#1a0f00;box-shadow:0 0 0 5px #0a130f,0 8px 18px rgba(0,0,0,.5)}
 .tabbar button.qr.on .qi{box-shadow:0 0 0 5px #0a130f,0 0 0 7px var(--gold),0 8px 18px rgba(0,0,0,.5)}
@@ -307,6 +323,12 @@ body.locked .auth{display:grid;place-items:center}
   body{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-bottom:0;overflow:hidden}
   header{position:relative;flex:none}
   .tabbar{position:relative;flex:none}
+  .chips{flex-wrap:nowrap;gap:6px}.gear{width:34px;height:34px}
+  .chatpage.on{display:flex;flex-direction:column}
+  .chatpage .wrap{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding-top:10px;padding-bottom:8px}
+  .chatpage .bookhead{margin-bottom:8px}
+  .chatlog{flex:1 1 0;min-height:0;height:auto;border-radius:16px;padding:10px}
+  #chatMsg{min-height:0}
   .tabbar button{min-height:58px;padding:7px 2px 6px;font-size:11px;min-width:0}
   .page.on{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
   .wrap{padding:0 14px}
@@ -398,7 +420,7 @@ body.locked .auth{display:grid;place-items:center}
 </form></div>
 <header><div class="wrap">
   <div class="brand"><div class="logo">A<i>♠</i></div><div><b>Ace of Leaders</b><small>Lebanese Scout Association · Saida 1 · South District · Saida 6</small></div></div>
-  <div class="chips" aria-live="polite"><div class="chip daily"><i></i><span id="left"></span></div><div class="chip c2"><i></i><span id="chipGot"></span></div></div>
+  <div class="chips" aria-live="polite"><div class="chip daily"><i></i><span id="left"></span></div><div class="chip c2"><i></i><span id="chipGot"></span></div><button class="gear" id="setBtn" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></button></div>
 </div></header>
 
 <section class="stage page on" data-page="packs" id="stage"><div class="camp" id="camp" aria-hidden="true">
@@ -481,12 +503,19 @@ body.locked .auth{display:grid;place-items:center}
   <form id="codeForm" class="cform"><label class="fld">Or type the code<input id="codeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="300" placeholder="ABCDE-FGHJK"></label><p class="aerr" id="codeMsg" role="status"></p><button class="btn ghost" type="submit" id="codeGo">Use code</button></form>
 </div></div></section>
 
+<section class="book page chatpage" data-page="chat" id="chat" aria-labelledby="chatH"><div class="wrap">
+  <div class="bookhead"><div><h2 id="chatH">Group chat</h2><p class="sub">Everyone in the game can read and write here. The chat starts empty every day at midnight.</p></div></div>
+  <div class="chatlog" id="chatLog" role="log" aria-live="polite" tabindex="0" aria-label="Messages"></div>
+  <form class="chatform" id="chatForm"><input id="chatIn" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Write a message" aria-label="Message"><button class="btn" type="submit" id="chatGo">Send</button></form>
+  <p class="aerr" id="chatMsg" role="status"></p>
+</div></section>
+
 <nav class="tabbar" aria-label="Pages">
   <button type="button" data-tab="packs" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M6 8h12M12 12.5v4M10 14.5h4"/></svg>Packs</button>
   <button type="button" data-tab="book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"/></svg>Booklet</button>
   <button type="button" data-tab="code" class="qr"><span class="qi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18v2M18 18h2v2"/></svg></span>Code</button>
+  <button type="button" data-tab="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 10h8M8 13.5h5"/></svg>Chat</button>
   <button type="button" data-tab="board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 3.5M16 6h3a3 3 0 0 1-3 3.5M12 13v4M8.5 20h7M10 17h4"/></svg>Leaderboard</button>
-  <button type="button" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>Settings</button>
 </nav>
 
 <div class="modal" id="view" role="dialog" aria-modal="true" aria-label="Card"><div class="box"><img id="viewImg" alt=""><p id="viewTxt"></p><button class="btn" data-close>Close</button></div></div>
@@ -625,7 +654,7 @@ async function rpc(fn,args){
 }
 // The account's booklet and pack limit come from the database. Packs are opened there too (s1_open),
 // so the limit and the cards can't be changed from the browser.
-let LIMIT=5,PENDING=false;   // LIMIT: packs this account may open in total. PENDING: a request is waiting for the admin
+let LIMIT=100,PENDING=false;   // LIMIT: packs this account may open in total. PENDING: a request is waiting for the admin
 const left=()=>Math.max(0,LIMIT-(S.total||0));
 function apply(r){
   if(r.state&&typeof r.state==="object")S={owned:r.state.owned&&typeof r.state.owned==="object"?r.state.owned:{},total:+r.state.total||0};
@@ -943,7 +972,7 @@ function resetStage(){
   if(left()>0){$("title").textContent="Ready for the next pack";
     $("desc").textContent=OPEN_TXT.split(" ")[0]+" the pack to reveal your next leader. Keep going to find the rare, epic and legendary leaders."}
   else{$("title").textContent="You're out of packs";$("badge").textContent="No packs left";
-    $("desc").textContent="Everyone starts with 5 packs. A code from the admin adds more: scan its QR code from the Code button below, or type it in."}
+    $("desc").textContent="Everyone starts with 100 packs. A code from the admin adds more: scan its QR code from the Code button below, or type it in."}
   PK.animate([{transform:"translateY(240px) scale(.8)",opacity:0},{transform:"none",opacity:1}],{duration:500,easing:"cubic-bezier(.2,1.3,.4,1)"});
   renderDaily();prepNext();
 }
@@ -1042,7 +1071,7 @@ async function startCam(){
   camRaf=requestAnimationFrame(tick);
 }
 // ---- pages: the bottom bar switches between Packs, Booklet, Leaderboard and Settings ----
-const TABS=["packs","book","code","board","settings"];let bookCentred=false;
+const TABS=["packs","book","code","chat","board","settings"];let bookCentred=false;
 function showTab(t){
   if(!TABS.includes(t))t="packs";
   document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.dataset.page===t));
@@ -1054,8 +1083,63 @@ function showTab(t){
   if(t==="book"){fitGrid();if(!bookCentred&&$("pages").offsetParent){const pg=$("pages");pg.scrollLeft=(pg.scrollWidth-pg.clientWidth)/2;bookCentred=true}}
   if(t==="packs")dispatchEvent(new Event("resize"));   // the effects canvas re-measures itself
   if(t==="board")loadBoard();
+  if(t==="chat")chatStart();else chatStop();
+  $("setBtn").classList.toggle("on",t==="settings");
 }
 document.querySelector(".tabbar").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b)showTab(b.dataset.tab)});
+// ---------- group chat: one room for everyone; the server empties it each day at midnight (Beirut time) ----------
+let chatLast=0,chatDay="",chatUser="",chatTimer=0,chatBusy=false,chatAgain=false;
+const chatNote=t=>{$("chatMsg").textContent=t||""};
+function chatClear(){chatLast=0;$("chatLog").innerHTML='<p class="chatnone">No messages yet today. Say hello!</p>'}
+function chatAdd(m){
+  const log=$("chatLog"),none=log.querySelector(".chatnone");if(none)none.remove();
+  const d=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span"),tm=document.createElement("time");
+  d.className="cm"+(m.me?" me":"");b.textContent=m.u;s.textContent=m.t;
+  const at=new Date(m.at);if(!isNaN(at)){tm.dateTime=at.toISOString();tm.textContent=at.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}
+  d.append(b,s,tm);log.append(d);
+}
+async function chatPoll(){
+  if(!AUTH||document.hidden)return;
+  if(chatBusy){chatAgain=true;return}
+  chatBusy=true;
+  try{
+    const r=await rpc("s1_chat_list",{p_token:AUTH.token,p_after:chatLast});
+    if(r.error==="NO_SESSION"){chatStop();chatBusy=false;return kicked()}
+    if(r.ok){
+      if(chatDay&&r.day!==chatDay)chatClear();   // midnight passed: a new day, an empty room
+      chatDay=r.day;
+      const log=$("chatLog"),stick=log.scrollHeight-log.scrollTop-log.clientHeight<80,list=Array.isArray(r.messages)?r.messages:[];
+      let mine=false;
+      for(const m of list){if(m.id>chatLast){chatAdd(m);chatLast=m.id;if(m.me)mine=true}}
+      if(list.length&&(stick||mine))log.scrollTop=log.scrollHeight;
+      if($("chatMsg").dataset.net){chatNote("");delete $("chatMsg").dataset.net}
+    }
+  }catch(e){chatNote("The chat can't be reached right now. It will keep trying.");$("chatMsg").dataset.net="1"}
+  chatBusy=false;
+  if(chatAgain){chatAgain=false;chatPoll()}
+}
+function chatStart(){
+  if(!AUTH)return;
+  if(chatUser!==AUTH.username){chatUser=AUTH.username;chatDay="";chatClear()}   // another player logged in on this device
+  clearInterval(chatTimer);chatTimer=setInterval(chatPoll,4000);chatPoll();
+}
+function chatStop(){clearInterval(chatTimer);chatTimer=0}
+$("chatForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const inp=$("chatIn"),text=inp.value.replace(/\s+/g," ").trim();
+  if(!text||!AUTH||$("chatGo").disabled)return;
+  $("chatGo").disabled=true;chatNote("");
+  try{
+    const r=await rpc("s1_chat_send",{p_token:AUTH.token,p_text:text});
+    if(r.error==="NO_SESSION"){chatStop();kicked()}
+    else if(r.ok){inp.value="";await chatPoll()}
+    else chatNote(r.error==="SLOW_DOWN"?"You're writing too fast. Wait a moment and send again.":r.error==="TOO_LONG"?"That message is too long. Keep it under 300 characters.":"That message couldn't be sent.");
+  }catch(err){chatNote("That message wasn't sent. Check your connection and try again.")}
+  $("chatGo").disabled=false;if(matchMedia("(hover:hover)").matches)inp.focus();
+});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&chatTimer)chatPoll()});
+$("setBtn").addEventListener("click",()=>showTab("settings"));
+
 // phones: the booklet opens as one screen with all 66 cards; "Tree view" switches to the group trees.
 // fitGrid picks the number of columns that makes every card fit the space without scrolling.
 const BK=document.querySelector('[data-page="book"]');

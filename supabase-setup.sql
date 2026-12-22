@@ -17,7 +17,7 @@ create table if not exists public.s1_accounts (
   username_key text not null unique,          -- lower-case copy: "Ali" and "ali" are the same account
   pass_hash    text not null,
   state        jsonb not null default '{}'::jsonb,  -- the booklet: {"owned": {"<card id>": copies}, "total": packs opened}
-  bonus        int  not null default 0,       -- extra packs on top of the 5 everyone starts with
+  bonus        int  not null default 0,       -- extra packs on top of the 100 everyone starts with
   failed       int  not null default 0,       -- wrong passwords in a row
   locked_until timestamptz,
   created_at   timestamptz not null default now(),
@@ -129,7 +129,7 @@ returns jsonb language sql stable security definer set search_path = public, ext
     'ok', true,
     'username', a.username,
     'state', a.state,
-    'limit', 5 + a.bonus,
+    'limit', 100 + a.bonus,
     'pending', exists (select 1 from s1_requests q where q.account_id = a.id and q.status = 'pending'));
 $$;
 
@@ -245,7 +245,7 @@ begin
     return json_build_object('ok', false, 'error', 'NO_SESSION');
   end if;
   v_total := s1_int(a.state -> 'total');
-  if v_total >= 5 + a.bonus then
+  if v_total >= 100 + a.bonus then
     return (s1_account_json(a) || jsonb_build_object('ok', false, 'error', 'NO_PACKS'))::json;
   end if;
   -- the smallest key wins, and a card wins in proportion to the number it is divided by: its weight, r
@@ -370,7 +370,7 @@ begin
   end if;
   select count(*) into v_cards from s1_cards;
   with p as (
-    select a.id, a.username, s1_int(a.state -> 'total') as used, 5 + a.bonus as lim, a.bonus,
+    select a.id, a.username, s1_int(a.state -> 'total') as used, 100 + a.bonus as lim, a.bonus,
            (select count(*) from jsonb_each(case when jsonb_typeof(a.state -> 'owned') = 'object'
                                                  then a.state -> 'owned' else '{}'::jsonb end))::int as cards,
            a.created_at, a.updated_at
@@ -444,7 +444,7 @@ begin
   return json_build_object('ok', found);
 end $$;
 
--- Give a player extra packs directly (a negative number takes extra packs away; the 5 starting packs stay).
+-- Give a player extra packs directly (a negative number takes extra packs away; the 100 starting packs stay).
 -- "applied" in the answer is the change that was really made.
 create or replace function public.s1_admin_grant(p_admin text, p_username text, p_packs int)
 returns json language plpgsql security definer set search_path = public, extensions as $$
@@ -495,17 +495,86 @@ end $$;
 -- The old "save whatever the browser sends" function is gone: packs are opened by s1_open now.
 drop function if exists public.s1_save(text, jsonb);
 
+-- ---------------------------------------------------------------- group chat
+
+-- One room for every player. It starts empty each day at midnight, Beirut time.
+create table if not exists public.s1_chat (
+  id         bigint generated always as identity primary key,
+  account_id uuid not null references public.s1_accounts(id) on delete cascade,
+  username   text not null,
+  body       text not null check (char_length(body) between 1 and 300),
+  created_at timestamptz not null default now()
+);
+create index if not exists s1_chat_created on public.s1_chat (created_at);
+alter table public.s1_chat enable row level security;
+revoke all on public.s1_chat from anon, authenticated;
+
+-- When today's chat began: the last midnight in Beirut.
+create or replace function public.s1_chat_day()
+returns timestamptz language sql stable as $$
+  select date_trunc('day', now() at time zone 'Asia/Beirut') at time zone 'Asia/Beirut';
+$$;
+
+-- Today's messages after message number p_after (0 for all of them), oldest first, 200 at most.
+create or replace function public.s1_chat_list(p_token text, p_after bigint)
+returns json language plpgsql stable security definer set search_path = public, extensions as $$
+declare
+  v_id uuid := s1_account_by_token(p_token);
+begin
+  if v_id is null then
+    return json_build_object('ok', false, 'error', 'NO_SESSION');
+  end if;
+  return json_build_object(
+    'ok', true,
+    'day', to_char(now() at time zone 'Asia/Beirut', 'YYYY-MM-DD'),
+    'messages', coalesce((
+      select json_agg(m order by m.id) from (
+        select c.id, c.username as u, c.body as t, c.created_at as at, (c.account_id = v_id) as me
+        from s1_chat c
+        where c.created_at >= s1_chat_day() and c.id > coalesce(p_after, 0)
+        order by c.id desc limit 200) m), '[]'::json));
+end $$;
+
+-- Send a message: 300 characters at most, one every 2 seconds and 15 a minute per player.
+-- Sending also throws away the messages of earlier days.
+create or replace function public.s1_chat_send(p_token text, p_text text)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare
+  a      s1_accounts%rowtype;
+  v_text text := btrim(regexp_replace(coalesce(p_text, ''), '\s+', ' ', 'g'));
+  v_id   bigint;
+begin
+  select * into a from s1_accounts where id = s1_account_by_token(p_token);
+  if not found then
+    return json_build_object('ok', false, 'error', 'NO_SESSION');
+  end if;
+  if v_text = '' then
+    return json_build_object('ok', false, 'error', 'EMPTY');
+  end if;
+  if char_length(v_text) > 300 then
+    return json_build_object('ok', false, 'error', 'TOO_LONG');
+  end if;
+  delete from s1_chat where created_at < s1_chat_day();
+  if exists (select 1 from s1_chat where account_id = a.id and created_at > now() - interval '2 seconds')
+     or (select count(*) from s1_chat where account_id = a.id and created_at > now() - interval '1 minute') >= 15 then
+    return json_build_object('ok', false, 'error', 'SLOW_DOWN');
+  end if;
+  insert into s1_chat (account_id, username, body) values (a.id, a.username, v_text) returning id into v_id;
+  return json_build_object('ok', true, 'id', v_id);
+end $$;
+
 -- Helpers: never callable through the API.
 revoke execute on function
   public.s1_int(jsonb), public.s1_hash(text), public.s1_account_by_token(text),
-  public.s1_account_json(public.s1_accounts), public.s1_admin_ok(text), public.s1_admin_set_password(text)
+  public.s1_account_json(public.s1_accounts), public.s1_admin_ok(text), public.s1_admin_set_password(text),
+  public.s1_chat_day()
 from public, anon, authenticated;
 
 -- What the game and the admin page may call.
 revoke execute on function
   public.s1_signup(text, text), public.s1_login(text, text), public.s1_session(text), public.s1_logout(text),
   public.s1_open(text), public.s1_reset(text), public.s1_redeem(text, text), public.s1_request(text),
-  public.s1_leaderboard(),
+  public.s1_leaderboard(), public.s1_chat_list(text, bigint), public.s1_chat_send(text, text),
   public.s1_admin_login(text), public.s1_admin_logout(text), public.s1_admin_dashboard(text),
   public.s1_admin_new_codes(text, int, int), public.s1_admin_delete_code(text, text),
   public.s1_admin_grant(text, text, int), public.s1_admin_decide(text, bigint, boolean, int)
@@ -513,7 +582,7 @@ from public;
 grant execute on function
   public.s1_signup(text, text), public.s1_login(text, text), public.s1_session(text), public.s1_logout(text),
   public.s1_open(text), public.s1_reset(text), public.s1_redeem(text, text), public.s1_request(text),
-  public.s1_leaderboard(),
+  public.s1_leaderboard(), public.s1_chat_list(text, bigint), public.s1_chat_send(text, text),
   public.s1_admin_login(text), public.s1_admin_logout(text), public.s1_admin_dashboard(text),
   public.s1_admin_new_codes(text, int, int), public.s1_admin_delete_code(text, text),
   public.s1_admin_grant(text, text, int), public.s1_admin_decide(text, bigint, boolean, int)

@@ -139,7 +139,7 @@ input[type=number]{width:76px}
   <div class="row"><span class="muted" id="stamp"></span><button class="btn ghost small" id="refresh" type="button">Refresh</button><button class="btn ghost small" id="out" type="button">Log out</button></div>
 </div></header>
 <main class="wrap">
-  <section aria-labelledby="hStats" data-sec="stats" class="on"><h2 id="hStats">Statistics</h2><p class="sub">Everyone starts with 5 packs. Codes and grants add more.</p>
+  <section aria-labelledby="hStats" data-sec="stats" class="on"><h2 id="hStats">Statistics</h2><p class="sub">Everyone starts with 100 packs. Codes and grants add more.</p>
     <div class="tiles" id="tiles"></div></section>
 
   <section aria-labelledby="hReq" data-sec="req"><h2 id="hReq">Requests for more packs</h2><p class="sub">Players who ran out and asked. Granting adds 6 packs.</p>
@@ -156,7 +156,7 @@ input[type=number]{width:76px}
     <div class="fresh" id="fresh"></div>
     <div class="panel tw" id="codeBox" style="margin-top:14px"></div></section>
 
-  <section aria-labelledby="hPlayers" data-sec="players"><h2 id="hPlayers">Players</h2><p class="sub">Give packs straight to a player. A negative number takes extra packs away; the 5 starting packs always stay.</p>
+  <section aria-labelledby="hPlayers" data-sec="players"><h2 id="hPlayers">Players</h2><p class="sub">Give packs straight to a player. A negative number takes extra packs away; the 100 starting packs always stay.</p>
     <div class="row" style="margin-bottom:12px;display:block"><input id="find" type="search" placeholder="Find a player" aria-label="Find a player"></div>
     <p class="msg" id="playMsg" role="status"></p>
     <div class="panel tw" id="playBox"></div></section>
@@ -302,10 +302,10 @@ $("playBox").addEventListener("click",async e=>{
   b.disabled=true;
   const who=b.dataset.give,box=b.parentNode.querySelector("input");
   try{const r=await admin("s1_admin_grant",{p_username:who,p_packs:n});
-    // "applied" is what the database really changed: taking away stops at the 5 starting packs
+    // "applied" is what the database really changed: taking away stops at the 100 starting packs
     const k=r.ok&&typeof r.applied==="number"?r.applied:n,a=Math.abs(k);
     if(!r.ok)say("playMsg","That didn't work. Refresh and try again.");
-    else if(!k)say("playMsg",`${who} only has the 5 starting packs, so there was nothing to take away.`);
+    else if(!k)say("playMsg",`${who} only has the 100 starting packs, so there was nothing to take away.`);
     else say("playMsg",`${k>0?"Gave":"Took"} ${a} pack${a===1?"":"s"} ${k>0?"to":"from"} ${who}.`,true);
     if(r.ok)box.value="6";
   }catch(err){if(err&&err.message==="session")return;say("playMsg",OFFLINE);b.disabled=false}

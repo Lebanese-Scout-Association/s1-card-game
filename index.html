@@ -552,22 +552,22 @@ const CARDS=[
  {id:48,name:"Ch. Ali Jardali",role:"Rovers Unit Leader · Saida 6",r:3},
  {id:49,name:"Ch. Mohammed Shehadeh",role:"Assistant Rovers Leader · Saida 6",r:4},
  {id:50,name:"Ch. Abdulrahman El Iskandarani",role:"Assistant Rovers Leader · Saida 6",r:4},
- {id:51,name:"Ch. Tala Ayoub",role:"Leader · Saida 5",r:2},
- {id:52,name:"Ch. Mohammad Samhoun",role:"Leader · Saida 5",r:3},
- {id:53,name:"Ch. Manar Mawed",role:"Leader · Saida 5",r:4},
- {id:54,name:"Ch. Yasser Al-Bizri",role:"Leader · Saida 5",r:4},
- {id:55,name:"Ch. Tala Akoum",role:"Leader · Saida 5",r:3},
- {id:56,name:"Ch. Rayan Abu Al-Naja",role:"Leader · Saida 5",r:4},
- {id:57,name:"Ch. Yara Zantout",role:"Leader · Saida 5",r:4},
- {id:58,name:"Ch. Mariam Bsat",role:"Leader · Saida 5",r:3},
- {id:59,name:"Ch. Khaled Al-Azzi",role:"Leader · Saida 5",r:4},
- {id:60,name:"Ch. Tala Adlouni",role:"Leader · Saida 5",r:4},
- {id:61,name:"Ch. Ahmad Al-Dirani",role:"Leader · Saida 5",r:4},
- {id:62,name:"Ch. Reem Al-Gharbi",role:"Leader · Saida 5",r:3},
- {id:63,name:"Ch. Abbas Ayoub",role:"Leader · Saida 5",r:3},
- {id:64,name:"Ch. Jad Hanqir",role:"Leader · Saida 5",r:4},
- {id:65,name:"Ch. Dunia Merhi",role:"Leader · Saida 5",r:3},
- {id:66,name:"Ch. Mohammad Al-Majzoub",role:"Leader · Saida 5",r:3}];
+ {id:51,name:"Ch. Tala Ayoub",role:"Assistant Group Leader · Saida 5",r:2},
+ {id:52,name:"Ch. Mohammad Samhoun",role:"Administrative Leader · Saida 5",r:3},
+ {id:53,name:"Ch. Manar Mawed",role:"Assistant Administrative Leader · Saida 5",r:4},
+ {id:54,name:"Ch. Yasser Al-Bizri",role:"Assistant Administrative Leader · Saida 5",r:4},
+ {id:55,name:"Ch. Tala Akoum",role:"Beavers Leader · Saida 5",r:3},
+ {id:56,name:"Ch. Rayan Abu Al-Naja",role:"Assistant Beavers Leader · Saida 5",r:4},
+ {id:57,name:"Ch. Yara Zantout",role:"Assistant Beavers Leader · Saida 5",r:4},
+ {id:58,name:"Ch. Mariam Bsat",role:"Cub Pack Leader · Saida 5",r:3},
+ {id:59,name:"Ch. Khaled Al-Azzi",role:"Assistant Cub Pack Leader · Saida 5",r:4},
+ {id:60,name:"Ch. Tala Adlouni",role:"Assistant Cub Pack Leader · Saida 5",r:4},
+ {id:61,name:"Ch. Ahmad Al-Dirani",role:"Assistant Cub Pack Leader · Saida 5",r:4},
+ {id:62,name:"Ch. Reem Al-Gharbi",role:"Girl Scout Leader · Saida 5",r:3},
+ {id:63,name:"Ch. Abbas Ayoub",role:"Boy Scout Leader · Saida 5",r:3},
+ {id:64,name:"Ch. Jad Hanqir",role:"Assistant Boy Scout Leader · Saida 5",r:4},
+ {id:65,name:"Ch. Dunia Merhi",role:"Pioneer Leader · Saida 5",r:3},
+ {id:66,name:"Ch. Mohammad Al-Majzoub",role:"Rover Leader · Saida 5",r:3}];
 // weight per card = its rarity number, the same rule the database uses: legendary 1, epic 2, rare 3, common 4
 const W={1:1,2:2,3:3,4:4};
 // booklet trees. Saida 1: the group leader (card 33, also in the council tree) at the top, the legendary leader under her, then one branch per unit (by shoulder-stripe colour, rare cards first)
@@ -590,9 +590,13 @@ const TREE3={title:"Saida 6 group 2026–27",id:35,unit:"Group Leader",top:1,kid
  {unit:"Cubs",dot:"#FFEF00",ids:[40,41]},
  {unit:"Scouts & Guides",dot:"#2fa84f",ids:[42,43,44,45]},
  {unit:"Rovers & Rangers",dot:"#e0262b",ids:[48,46,49,47,50]}]};
-// Saida 5 group: group leader (card 34, also in the council tree), then the group's leaders, rarest first
-const TREE4={title:"Saida 5 group 2026–27",id:34,unit:"Group Leader",top:1,kids:[
- {unit:"Leaders",dot:"#33447c",ids:[51,52,55,58,62,63,65,66,53,54,56,57,59,60,61,64]}]};
+// Saida 5 group: group leader (card 34, also in the council tree), then the assistant group leader and one branch per unit
+const TREE4={title:"Saida 5 group 2026–27",id:34,unit:"Group Leader",top:1,kids:[{id:51,unit:"Assistant Group Leader",kids:[
+ {unit:"Administration",dot:"#b9b9b9",ids:[52,53,54]},
+ {unit:"Beavers",dot:"#f2a7bf",ids:[55,56,57]},
+ {unit:"Cubs",dot:"#FFEF00",ids:[58,59,60,61]},
+ {unit:"Boy Scouts & Girl Scouts",dot:"#2fa84f",ids:[63,62,64]},
+ {unit:"Rovers & Pioneers",dot:"#e0262b",ids:[66,65]}]}]};
 const TREES=[TREE,TREE2,TREE3,TREE4];
 const RAR={1:["Legendary","leg","t-leg"],2:["Epic","epic","t-epic"],3:["Rare","rare","t-rare"],4:["Common","com","t-com"]};
 const KEY="s1-pack-game-v2";

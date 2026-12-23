@@ -614,7 +614,7 @@ body.locked .auth{display:grid;place-items:center}
   <div class="info" aria-live="polite">
     <div id="tags"></div>
     <h2 id="title">Your packs are ready</h2>
-    <p id="desc">Tap the pack to open it and reveal your leader. Collect all 85 to complete the booklet.</p>
+    <p id="desc">Tap the pack to open it and reveal your leader. Collect all 86 to complete the booklet.</p>
     <div class="row">
       <button class="btn ghost" id="openBtn">Open pack</button>
       <button class="btn ghost" id="againBtn" hidden>Next pack</button>
@@ -833,7 +833,9 @@ const CARDS=[
  {id:82,name:"Ch. Adel Rawas",role:"Music Commissioner",r:2},
  {id:83,name:"Ch. Karim Hamdan",role:"Beirut Commissioner",r:2},
  {id:84,name:"Ch. Jenny Shalghanian",role:"Bekaa Commissioner",r:2},
- {id:85,name:"Ch. Elie Haddad",role:"Mount Lebanon Commissioner",r:2}];
+ {id:85,name:"Ch. Elie Haddad",role:"Mount Lebanon Commissioner",r:2},
+ // Icons (2026-12-23): leaders who made the association's history. Card designed by Ahmad (gold Icon card), legendary
+ {id:86,name:"Ch. Mohamad Ghaddar",role:"The one who started LSA in Saida",r:1}];
 // weight per card = its rarity number, the same rule the database uses: legendary 1, epic 2, rare 3, common 4
 const W={1:1,2:2,3:3,4:4};
 // booklet trees. Saida 1: the group leader (card 33, also in the council tree) at the top, the legendary leader under her, then one branch per unit (by shoulder-stripe colour, rare cards first)
@@ -870,13 +872,15 @@ const TREE5={title:"General Commissionaire",id:67,unit:"General Commissioner",to
  {unit:"Branches",dot:"#2fa84f",ids:[76,77,78,79,80,81]},
  {unit:"Regions",dot:"#29a9e0",ids:[83,84,22,85]},
  {unit:"Music",dot:"#8a5a3b",ids:[82]}]}]};
-const TREES=[TREE,TREE2,TREE3,TREE4,TREE5];
+// Icons: the leaders who made the association's history, one card each
+const TREE6={title:"Icons",id:86,unit:"Icon",top:1};
+const TREES=[TREE,TREE2,TREE3,TREE4,TREE5,TREE6];
 const RAR={1:["Legendary","leg","t-leg"],2:["Epic","epic","t-epic"],3:["Rare","rare","t-rare"],4:["Common","com","t-com"]};
 const KEY="s1-pack-game-v2";
 const $=i=>document.getElementById(i);
 const src=c=>"cards/"+String(c.id).padStart(2,"0")+".webp";
-// card groups: 1-21 Saida 1, 22-37 South District council, 38-50 Saida 6 group council, 51-66 Saida 5, 67-85 General Commission
-const GROUP=c=>c.id<=21?["S1","Saida 1"]:c.id<=37?["SD","South District"]:c.id<=50?["S6","Saida 6"]:c.id<=66?["S5","Saida 5"]:["GC","General Commission"];
+// card groups: 1-21 Saida 1, 22-37 South District council, 38-50 Saida 6 group council, 51-66 Saida 5, 67-85 General Commission, 86 Icons
+const GROUP=c=>c.id<=21?["S1","Saida 1"]:c.id<=37?["SD","South District"]:c.id<=50?["S6","Saida 6"]:c.id<=66?["S5","Saida 5"]:c.id<=85?["GC","General Commission"]:["IC","Icons"];
 const label=c=>c.role?`${c.name}, ${c.role}`:c.name;
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 let S={day:today(),opened:0,owned:{},total:0};
@@ -1489,7 +1493,7 @@ $("chatForm").addEventListener("submit",async e=>{
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&chatTimer){chatPoll();chatLive()}});
 $("setBtn").addEventListener("click",()=>showTab("settings"));
 
-// phones: the booklet opens as one screen with all 85 cards; "Tree view" switches to the group trees.
+// phones: the booklet opens as one screen with all the cards; "Tree view" switches to the group trees.
 // fitGrid picks the number of columns that makes every card fit the space without scrolling.
 const BK=document.querySelector('[data-page="book"]');
 function fitGrid(){
@@ -1756,11 +1760,11 @@ document.addEventListener("visibilitychange",async()=>{
     if(r.ok&&!busy){const was=left();apply(r);renderBook();renderBoard();if(was<=0&&left()>0&&!revealed)resetStage();else renderDaily()}
   }catch(e){}
 });
-// ---------- Draft mode: fill 17 spots, each from 5 random cards (all 85 cards, not only the ones you own) ----------
+// ---------- Draft mode: fill 17 spots, each from 5 random cards (every card in the game, not only the ones you own) ----------
 // Chemistry per leader: Perfect = another leader in the same unit box is from the same group,
 // Medium = the card is a leader of that unit in real life (any group), Bad = nothing in common.
 // The draft is kept on this device, one per player.
-const DRG={S1:"Saida 1",S4:"Saida 4",S5:"Saida 5",S6:"Saida 6",SD:"South District",GC:"General Commission"};
+const DRG={S1:"Saida 1",S4:"Saida 4",S5:"Saida 5",S6:"Saida 6",SD:"South District",GC:"General Commission",IC:"Icons"};
 const DRCH=["Bad","Medium","Perfect"];
 const drGroup=c=>{const m=c.role.match(/Saida (\d)/);return m?"S"+m[1]:GROUP(c)[0]};
 // the units and their 17 spots; fit = the cards whose real role is this spot

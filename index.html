@@ -252,6 +252,71 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 .chatform input{flex:1 1 0;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:999px;color:var(--ink);font:inherit;font-size:16px;padding:10px 16px}
 .chatform .btn{flex:none}
 #chatMsg{min-height:18px;margin:6px 0 0}
+.chathead{align-items:center}
+.conline{flex:none;display:inline-flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
+.conline::before{content:"";width:8px;height:8px;border-radius:50%;background:#43d17a}
+button.conline{font-family:inherit;cursor:pointer;min-height:32px}
+button.conline::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);margin-left:2px}
+.chathead{position:relative}
+.cwho{position:absolute;right:0;top:calc(100% + 6px);z-index:6;width:min(250px,84vw);max-height:min(300px,46vh);overflow-y:auto;background:#17241e;border:1px solid var(--line);border-radius:16px;padding:12px 12px 8px;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.cwho>b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.cwho ul{list-style:none;margin:0;padding:0}
+.cwho li{display:flex;align-items:center;gap:9px;padding:6px 0;font-size:14.5px;font-weight:600;min-width:0}
+.cwho li span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}
+.cwho li i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;color:#fff}
+.cwho li small{flex:none;color:var(--mute);font-weight:500}
+.cm{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cm .ct,.cm b,.cq{unicode-bidi:plaintext;text-align:start}
+.cm.open{box-shadow:0 0 0 1.5px var(--gold)}
+.cq{display:block;border-inline-start:3px solid var(--gold);background:rgba(0,0,0,.22);border-radius:6px;padding:4px 8px;margin:2px 0 5px;font-size:13px;color:var(--mute);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cq i{font-style:normal;font-weight:600;color:var(--ink)}
+.cr{display:flex;flex-wrap:wrap;gap:5px}
+.cr:not(:empty){margin-top:5px}
+.rc{display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font:inherit;font-size:13px;font-weight:600}
+.rc.on{border-color:var(--gold);background:rgba(240,180,41,.2)}
+.ca{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px;padding-top:7px;border-top:1px solid var(--line)}
+.ca button{min-width:40px;min-height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink);font:inherit;font-size:19px;padding:0 8px}
+.ca button.rep{font-size:13.5px;font-weight:600;padding:0 12px}
+.ca button.on{border-color:var(--gold);background:rgba(240,180,41,.2)}
+.creply{display:flex;align-items:center;gap:8px;margin-top:10px;background:var(--panel);border:1px solid var(--line);border-inline-start:3px solid var(--gold);border-radius:12px;padding:6px 6px 6px 12px;font-size:13.5px;color:var(--mute)}
+.creply[hidden]{display:none}
+.creply span{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;unicode-bidi:plaintext;text-align:start}
+.creply button{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:var(--ink);font-size:15px}
+.creply+.chatform{margin-top:6px}
+/* chat, modern look: avatars, grouped bubbles, gold bubbles for your own messages, a pill composer */
+.chatbox{position:relative}
+.chatlog{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));border-color:rgba(255,255,255,.07);gap:10px;padding:16px 14px}
+.crow{display:flex;align-items:flex-end;gap:8px;animation:cmin .24s cubic-bezier(.2,.9,.3,1)}
+.crow.me{flex-direction:row-reverse}
+.crow.cont{margin-top:-6px}
+.cav{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 13px Oswald,sans-serif;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.crow.me .cav{display:none}
+.crow.cont .cav{visibility:hidden}
+.crow.cont .cm>b{display:none}
+.crow .cm{max-width:min(76%,520px);background:#1b2a23;border:1px solid rgba(255,255,255,.06);border-radius:18px 18px 18px 6px;padding:8px 12px 7px;box-shadow:0 2px 10px rgba(0,0,0,.22)}
+.crow.me .cm{background:linear-gradient(140deg,#ffd15c,#f0b429);color:#1a0f00;border-color:transparent;border-radius:18px 18px 6px 18px}
+.cm time{font-size:10.5px;margin-top:3px}
+.crow.me .cm time{color:rgba(26,15,0,.62)}
+.crow.me .cq{background:rgba(26,15,0,.12);color:rgba(26,15,0,.78);border-inline-start-color:#1a0f00}
+.crow.me .cq i{color:#1a0f00}
+.crow.me .rc{background:rgba(26,15,0,.14);border-color:rgba(26,15,0,.2);color:#1a0f00}
+.crow.me .rc.on{background:#1a0f00;color:#ffd76a;border-color:#1a0f00}
+.crow.me .ca{border-top-color:rgba(26,15,0,.18)}
+.crow.me .ca button{background:rgba(26,15,0,.14);border-color:rgba(26,15,0,.2);color:#1a0f00}
+.crow.me .ca button.on{background:#1a0f00;border-color:#1a0f00}
+.crow.me .cm.open{box-shadow:0 0 0 2px #fff}
+.ca{flex-wrap:nowrap;gap:5px}
+.ca button{flex:none;min-width:36px;min-height:36px;padding:0 5px;font-size:17px;border-radius:50%}
+.ca button.rep{padding:0 11px;border-radius:999px;white-space:nowrap;font-size:13px}
+.chatform{align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 5px 5px 6px}
+.chatform:focus-within{border-color:rgba(240,180,41,.6)}
+.chatform input{background:none;border:0;padding:8px 12px;outline:none}
+.csend{width:42px;height:42px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center}
+.csend svg{width:20px;height:20px;fill:currentColor}
+.cjump{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);border:0;border-radius:999px;background:var(--gold);color:#1a0f00;font:inherit;font-size:13px;font-weight:700;padding:8px 14px;box-shadow:0 8px 20px rgba(0,0,0,.45)}
+.cjump[hidden]{display:none}
+@keyframes cmin{from{opacity:0;transform:translateY(8px) scale(.98)}}
+@media(prefers-reduced-motion:reduce){.crow{animation:none}}
 .tabbar button.qr{color:var(--ink)}
 .tabbar .qi{width:50px;height:50px;margin-top:-24px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#ffcc4d,#f0b429);color:#1a0f00;box-shadow:0 0 0 5px #0a130f,0 8px 18px rgba(0,0,0,.5)}
 .tabbar button.qr.on .qi{box-shadow:0 0 0 5px #0a130f,0 0 0 7px var(--gold),0 8px 18px rgba(0,0,0,.5)}
@@ -377,8 +442,12 @@ body.locked .auth{display:grid;place-items:center}
   .tcard{padding:12px;border-radius:16px}.tcard h3{font-size:18px}
   .chatpage .wrap{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding-top:10px;padding-bottom:8px}
   .chatpage .bookhead{margin-bottom:8px}
-  .chatlog{flex:1 1 0;min-height:0;height:auto;border-radius:16px;padding:10px}
+  .chatbox{flex:1 1 0;min-height:0;display:flex}
+  .chatlog{flex:1 1 0;min-width:0;min-height:0;height:auto;border-radius:18px;padding:12px 10px}
+  .crow .cm{max-width:80%}
   #chatMsg{min-height:0}
+  .conline{padding:4px 10px;font-size:12.5px}
+  .creply{margin-top:8px}
   .tabbar button{min-height:58px;padding:7px 2px 6px;font-size:11px;min-width:0}
   .page.on{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
   .wrap{padding:0 14px}
@@ -554,9 +623,10 @@ body.locked .auth{display:grid;place-items:center}
 </div></div></section>
 
 <section class="book page chatpage" data-page="chat" id="chat" aria-labelledby="chatH"><div class="wrap">
-  <div class="bookhead"><div><h2 id="chatH">Group chat</h2><p class="sub">Everyone in the game can read and write here. The chat starts empty every day at midnight.</p></div></div>
-  <div class="chatlog" id="chatLog" role="log" aria-live="polite" tabindex="0" aria-label="Messages"></div>
-  <form class="chatform" id="chatForm"><input id="chatIn" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Write a message" aria-label="Message"><button class="btn" type="submit" id="chatGo">Send</button></form>
+  <div class="bookhead chathead"><div><h2 id="chatH">Group chat</h2><p class="sub">Everyone in the game can read and write here. Tap a message to react or reply. The chat starts empty every day at midnight.</p></div><button type="button" class="conline" id="chatOnline" aria-expanded="false" aria-controls="chatWho" hidden></button><div class="cwho" id="chatWho" hidden><b>Online now</b><ul id="chatWhoList"></ul></div></div>
+  <div class="chatbox"><div class="chatlog" id="chatLog" role="log" aria-live="polite" tabindex="0" aria-label="Messages"></div><button type="button" class="cjump" id="chatJump" hidden>New messages ↓</button></div>
+  <div class="creply" id="chatReply" hidden><span id="chatReplyTxt"></span><button type="button" id="chatReplyX" aria-label="Cancel the reply">✕</button></div>
+  <form class="chatform" id="chatForm"><input id="chatIn" dir="auto" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Write a message" aria-label="Message"><button class="btn csend" type="submit" id="chatGo" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.1 15 12 3.4 13.9z"/></svg></button></form>
   <p class="aerr" id="chatMsg" role="status"></p>
 </div></section>
 
@@ -1179,16 +1249,79 @@ function showTab(t){
 }
 document.querySelector(".tabbar").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b)showTab(b.dataset.tab)});
 // ---------- group chat: one room for everyone; the server empties it each day at midnight (Beirut time) ----------
-let chatLast=0,chatDay="",chatUser="",chatTimer=0,chatBusy=false,chatAgain=false;
+// Tap a message to react to it or reply. Messages are fetched every few seconds, and at once when another
+// player's game says "new" over the live connection (see chatLive).
+const REACT={like:"\u{1F44D}",love:"\u2764\uFE0F",laugh:"\u{1F602}",fire:"\u{1F525}"};
+let chatLast=0,chatDay="",chatUser="",chatTimer=0,chatBusy=false,chatAgain=false,chatReply=null,chatOpenId=0,chatPrev=null;
+const chatEls=new Map();   // message id -> its bubble and data
 const chatNote=t=>{$("chatMsg").textContent=t||""};
-function chatClear(){chatLast=0;$("chatLog").innerHTML='<p class="chatnone">No messages yet today. Say hello!</p>'}
+function chatClear(){chatLast=0;chatOpenId=0;chatPrev=null;$("chatJump").hidden=true;chatEls.clear();chatSetReply(null);$("chatLog").innerHTML='<p class="chatnone">No messages yet today. Say hello!</p>'}
+function chatSetReply(m){
+  chatReply=m;$("chatReply").hidden=!m;
+  if(m){$("chatReplyTxt").textContent="Replying to "+m.u+": "+m.t;if(matchMedia("(hover:hover)").matches)$("chatIn").focus()}
+}
+function chatToggle(id){
+  const was=chatEls.get(chatOpenId);
+  if(was){was.el.classList.remove("open");const a=was.el.querySelector(".ca");if(a)a.remove()}
+  if(chatOpenId===id||!chatEls.has(id)){chatOpenId=0;return}
+  chatOpenId=id;const it=chatEls.get(id),bar=document.createElement("div");bar.className="ca";
+  for(const k in REACT){const b=document.createElement("button");b.type="button";b.textContent=REACT[k];b.setAttribute("aria-label",k);if(it.mine===k)b.className="on";
+    b.addEventListener("click",e=>{e.stopPropagation();chatToggle(id);chatReact(id,k)});bar.append(b)}
+  const rep=document.createElement("button");rep.type="button";rep.className="rep";rep.textContent="Reply";
+  rep.addEventListener("click",e=>{e.stopPropagation();chatToggle(id);chatSetReply({id,u:it.m.u,t:it.m.t})});bar.append(rep);
+  it.el.classList.add("open");it.el.append(bar);
+  const log=$("chatLog"),lb=log.getBoundingClientRect(),eb=it.el.getBoundingClientRect();if(eb.bottom>lb.bottom)log.scrollTop+=eb.bottom-lb.bottom+8;
+}
 function chatAdd(m){
   const log=$("chatLog"),none=log.querySelector(".chatnone");if(none)none.remove();
-  const d=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span"),tm=document.createElement("time");
-  d.className="cm"+(m.me?" me":"");b.textContent=m.u;s.textContent=m.t;
+  const d=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span"),tm=document.createElement("time"),cr=document.createElement("div");
+  d.className="cm"+(m.me?" me":"");d.tabIndex=0;d.setAttribute("role","group");b.dir="auto";b.textContent=m.u;
+  s.className="ct";s.dir="auto";s.textContent=m.t;cr.className="cr";
   const at=new Date(m.at);if(!isNaN(at)){tm.dateTime=at.toISOString();tm.textContent=at.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}
-  d.append(b,s,tm);log.append(d);
+  d.append(b);
+  if(m.r&&m.r.u){const qd=document.createElement("span"),qi=document.createElement("i");qd.className="cq";qd.dir="auto";qi.textContent=m.r.u+": ";qd.append(qi,String(m.r.t||""));d.append(qd)}
+  d.append(s,cr,tm);
+  d.addEventListener("click",()=>chatToggle(m.id));
+  d.addEventListener("keydown",e=>{if(e.target===d&&(e.key==="Enter"||e.key===" ")){e.preventDefault();chatToggle(m.id)}});
+  // a row: the sender's round initial, then the bubble. Messages from the same player within 5 minutes sit together under one name
+  const row=document.createElement("div"),av=document.createElement("div"),when=isNaN(at)?0:+at,cont=!!chatPrev&&chatPrev.u===m.u&&when-chatPrev.at<300000;
+  let hue=0;for(const ch of String(m.u))hue=(hue*31+ch.codePointAt(0))%360;
+  row.className="crow"+(m.me?" me":"")+(cont?" cont":"");av.className="cav";av.setAttribute("aria-hidden","true");
+  av.textContent=(String(m.u).trim()[0]||"?").toUpperCase();av.style.background=`hsl(${hue} 55% 40%)`;b.style.color=`hsl(${hue} 75% 74%)`;
+  row.append(av,d);log.append(row);chatPrev={u:m.u,at:when};chatEls.set(m.id,{el:d,m,mine:"",sig:""});
 }
+// the reaction chips under each message, from the full list the server sends with every answer
+function chatReacts(list){
+  const by=new Map();
+  for(const r of list){if(!REACT[r.e]||!chatEls.has(r.id))continue;if(!by.has(r.id))by.set(r.id,[]);by.get(r.id).push(r)}
+  for(const [id,it] of chatEls){
+    const rs=(by.get(id)||[]).sort((a,b)=>b.n-a.n||(a.e<b.e?-1:1)),sig=rs.map(r=>r.e+r.n+(r.me?"*":"")).join(",");
+    it.mine=(rs.find(r=>r.me)||{}).e||"";
+    if(sig===it.sig)continue;it.sig=sig;
+    const row=it.el.querySelector(".cr");row.textContent="";
+    for(const r of rs){const c=document.createElement("button");c.type="button";c.className="rc"+(r.me?" on":"");c.textContent=REACT[r.e]+" "+r.n;
+      c.setAttribute("aria-label",r.e+", "+r.n+(r.me?", yours":""));c.addEventListener("click",e=>{e.stopPropagation();chatReact(id,r.e)});row.append(c)}
+  }
+}
+async function chatReact(id,k){
+  if(!AUTH)return;
+  try{const r=await rpc("s1_chat_react",{p_token:AUTH.token,p_id:id,p_emoji:k});
+    if(r.error==="NO_SESSION"){chatStop();return kicked()}
+    if(r.ok){chatPing();chatPoll()}else if(r.error==="GONE")chatNote("That message is no longer there.");
+  }catch(e){chatNote("That reaction wasn't saved. Check your connection and try again.")}
+}
+// who is online: the chip opens a list of the players who have the chat open right now
+function chatHue(u){let x=0;for(const ch of String(u))x=(x*31+ch.codePointAt(0))%360;return x}
+function chatWho(list,n){const ul=$("chatWhoList");ul.textContent="";
+  list.forEach((u,k)=>{const li=document.createElement("li"),av=document.createElement("i"),nm=document.createElement("span");
+    av.textContent=(String(u).trim()[0]||"?").toUpperCase();av.style.background="hsl("+chatHue(u)+" 55% 40%)";nm.textContent=u;li.append(av,nm);
+    if(u===chatUser){const me=document.createElement("small");me.textContent="you";li.append(me)}
+    ul.append(li)});
+  if(n>list.length){const li=document.createElement("li"),sm=document.createElement("small");sm.textContent="and "+(n-list.length)+" more";li.append(sm);ul.append(li)}}
+function chatWhoShow(on){$("chatWho").hidden=!on;$("chatOnline").setAttribute("aria-expanded",on?"true":"false")}
+$("chatOnline").addEventListener("click",e=>{e.stopPropagation();chatWhoShow($("chatWho").hidden)});
+document.addEventListener("click",e=>{if(!$("chatWho").hidden&&!e.target.closest("#chatWho"))chatWhoShow(false)});
+addEventListener("keydown",e=>{if(e.key==="Escape")chatWhoShow(false)});
 async function chatPoll(){
   if(!AUTH||document.hidden)return;
   if(chatBusy){chatAgain=true;return}
@@ -1200,35 +1333,62 @@ async function chatPoll(){
       if(chatDay&&r.day!==chatDay)chatClear();   // midnight passed: a new day, an empty room
       chatDay=r.day;
       const log=$("chatLog"),stick=log.scrollHeight-log.scrollTop-log.clientHeight<80,list=Array.isArray(r.messages)?r.messages:[];
-      let mine=false;
-      for(const m of list){if(m.id>chatLast){chatAdd(m);chatLast=m.id;if(m.me)mine=true}}
-      if(list.length&&(stick||mine))log.scrollTop=log.scrollHeight;
+      let mine=false,added=false;
+      for(const m of list){if(m.id>chatLast){chatAdd(m);chatLast=m.id;added=true;if(m.me)mine=true}}
+      chatReacts(Array.isArray(r.reacts)?r.reacts:[]);
+      if(stick||mine){log.scrollTop=log.scrollHeight;$("chatJump").hidden=true}else if(added)$("chatJump").hidden=false;
+      const n=+r.online||0,on=$("chatOnline");on.hidden=n<1;on.textContent=n+" online";chatWho(Array.isArray(r.who)?r.who:[],n);if(n<1)chatWhoShow(false);
       if($("chatMsg").dataset.net){chatNote("");delete $("chatMsg").dataset.net}
     }
   }catch(e){chatNote("The chat can't be reached right now. It will keep trying.");$("chatMsg").dataset.net="1"}
   chatBusy=false;
   if(chatAgain){chatAgain=false;chatPoll()}
 }
+// LIVE CONNECTION: every game with the chat open joins one Supabase Realtime channel. After sending a message or a
+// reaction a game says "new" on it, and the others fetch at once instead of waiting for the next timed fetch.
+// Nothing private travels on it, and if it can't connect the chat simply keeps fetching every few seconds.
+let chatWs=null,chatWsRetry=0,chatBeat=0,chatRef=0,chatSoonT=0,chatLiveOn=false;
+const CHAN="realtime:s1-chat";
+function chatSay(topic,event,payload){if(chatWs&&chatWs.readyState===1)chatWs.send(JSON.stringify({topic,event,payload,ref:String(++chatRef)}))}
+function chatPing(){chatSay(CHAN,"broadcast",{type:"broadcast",event:"new",payload:{}})}
+function chatLive(){
+  if(chatWs||!window.WebSocket||!chatTimer)return;
+  let ws;try{ws=new WebSocket(API.url.replace(/^http/,"ws").replace(/\/+$/,"")+"/realtime/v1/websocket?apikey="+encodeURIComponent(API.key)+"&vsn=1.0.0")}catch(e){return}
+  chatWs=ws;
+  ws.onopen=()=>{chatSay(CHAN,"phx_join",{config:{broadcast:{ack:false,self:false},presence:{key:""},postgres_changes:[],private:false}});
+    clearInterval(chatBeat);chatBeat=setInterval(()=>chatSay("phoenix","heartbeat",{}),25000)};
+  ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}
+    if(d.topic===CHAN&&d.event==="phx_reply"&&d.payload&&d.payload.status==="ok")chatLiveOn=true;
+    if(d.topic===CHAN&&d.event==="broadcast"&&d.payload&&d.payload.event==="new"){clearTimeout(chatSoonT);chatSoonT=setTimeout(chatPoll,150)}};
+  const gone=()=>{if(chatWs!==ws)return;chatWs=null;chatLiveOn=false;clearInterval(chatBeat);clearTimeout(chatWsRetry);if(chatTimer)chatWsRetry=setTimeout(chatLive,8000)};
+  ws.onclose=gone;ws.onerror=()=>{try{ws.close()}catch(e){}gone()};
+}
 function chatStart(){
   if(!AUTH)return;
   if(chatUser!==AUTH.username){chatUser=AUTH.username;chatDay="";chatClear()}   // another player logged in on this device
-  clearInterval(chatTimer);chatTimer=setInterval(chatPoll,4000);chatPoll();
+  clearInterval(chatTimer);chatTimer=setInterval(chatPoll,5000);chatPoll();chatLive();
 }
-function chatStop(){clearInterval(chatTimer);chatTimer=0}
+function chatStop(){
+  clearInterval(chatTimer);chatTimer=0;clearInterval(chatBeat);clearTimeout(chatWsRetry);clearTimeout(chatSoonT);
+  const ws=chatWs;chatWs=null;chatLiveOn=false;if(ws){ws.onclose=ws.onerror=ws.onmessage=null;try{ws.close()}catch(e){}}
+}
+$("chatReplyX").addEventListener("click",()=>chatSetReply(null));
+$("chatJump").addEventListener("click",()=>{const l=$("chatLog");l.scrollTop=l.scrollHeight;$("chatJump").hidden=true});
+$("chatLog").addEventListener("scroll",()=>{const l=$("chatLog");if(l.scrollHeight-l.scrollTop-l.clientHeight<80)$("chatJump").hidden=true},{passive:true});
 $("chatForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const inp=$("chatIn"),text=inp.value.replace(/\s+/g," ").trim();
   if(!text||!AUTH||$("chatGo").disabled)return;
   $("chatGo").disabled=true;chatNote("");
   try{
-    const r=await rpc("s1_chat_send",{p_token:AUTH.token,p_text:text});
+    const r=await rpc("s1_chat_send",{p_token:AUTH.token,p_text:text,p_reply:chatReply?chatReply.id:null});
     if(r.error==="NO_SESSION"){chatStop();kicked()}
-    else if(r.ok){inp.value="";await chatPoll()}
+    else if(r.ok){inp.value="";chatSetReply(null);chatPing();await chatPoll()}
     else chatNote(r.error==="SLOW_DOWN"?"You're writing too fast. Wait a moment and send again.":r.error==="TOO_LONG"?"That message is too long. Keep it under 300 characters.":"That message couldn't be sent.");
   }catch(err){chatNote("That message wasn't sent. Check your connection and try again.")}
   $("chatGo").disabled=false;if(matchMedia("(hover:hover)").matches)inp.focus();
 });
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&chatTimer)chatPoll()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&chatTimer){chatPoll();chatLive()}});
 $("setBtn").addEventListener("click",()=>showTab("settings"));
 
 // phones: the booklet opens as one screen with all 66 cards; "Tree view" switches to the group trees.

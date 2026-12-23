@@ -552,6 +552,12 @@ begin
     'ok', true,
     'day', to_char(now() at time zone 'Asia/Beirut', 'YYYY-MM-DD'),
     'online', (select count(*) from s1_chat_seen where seen_at > now() - interval '25 seconds'),
+    'who', coalesce((
+      select json_agg(w.username order by (w.id = v_id) desc, lower(w.username)) from (
+        select a.id, a.username from s1_chat_seen s join s1_accounts a on a.id = s.account_id
+        where s.seen_at > now() - interval '25 seconds'
+        order by s.seen_at desc limit 100
+      ) w), '[]'::json),
     'messages', coalesce((
       select json_agg(m order by m.id) from (
         select c.id, c.username as u, c.body as t, c.created_at as at, (c.account_id = v_id) as me,

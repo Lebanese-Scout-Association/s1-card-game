@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>S1 leaders card collection</title>
-<meta name="claude:search" content="Ace of Leaders: a pack-opening card collecting game. Players open as many packs as they like, each holding one random leader card, and fill a booklet tree, with branches by shoulder-stripe colour, until all 85 cards are collected (Saida 1 leaders, the South District council, the Saida 6 and Saida 5 group councils and the LSA General Commission); legendary and epic cards are hard to find. Dark, polished trading-card look with a gold foil pack, a dramatic shaking, tearing and card flip reveal with sparks and rarity glows, like a sticker album or trading card game.">
+<meta name="claude:search" content="Ace of Leaders: a pack-opening card collecting game. Players open as many packs as they like, each holding one random leader card, and fill a booklet tree, with branches by shoulder-stripe colour, until all 87 cards are collected (Saida 1 leaders, the South District council, the Saida 6 and Saida 5 group councils and the LSA General Commission); legendary and epic cards are hard to find. Dark, polished trading-card look with a gold foil pack, a dramatic shaking, tearing and card flip reveal with sparks and rarity glows, like a sticker album or trading card game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -614,7 +614,7 @@ body.locked .auth{display:grid;place-items:center}
   <div class="info" aria-live="polite">
     <div id="tags"></div>
     <h2 id="title">Your packs are ready</h2>
-    <p id="desc">Tap the pack to open it and reveal your leader. Collect all 86 to complete the booklet.</p>
+    <p id="desc">Tap the pack to open it and reveal your leader. Collect all 87 to complete the booklet.</p>
     <div class="row">
       <button class="btn ghost" id="openBtn">Open pack</button>
       <button class="btn ghost" id="againBtn" hidden>Next pack</button>
@@ -835,7 +835,8 @@ const CARDS=[
  {id:84,name:"Ch. Jenny Shalghanian",role:"Bekaa Commissioner",r:2},
  {id:85,name:"Ch. Elie Haddad",role:"Mount Lebanon Commissioner",r:2},
  // Icons (2026-12-23): leaders who made the association's history, legendary. Same card design as the others, on a golden card with black accents
- {id:86,name:"Ch. Mohamad Ghaddar",role:"The one who started LSA in Saida",r:1}];
+ {id:86,name:"Ch. Mohamad Ghaddar",role:"The one who started LSA in Saida",r:1},
+ {id:87,name:"Ch. Hadi Hamoud",role:"Group Leader 2000 till 2005",r:1}];
 // weight per card = its rarity number, the same rule the database uses: legendary 1, epic 2, rare 3, common 4
 const W={1:1,2:2,3:3,4:4};
 // booklet trees. Saida 1: the group leader (card 33, also in the council tree) at the top, the legendary leader under her, then one branch per unit (by shoulder-stripe colour, rare cards first)
@@ -873,13 +874,13 @@ const TREE5={title:"General Commissionaire",id:67,unit:"General Commissioner",to
  {unit:"Regions",dot:"#29a9e0",ids:[83,84,22,85]},
  {unit:"Music",dot:"#8a5a3b",ids:[82]}]}]};
 // Icons: the leaders who made the association's history, one card each
-const TREE6={title:"Icons",id:86,unit:"Icon",top:1};
+const TREE6={title:"Icons",unit:"Icons",top:1,ids:[86,87]};
 const TREES=[TREE,TREE2,TREE3,TREE4,TREE5,TREE6];
 const RAR={1:["Legendary","leg","t-leg"],2:["Epic","epic","t-epic"],3:["Rare","rare","t-rare"],4:["Common","com","t-com"]};
 const KEY="s1-pack-game-v2";
 const $=i=>document.getElementById(i);
 const src=c=>"cards/"+String(c.id).padStart(2,"0")+".webp";
-// card groups: 1-21 Saida 1, 22-37 South District council, 38-50 Saida 6 group council, 51-66 Saida 5, 67-85 General Commission, 86 Icons
+// card groups: 1-21 Saida 1, 22-37 South District council, 38-50 Saida 6 group council, 51-66 Saida 5, 67-85 General Commission, 86-87 Icons
 const GROUP=c=>c.id<=21?["S1","Saida 1"]:c.id<=37?["SD","South District"]:c.id<=50?["S6","Saida 6"]:c.id<=66?["S5","Saida 5"]:c.id<=85?["GC","General Commission"]:["IC","Icons"];
 const label=c=>c.role?`${c.name}, ${c.role}`:c.name;
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};

@@ -424,6 +424,53 @@ body.locked .auth{display:grid;place-items:center}
 .aswap .link{color:var(--gold);padding:0 4px;font-weight:600}
 .chip.me{padding-right:6px}
 .chip.me .link{padding:0 8px;min-height:30px;font-weight:500;color:var(--mute)}
+/* Draft mode: build a group of 17 leaders, 1 of 5 random cards for each spot */
+.drpage .wrap{max-width:820px}
+.drstats{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 0 10px;background:linear-gradient(var(--bg) 80%,transparent)}
+.drstat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.drstat span{display:block;font-size:13px;color:var(--mute)}
+.drstat b{font:600 28px/1.1 Oswald,sans-serif}
+.drmeter{height:6px;border-radius:9px;background:rgba(255,255,255,.08);margin-top:4px;overflow:hidden}
+.drmeter i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+.drlegend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.drboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.drsec{background:rgba(19,33,27,.85);border:1px solid var(--line);border-radius:18px;padding:10px 10px 12px}
+.drsec.full{grid-column:1/-1}
+.drsec h3{font:600 17px/1.1 Oswald,sans-serif;display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.drsec h3 i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.drslots{display:grid;grid-template-columns:repeat(var(--n),minmax(0,124px));justify-content:center;align-items:start;gap:8px}
+.drslot{display:block;width:100%;padding:0;border:0;background:none;text-align:center;color:inherit}
+.drface{aspect-ratio:5/7;border-radius:10px;display:grid;place-items:center;overflow:hidden}
+.drslot.empty .drface{border:2px dashed rgba(240,180,41,.45);background:rgba(240,180,41,.05);transition:background .2s,border-color .2s}
+.drslot.empty:hover .drface{background:rgba(240,180,41,.12);border-color:var(--gold)}
+.drslot.empty .drface b{font:600 34px/1 Oswald,sans-serif;color:var(--gold)}
+.drface img{width:100%;height:100%;object-fit:cover;display:block}
+.drpos{display:block;font-size:13px;color:var(--mute);margin-top:5px;line-height:1.25}
+.drch{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--cc) 16%,transparent);color:var(--cc)}
+.drch::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--cc)}
+.drslot .drch{background:none;padding:0;gap:5px}.drslot .drch::before{width:7px;height:7px}
+.drc2{--cc:#4fd17a}.drc1{--cc:#ffb020}.drc0{--cc:#ff6b5c}
+.drsheet{position:fixed;inset:0;z-index:40;background:rgba(6,11,9,.97);display:none;flex-direction:column;overflow-y:auto;padding:14px 12px}
+.drsheet.open{display:flex}
+.drsheet-in{margin:auto;width:100%;max-width:880px}
+.drsheet h2{font:600 clamp(24px,6vw,36px)/1.05 Oswald,sans-serif;text-align:center;margin:0}
+.drmates{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 10px;font-size:13px;color:var(--mute)}
+.drmates figure{margin:0;display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 8px 4px 4px}
+.drmates img{width:30px;aspect-ratio:5/7;object-fit:cover;border-radius:4px}
+.droffers{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.droffer{flex:0 0 calc((100% - 16px)/3);background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:5px 5px 8px;text-align:center;color:inherit;transition:transform .2s,border-color .2s}
+@media(min-width:640px){.droffers{gap:12px}.droffer{flex-basis:calc((100% - 48px)/5)}}
+.droffer.sel{border-color:var(--gold);transform:translateY(-6px);box-shadow:0 14px 30px rgba(240,180,41,.22)}
+.droffer .drface{border-radius:8px}
+.droffer .drgrp{display:block;font-size:13px;color:var(--mute);margin-top:6px;line-height:1.25}
+.droffer .drch{padding:2px 8px;margin-top:4px}
+.dracts{display:flex;justify-content:center;gap:10px;padding:10px 16px 0}
+.dracts .btn{min-width:120px}
+.dracts .btn:disabled{opacity:.35;cursor:default;box-shadow:none}
+.drdone{display:none;margin-top:14px;background:linear-gradient(135deg,#2a2208,#13211b 60%);border:1px solid rgba(240,180,41,.5);border-radius:18px;padding:16px;text-align:center}
+.drdone.show{display:block}
+.drdone h3{font:600 32px/1.1 Oswald,sans-serif;color:var(--gold);margin:0}
+.drdone p{margin:6px 0 12px;color:var(--mute)}
 /* phones: an app screen. The header and bottom bar stay put and each page fits between them, so nothing needs scrolling */
 .lbsub,.gridv,.vt{display:none}
 .modal{overflow:auto}
@@ -435,6 +482,8 @@ body.locked .auth{display:grid;place-items:center}
   .chips{flex-wrap:nowrap;gap:6px}.gear{width:34px;height:34px}
   .chatpage.on{display:flex;flex-direction:column}
   .tradepage.page.on{display:block;padding-top:14px}.tradepage>.wrap{display:block}
+  .drpage.page.on{display:block;padding-top:14px;padding-bottom:14px}.drpage>.wrap{display:block}
+  .drpage .bookhead .sub{display:block}
   .tray{top:0;padding:10px}.tslots{gap:6px}
   .bkb{flex-wrap:nowrap}.bkb .btn{padding:8px 12px;white-space:nowrap}
   .tchips{gap:6px}.tchips button{padding:6px 11px;font-size:13px}
@@ -448,7 +497,7 @@ body.locked .auth{display:grid;place-items:center}
   #chatMsg{min-height:0}
   .conline{padding:4px 10px;font-size:12.5px}
   .creply{margin-top:8px}
-  .tabbar button{min-height:58px;padding:7px 2px 6px;font-size:11px;min-width:0}
+  .tabbar button{min-height:58px;padding:7px 0 6px;font-size:10.5px;letter-spacing:-.01em;min-width:0}
   .page.on{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
   .wrap{padding:0 14px}
   header .wrap{flex-wrap:nowrap;gap:10px;min-height:52px}
@@ -656,9 +705,28 @@ body.locked .auth{display:grid;place-items:center}
   </div>
 </div></section>
 
+<section class="book page drpage" data-page="draft" aria-labelledby="drH"><div class="wrap">
+  <div class="bookhead"><div><h2 id="drH">Draft</h2><p class="sub">Tap an empty spot, then choose 1 of 5 random leaders. Fill all 17 spots.</p></div><button class="btn ghost" id="drNew" type="button">New draft</button></div>
+  <div class="drstats">
+    <div class="drstat"><span>Chemistry</span><b id="drChem">0</b><div class="drmeter"><i id="drChemBar"></i></div></div>
+    <div class="drstat"><span>Picked</span><b id="drCount">0/17</b></div>
+  </div>
+  <div class="drlegend"><span class="drch drc2">Perfect: same group</span><span class="drch drc1">Medium: same unit</span><span class="drch drc0">Bad: nothing in common</span></div>
+  <div class="drboard" id="drBoard"></div>
+  <div class="drdone" id="drDone"><h3>Your group is ready</h3><p id="drDoneTxt"></p><button class="btn ghost" id="drAgain" type="button">Draft again</button></div>
+</div></section>
+
+<div class="drsheet" id="drSheet" role="dialog" aria-modal="true" aria-labelledby="drTitle"><div class="drsheet-in">
+  <h2 id="drTitle"></h2>
+  <div class="drmates" id="drMates"></div>
+  <div class="droffers" id="drOffers"></div>
+  <div class="dracts"><button class="btn ghost" type="button" id="drBack">Back</button><button class="btn" type="button" id="drPick" disabled>Pick</button></div>
+</div></div>
+
 <nav class="tabbar" aria-label="Pages">
   <button type="button" data-tab="packs" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M6 8h12M12 12.5v4M10 14.5h4"/></svg>Packs</button>
   <button type="button" data-tab="book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"/></svg>Booklet<i class="tdot" id="tabDot" hidden></i></button>
+  <button type="button" data-tab="draft"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14c2.4.2 3.9 1.9 4.3 4.5"/></svg>Draft</button>
   <button type="button" data-tab="code" class="qr"><span class="qi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18v2M18 18h2v2"/></svg></span>Code</button>
   <button type="button" data-tab="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 10h8M8 13.5h5"/></svg>Chat</button>
   <button type="button" data-tab="board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 3.5M16 6h3a3 3 0 0 1-3 3.5M12 13v4M8.5 20h7M10 17h4"/></svg>Leaderboard</button>
@@ -1260,7 +1328,7 @@ async function startCam(){
   camRaf=requestAnimationFrame(tick);
 }
 // ---- pages: the bottom bar switches between Packs, Booklet, Leaderboard and Settings ----
-const TABS=["packs","book","code","chat","board","settings","trade"];let bookCentred=false;
+const TABS=["packs","book","draft","code","chat","board","settings","trade"];let bookCentred=false;
 function showTab(t){
   if(!TABS.includes(t))t="packs";
   document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.dataset.page===t));
@@ -1274,6 +1342,7 @@ function showTab(t){
   if(t==="board")loadBoard();
   if(t==="chat")chatStart();else chatStop();
   if(t==="trade")tradeStart();else tradeStop();
+  if(t==="draft")drShow();else drClose();
   $("setBtn").classList.toggle("on",t==="settings");
 }
 document.querySelector(".tabbar").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b)showTab(b.dataset.tab)});
@@ -1687,6 +1756,99 @@ document.addEventListener("visibilitychange",async()=>{
     if(r.ok&&!busy){const was=left();apply(r);renderBook();renderBoard();if(was<=0&&left()>0&&!revealed)resetStage();else renderDaily()}
   }catch(e){}
 });
+// ---------- Draft mode: fill 17 spots, each from 5 random cards (all 85 cards, not only the ones you own) ----------
+// Chemistry per leader: Perfect = another leader in the same unit box is from the same group,
+// Medium = the card is a leader of that unit in real life (any group), Bad = nothing in common.
+// The draft is kept on this device, one per player.
+const DRG={S1:"Saida 1",S4:"Saida 4",S5:"Saida 5",S6:"Saida 6",SD:"South District",GC:"General Commission"};
+const DRCH=["Bad","Medium","Perfect"];
+const drGroup=c=>{const m=c.role.match(/Saida (\d)/);return m?"S"+m[1]:GROUP(c)[0]};
+// the units and their 17 spots; fit = the cards whose real role is this spot
+const DRSECS=[
+ {k:"lead",name:"Group leadership",c:"#f0b429",full:1,spots:[
+   {k:"GL",label:"Group Leader",fit:[33,34,35,22,23,67,68]},
+   {k:"AGL",label:"Assistant Group Leader",fit:[16,37,51,24,74,75]}]},
+ {k:"adm",name:"Administration",c:"#9aa5a0",spots:[
+   {k:"ADM",label:"Admin Leader",fit:[17,38,52,25,69]},
+   {k:"AADM",label:"Asst. Admin",fit:[12,15,39,53,54,26,70]}]},
+ {k:"bv",name:"Beavers",c:"#2bb3a8",spots:[
+   {k:"BVL",label:"Beavers Leader",fit:[3,55,29]},
+   {k:"ABV",label:"Asst. Beavers",fit:[20,56,57,76]}]},
+ {k:"cb",name:"Cubs",c:"#ffd400",full:1,spots:[
+   {k:"CBL",label:"Cubs Leader",fit:[18,40,58,30,77]},
+   {k:"ACB1",label:"Asst. Cubs",fit:[2,4,13,41,59,60,61]},
+   {k:"ACB2",label:"Asst. Cubs",fit:[2,4,13,41,59,60,61]}]},
+ {k:"bs",name:"Boy Scouts",c:"#2fa84f",spots:[
+   {k:"BSL",label:"Boy Scout Leader",fit:[1,63,31,78]},
+   {k:"ABS",label:"Asst. Boy Scouts",fit:[14,19,44,45,64,79]}]},
+ {k:"gs",name:"Girl Scouts",c:"#29a9e0",spots:[
+   {k:"GSL",label:"Girl Scout Leader",fit:[10,42,62,31,78]},
+   {k:"AGS",label:"Asst. Girl Scouts",fit:[8,11,43,79]}]},
+ {k:"rv",name:"Rovers",c:"#e2403a",spots:[
+   {k:"RVL",label:"Rover Leader",fit:[21,48,66,32,80]},
+   {k:"ARV",label:"Asst. Rovers",fit:[5,7,49,50,81]}]},
+ {k:"pn",name:"Pioneers",c:"#ff7a1a",spots:[
+   {k:"PNL",label:"Pioneer Leader",fit:[9,65,46,32,80]},
+   {k:"APN",label:"Asst. Pioneers",fit:[6,47,81]}]}];
+const DRSPOTS=DRSECS.flatMap(s=>s.spots.map(p=>({...p,sec:s.k})));
+const drSpot=k=>DRSPOTS.find(p=>p.k===k);
+let DR=null,drKey="",drOpen=null,drSel=null;
+const drKeyNow=()=>"s1-draft:"+(AUTH&&AUTH.username||"");
+const drTaken=()=>new Set(Object.values(DR.team));
+const drShuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const drOffers=()=>{const used=drTaken();return drShuffle(CARDS.map(c=>c.id).filter(id=>!used.has(id))).slice(0,5)};
+const drSameUnit=(id,sec)=>DRSPOTS.some(q=>q.sec===sec&&q.fit.includes(id));
+const drMate=(team,k)=>{const p=drSpot(k),g=drGroup(byId(team[k]));return DRSPOTS.some(q=>q.sec===p.sec&&q.k!==k&&team[q.k]&&drGroup(byId(team[q.k]))===g)};
+const drChemFor=(team,k)=>!team[k]?0:drMate(team,k)?2:drSameUnit(team[k],drSpot(k).sec)?1:0;
+const drPct=t=>Math.round(DRSPOTS.reduce((s,p)=>s+drChemFor(t,p.k),0)/(DRSPOTS.length*2)*100);
+const drChip=n=>`<span class="drch drc${n}">${DRCH[n]}</span>`;
+function drSave(){try{localStorage.setItem(drKey,JSON.stringify(DR))}catch(e){}}
+function drLoad(){drKey=drKeyNow();try{DR=JSON.parse(localStorage.getItem(drKey))}catch(e){DR=null}
+  if(!DR||!DR.team)DR={team:{},offers:{}};if(!DR.offers)DR.offers={};
+  // forget picks that are not in the card list any more
+  for(const k in DR.team)if(!drSpot(k)||!byId(DR.team[k]))delete DR.team[k]}
+function drSlot(p){
+  const id=DR.team[p.k];
+  if(!id)return `<button type="button" class="drslot empty" data-k="${p.k}" aria-label="Pick ${p.label}"><div class="drface"><b>+</b></div><span class="drpos">${p.label}</span></button>`;
+  const c=byId(id);
+  return `<div class="drslot"><div class="drface"><img src="${src(c)}" alt="${esc(label(c))}" loading="lazy" decoding="async"></div>${drChip(drChemFor(DR.team,p.k))}<span class="drpos">${p.label}</span></div>`;
+}
+function drRender(){
+  $("drBoard").innerHTML=DRSECS.map(s=>`<section class="drsec${s.full?" full":""}" style="--c:${s.c}"><h3><i></i>${s.name}</h3><div class="drslots" style="--n:${s.spots.length}">${s.spots.map(drSlot).join("")}</div></section>`).join("");
+  const n=Object.keys(DR.team).length,pct=drPct(DR.team),done=n===DRSPOTS.length;
+  $("drChem").textContent=pct;$("drChemBar").style.width=pct+"%";$("drCount").textContent=n+"/"+DRSPOTS.length;
+  $("drDone").classList.toggle("show",done);
+  if(done){const cnt=[0,0,0];DRSPOTS.forEach(p=>cnt[drChemFor(DR.team,p.k)]++);
+    $("drDoneTxt").textContent=`Chemistry ${pct}/100 · ${cnt[2]} Perfect · ${cnt[1]} Medium · ${cnt[0]} Bad`}
+}
+function drShow(){if(!DR||drKey!==drKeyNow())drLoad();drRender()}
+function drPickSpot(k){
+  if(!DR.offers[k]||DR.offers[k].some(id=>drTaken().has(id)))DR.offers[k]=drOffers();
+  drSave();drOpen=k;drSel=null;
+  const p=drSpot(k),s=DRSECS.find(x=>x.k===p.sec),have=s.spots.filter(q=>DR.team[q.k]);
+  $("drTitle").textContent="Pick your "+p.label;
+  $("drMates").innerHTML=have.length?`In ${s.name}:`+have.map(q=>{const c=byId(DR.team[q.k]);
+    return `<figure><img src="${src(c)}" alt=""><figcaption>${esc(c.name.replace("Ch. ",""))} · ${DRG[drGroup(c)]}</figcaption></figure>`}).join(""):`No one in ${s.name} yet`;
+  drDraw();$("drSheet").classList.add("open");$("drSheet").scrollTop=0;$("drBack").focus();
+}
+function drDraw(){
+  const k=drOpen;
+  $("drOffers").innerHTML=DR.offers[k].map(id=>{const c=byId(id),n=drChemFor({...DR.team,[k]:id},k);
+    return `<button type="button" class="droffer${drSel===id?" sel":""}" data-id="${id}" aria-pressed="${drSel===id}" aria-label="${esc(label(c))}, ${DRG[drGroup(c)]}, ${DRCH[n]} chemistry"><div class="drface"><img src="${src(c)}" alt=""></div><span class="drgrp">${DRG[drGroup(c)]}</span>${drChip(n)}</button>`}).join("");
+  $("drPick").disabled=!drSel;
+}
+function drClose(){$("drSheet").classList.remove("open");drOpen=null;drSel=null}
+function drReset(){DR={team:{},offers:{}};drSave();drRender();document.querySelector(".drpage").scrollTop=0;scrollTo(0,0)}
+$("drBoard").addEventListener("click",e=>{const b=e.target.closest(".drslot.empty");if(b)drPickSpot(b.dataset.k)});
+$("drOffers").addEventListener("click",e=>{const b=e.target.closest(".droffer");if(!b)return;drSel=+b.dataset.id;drDraw()});
+$("drOffers").addEventListener("dblclick",e=>{if(e.target.closest(".droffer")&&drSel)$("drPick").click()});
+$("drPick").addEventListener("click",()=>{if(!drOpen||!drSel)return;DR.team[drOpen]=drSel;delete DR.offers[drOpen];drSave();drClose();drRender()});
+$("drBack").addEventListener("click",drClose);
+$("drSheet").addEventListener("click",e=>{if(e.target.id==="drSheet")drClose()});
+addEventListener("keydown",e=>{if(!drOpen)return;if(e.key==="Escape")drClose();
+  if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const ids=DR.offers[drOpen],i=Math.max(0,ids.indexOf(drSel));drSel=ids[(i+(e.key==="ArrowRight"?1:ids.length-1))%ids.length];drDraw()}
+  if(e.key==="Enter"&&drSel&&document.activeElement&&document.activeElement.id!=="drBack"){e.preventDefault();$("drPick").click()}});
+$("drNew").addEventListener("click",drReset);$("drAgain").addEventListener("click",drReset);
 // odds panel, worked out from the weights so it always matches the card list
 {const tot=CARDS.reduce((a,c)=>a+W[c.r],0),cols={1:"var(--leg)",2:"var(--epic)",3:"var(--rare)",4:"#e9dfd8"};
  $("oddsRows").innerHTML=[1,2,3,4].map(r=>{const n=CARDS.filter(c=>c.r===r).length,each=W[r]/tot*100;

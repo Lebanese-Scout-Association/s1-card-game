@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>S1 leaders card collection</title>
-<meta name="claude:search" content="Ace of Leaders: a pack-opening card collecting game. Players open as many packs as they like, each holding one random leader card, and fill a booklet tree, with branches by shoulder-stripe colour, until all 66 cards are collected (Saida 1 leaders, the South District council and the Saida 6 group council); legendary and epic cards are hard to find. Dark, polished trading-card look with a gold foil pack, a dramatic shaking, tearing and card flip reveal with sparks and rarity glows, like a sticker album or trading card game.">
+<meta name="claude:search" content="Ace of Leaders: a pack-opening card collecting game. Players open as many packs as they like, each holding one random leader card, and fill a booklet tree, with branches by shoulder-stripe colour, until all 85 cards are collected (Saida 1 leaders, the South District council, the Saida 6 and Saida 5 group councils and the LSA General Commission); legendary and epic cards are hard to find. Dark, polished trading-card look with a gold foil pack, a dramatic shaking, tearing and card flip reveal with sparks and rarity glows, like a sticker album or trading card game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -565,7 +565,7 @@ body.locked .auth{display:grid;place-items:center}
   <div class="info" aria-live="polite">
     <div id="tags"></div>
     <h2 id="title">Your packs are ready</h2>
-    <p id="desc">Tap the pack to open it and reveal your leader. Collect all 66 to complete the booklet.</p>
+    <p id="desc">Tap the pack to open it and reveal your leader. Collect all 85 to complete the booklet.</p>
     <div class="row">
       <button class="btn ghost" id="openBtn">Open pack</button>
       <button class="btn ghost" id="againBtn" hidden>Next pack</button>
@@ -743,7 +743,29 @@ const CARDS=[
  {id:63,name:"Ch. Abbas Ayoub",role:"Boy Scout Leader · Saida 5",r:3},
  {id:64,name:"Ch. Jad Hanqir",role:"Assistant Boy Scout Leader · Saida 5",r:4},
  {id:65,name:"Ch. Dunia Merhi",role:"Pioneer Leader · Saida 5",r:3},
- {id:66,name:"Ch. Mohammad Al-Majzoub",role:"Rover Leader · Saida 5",r:3}];
+ {id:66,name:"Ch. Mohammad Al-Majzoub",role:"Rover Leader · Saida 5",r:3},
+ // LSA General Commission council 2026-28 (from the two lebanesescoutassociation posts of 13 Dec 2026).
+ // The South commissioner, Kayed El Miari, is card 22 and sits in this tree too.
+ // General Commissioner and deputy legendary, commissioners epic, assistant commissioners rare.
+ {id:67,name:"Ch. Paulette Al Ashkar",role:"General Commissioner",r:1},
+ {id:68,name:"Ch. Elias Ghorra",role:"Deputy General Commissioner",r:1},
+ {id:69,name:"Ch. Ahmad Younes",role:"Administrative Commissioner",r:2},
+ {id:70,name:"Ch. Sara Nader",role:"Assistant Administrative Commissioner",r:3},
+ {id:71,name:"Ch. Taha Harb",role:"Finance Commissioner",r:2},
+ {id:72,name:"Ch. May Rizk",role:"Public Relations & Media Commissioner",r:2},
+ {id:73,name:"Ch. Leila Mroueh",role:"Assistant Public Relations & Media Commissioner",r:3},
+ {id:74,name:"Ch. Reem Wehbe",role:"Leadership Development Commissioner",r:2},
+ {id:75,name:"Ch. Yara Al Zakka",role:"Assistant Leadership Development Commissioner",r:3},
+ {id:76,name:"Ch. Nour Salem",role:"Assistant Beavers Commissioner",r:3},
+ {id:77,name:"Ch. Mostafa Bsat",role:"Cubs & Brownies Commissioner",r:2},
+ {id:78,name:"Ch. Charbel Chibani",role:"Scouts & Guides Commissioner",r:2},
+ {id:79,name:"Ch. Abdel Hamid Al Mokdah",role:"Assistant Scouts & Guides Commissioner",r:3},
+ {id:80,name:"Ch. Melissa Elias",role:"Rovers & Rangers Commissioner",r:2},
+ {id:81,name:"Ch. Alaa Qablawi",role:"Assistant Rovers & Rangers Commissioner",r:3},
+ {id:82,name:"Ch. Adel Rawas",role:"Music Commissioner",r:2},
+ {id:83,name:"Ch. Karim Hamdan",role:"Beirut Commissioner",r:2},
+ {id:84,name:"Ch. Jenny Shalghanian",role:"Bekaa Commissioner",r:2},
+ {id:85,name:"Ch. Elie Haddad",role:"Mount Lebanon Commissioner",r:2}];
 // weight per card = its rarity number, the same rule the database uses: legendary 1, epic 2, rare 3, common 4
 const W={1:1,2:2,3:3,4:4};
 // booklet trees. Saida 1: the group leader (card 33, also in the council tree) at the top, the legendary leader under her, then one branch per unit (by shoulder-stripe colour, rare cards first)
@@ -773,13 +795,20 @@ const TREE4={title:"Saida 5 group 2026–27",id:34,unit:"Group Leader",top:1,kid
  {unit:"Cubs",dot:"#FFEF00",ids:[58,59,60,61]},
  {unit:"Boy Scouts & Girl Scouts",dot:"#2fa84f",ids:[63,62,64]},
  {unit:"Rovers & Pioneers",dot:"#e0262b",ids:[66,65]}]}]};
-const TREES=[TREE,TREE2,TREE3,TREE4];
+// LSA General Commission: the General Commissioner, her deputy, then the commission, the branches, the regions
+// (the South commissioner is card 22, also at the top of the South District tree) and music
+const TREE5={title:"General Commissionaire",id:67,unit:"General Commissioner",top:1,kids:[{id:68,unit:"Deputy",kids:[
+ {unit:"Commission",dot:"#7b3fb0",ids:[69,70,71,72,73,74,75]},
+ {unit:"Branches",dot:"#2fa84f",ids:[76,77,78,79,80,81]},
+ {unit:"Regions",dot:"#29a9e0",ids:[83,84,22,85]},
+ {unit:"Music",dot:"#8a5a3b",ids:[82]}]}]};
+const TREES=[TREE,TREE2,TREE3,TREE4,TREE5];
 const RAR={1:["Legendary","leg","t-leg"],2:["Epic","epic","t-epic"],3:["Rare","rare","t-rare"],4:["Common","com","t-com"]};
 const KEY="s1-pack-game-v2";
 const $=i=>document.getElementById(i);
 const src=c=>"cards/"+String(c.id).padStart(2,"0")+".webp";
-// card groups: 1-21 Saida 1, 22-37 South District council, 38-50 Saida 6 group council
-const GROUP=c=>c.id<=21?["S1","Saida 1"]:c.id<=37?["SD","South District"]:c.id<=50?["S6","Saida 6"]:["S5","Saida 5"];
+// card groups: 1-21 Saida 1, 22-37 South District council, 38-50 Saida 6 group council, 51-66 Saida 5, 67-85 General Commission
+const GROUP=c=>c.id<=21?["S1","Saida 1"]:c.id<=37?["SD","South District"]:c.id<=50?["S6","Saida 6"]:c.id<=66?["S5","Saida 5"]:["GC","General Commission"];
 const label=c=>c.role?`${c.name}, ${c.role}`:c.name;
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 let S={day:today(),opened:0,owned:{},total:0};
@@ -1391,7 +1420,7 @@ $("chatForm").addEventListener("submit",async e=>{
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&chatTimer){chatPoll();chatLive()}});
 $("setBtn").addEventListener("click",()=>showTab("settings"));
 
-// phones: the booklet opens as one screen with all 66 cards; "Tree view" switches to the group trees.
+// phones: the booklet opens as one screen with all 85 cards; "Tree view" switches to the group trees.
 // fitGrid picks the number of columns that makes every card fit the space without scrolling.
 const BK=document.querySelector('[data-page="book"]');
 function fitGrid(){

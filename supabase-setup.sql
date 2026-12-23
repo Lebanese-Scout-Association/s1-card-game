@@ -105,11 +105,15 @@ end $$;
 insert into public.s1_cards (id, r)
 -- 2026-12-22: Kayed El Miari (22) and Karim El Yaman (23) legendary; the rest of the South District council (24-37)
 -- and Ibrahim Antar (16) epic; unit leaders rare; all assistants common.
-select id, case when id in (22, 23) then 1
-                when id in (16, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 51) then 2
-                when id in (1, 3, 9, 10, 17, 18, 21, 38, 40, 42, 46, 48, 52, 55, 58, 62, 63, 65, 66) then 3
+-- 2026-12-23: the LSA General Commission (67-85): the General Commissioner (67) and her deputy (68) legendary,
+-- the commissioners epic, the assistant commissioners rare.
+select id, case when id in (22, 23, 67, 68) then 1
+                when id in (16, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 51,
+                            69, 71, 72, 74, 77, 78, 80, 82, 83, 84, 85) then 2
+                when id in (1, 3, 9, 10, 17, 18, 21, 38, 40, 42, 46, 48, 52, 55, 58, 62, 63, 65, 66,
+                            70, 73, 75, 76, 79, 81) then 3
                 else 4 end
-from generate_series(1, 66) as id
+from generate_series(1, 85) as id
 on conflict (id) do update set r = excluded.r;
 
 create or replace function public.s1_hash(p text)

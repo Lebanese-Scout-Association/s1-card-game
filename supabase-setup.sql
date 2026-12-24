@@ -119,13 +119,14 @@ insert into public.s1_cards (id, r)
 -- 2026-12-24: Icons: Tamer Ghaddar (91), S1 and SD alumni, icon.
 -- 2026-12-24: Icons: Abdlhaleem Dimassi (92), Saida 1 group leader 2023-2024, icon.
 -- 2026-12-24: Ones to Watch: Ahmad Kayello (93), leader of a perfect pack of 37.
+-- 2026-12-24: Ones to Watch: Adnan Doha (94), won the Green Shield.
 select id, case when id in (86, 87, 88, 91, 92) then 1
                 when id between 67 and 85 then 2
-                when id in (89, 90, 93) then 3
+                when id in (89, 90, 93, 94) then 3
                 when id between 22 and 37 or id in (16, 51) then 4
                 when id in (1, 3, 9, 10, 17, 18, 21, 38, 40, 42, 46, 48, 52, 55, 58, 62, 63, 65, 66) then 5
                 else 6 end
-from generate_series(1, 93) as id
+from generate_series(1, 94) as id
 on conflict (id) do update set r = excluded.r;
 
 create or replace function public.s1_hash(p text)

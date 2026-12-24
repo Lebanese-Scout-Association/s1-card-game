@@ -110,13 +110,14 @@ insert into public.s1_cards (id, r)
 -- 2026-12-23: Icons: Mohamad Ghaddar (86), who started LSA in Saida, legendary.
 -- 2026-12-24: Icons: Hadi Hamoud (87), group leader 2000 till 2005, legendary.
 -- 2026-12-24: Icons: Linor Hariri (88), Cubs Golden Star 2015, legendary.
-select id, case when id in (22, 23, 67, 68, 86, 87, 88) then 1
+-- 2026-12-24: Ones to Watch: Saad Bitar (89), Rovers First Band Leader 2025, legendary.
+select id, case when id in (22, 23, 67, 68, 86, 87, 88, 89) then 1
                 when id in (16, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 51,
                             69, 71, 72, 74, 77, 78, 80, 82, 83, 84, 85) then 2
                 when id in (1, 3, 9, 10, 17, 18, 21, 38, 40, 42, 46, 48, 52, 55, 58, 62, 63, 65, 66,
                             70, 73, 75, 76, 79, 81) then 3
                 else 4 end
-from generate_series(1, 88) as id
+from generate_series(1, 89) as id
 on conflict (id) do update set r = excluded.r;
 
 create or replace function public.s1_hash(p text)

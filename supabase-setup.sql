@@ -30,14 +30,15 @@ create table if not exists public.s1_sessions (
   expires_at timestamptz not null default now() + interval '90 days'
 );
 
--- The cards and their rarity (1 legendary, 2 epic, 3 rare, 4 common). Must match the CARDS list in index.html.
+-- The cards and their rarity, rarest first: 1 icon, 2 legendary, 3 ones to watch, 4 epic, 5 rare, 6 common.
+-- Must match the CARDS list in index.html.
 create table if not exists public.s1_cards (
   id int primary key,
-  r  smallint not null check (r between 1 and 4)
+  r  smallint not null check (r between 1 and 6)
 );
--- Upgrade: databases made before the epic tier only allowed 1-3.
+-- Upgrade: older databases only allowed 1-3, then 1-4 (before the icon and ones-to-watch levels).
 alter table public.s1_cards drop constraint if exists s1_cards_r_check;
-alter table public.s1_cards add constraint s1_cards_r_check check (r between 1 and 4);
+alter table public.s1_cards add constraint s1_cards_r_check check (r between 1 and 6);
 
 -- One-time codes. Each adds packs to the first account that uses it.
 create table if not exists public.s1_codes (
@@ -112,12 +113,15 @@ insert into public.s1_cards (id, r)
 -- 2026-12-24: Icons: Linor Hariri (88), Cubs Golden Star 2015, legendary.
 -- 2026-12-24: Ones to Watch: Saad Bitar (89), Rovers First Band Leader 2025, legendary.
 -- 2026-12-24: Ones to Watch: Salma Merhi (90), Rambler's Badge, legendary.
-select id, case when id in (22, 23, 67, 68, 86, 87, 88, 89, 90) then 1
-                when id in (16, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 51,
-                            69, 71, 72, 74, 77, 78, 80, 82, 83, 84, 85) then 2
-                when id in (1, 3, 9, 10, 17, 18, 21, 38, 40, 42, 46, 48, 52, 55, 58, 62, 63, 65, 66,
-                            70, 73, 75, 76, 79, 81) then 3
-                else 4 end
+-- 2026-12-24 (Ahmad): six rarities. Icon: the Icons (86-88). Legendary: the whole General Commission (67-85).
+-- Ones to Watch: 89-90. Epic: the whole South District council (22-37), Ibrahim Antar (16) and Tala Ayoub (51).
+-- Rare: the unit leaders of Saida 1, 5 and 6. Common: their assistants.
+select id, case when id in (86, 87, 88) then 1
+                when id between 67 and 85 then 2
+                when id in (89, 90) then 3
+                when id between 22 and 37 or id in (16, 51) then 4
+                when id in (1, 3, 9, 10, 17, 18, 21, 38, 40, 42, 46, 48, 52, 55, 58, 62, 63, 65, 66) then 5
+                else 6 end
 from generate_series(1, 90) as id
 on conflict (id) do update set r = excluded.r;
 
@@ -240,7 +244,7 @@ end $$;
 -- ---------------------------------------------------------------- playing
 
 -- Open one pack. The database checks the limit and draws the card, so neither can be faked.
--- Odds per card: legendary 1, epic 2, rare 3, common 4 (the same weights the game shows).
+-- Odds per card: icon 1, legendary 2, ones to watch 3, epic 4, rare 5, common 6 (the same weights the game shows).
 create or replace function public.s1_open(p_token text)
 returns json language plpgsql security definer set search_path = public, extensions as $$
 declare

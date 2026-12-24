@@ -245,7 +245,13 @@ end $$;
 -- ---------------------------------------------------------------- playing
 
 -- Open one pack. The database checks the limit and draws the card, so neither can be faked.
--- Odds per card: icon 1, legendary 2, ones to watch 3, epic 4, rare 5, common 6 (the same weights the game shows).
+-- Odds per card (its weight): icon 1, legendary 2, ones to watch 3, epic 4, rare 6, common 8 (the same weights the game shows).
+-- 2026-12-24: steeper than before (it was the rarity number 1-6), so the booklet takes longer to finish.
+create or replace function public.s1_weight(p_r int)
+returns int language sql immutable as $$
+  select case p_r when 1 then 1 when 2 then 2 when 3 then 3 when 4 then 4 when 5 then 6 else 8 end
+$$;
+
 create or replace function public.s1_open(p_token text)
 returns json language plpgsql security definer set search_path = public, extensions as $$
 declare
@@ -262,8 +268,8 @@ begin
   if v_total >= 100 + a.bonus then
     return (s1_account_json(a) || jsonb_build_object('ok', false, 'error', 'NO_PACKS'))::json;
   end if;
-  -- the smallest key wins, and a card wins in proportion to the number it is divided by: its weight, r
-  select c.id into v_card from s1_cards c order by -ln(1.0 - random()) / c.r limit 1;
+  -- the smallest key wins, and a card wins in proportion to the number it is divided by: its weight
+  select c.id into v_card from s1_cards c order by -ln(1.0 - random()) / s1_weight(c.r) limit 1;
   v_owned := case when jsonb_typeof(a.state -> 'owned') = 'object' then a.state -> 'owned' else '{}'::jsonb end;
   v_owned := v_owned || jsonb_build_object(v_card::text, s1_int(v_owned -> v_card::text) + 1);
   update s1_accounts

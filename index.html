@@ -852,8 +852,9 @@ const CARDS=[
  {id:90,name:"Salma Merhi",role:"Achieved the Rambler's Badge",r:3},
  // Icons (2026-12-24): Tamer Ghaddar, S1 and SD alumni
  {id:91,name:"Ch. Tamer Ghaddar",role:"S1 and SD Alumni",r:1}];
-// weight per card = its rarity number, the same rule the database uses: icon 1, legendary 2, ones to watch 3, epic 4, rare 5, common 6
-const W={1:1,2:2,3:3,4:4,5:5,6:6};
+// weight per card by rarity, the same numbers the database uses (s1_weight): icon 1, legendary 2, ones to watch 3, epic 4, rare 6, common 8
+// (2026-12-24: made steeper so the booklet takes longer to finish; before it was simply the rarity number 1-6)
+const W={1:1,2:2,3:3,4:4,5:6,6:8};
 // booklet trees. Saida 1: the group leader (card 33, also in the council tree) at the top, the legendary leader under her, then one branch per unit (by shoulder-stripe colour, rare cards first)
 const TREE={title:"Saida 1 group",id:33,unit:"Group Leader",top:1,kids:[{id:16,unit:"Legend",kids:[
  {unit:"Boy Scouts & Girl Scouts",dot:"#2fa84f",ids:[1,10,8,11,14,19]},

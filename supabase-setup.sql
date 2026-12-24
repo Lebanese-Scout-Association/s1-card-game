@@ -116,13 +116,14 @@ insert into public.s1_cards (id, r)
 -- 2026-12-24 (Ahmad): six rarities. Icon: the Icons (86-88). Legendary: the whole General Commission (67-85).
 -- Ones to Watch: 89-90. Epic: the whole South District council (22-37), Ibrahim Antar (16) and Tala Ayoub (51).
 -- Rare: the unit leaders of Saida 1, 5 and 6. Common: their assistants.
-select id, case when id in (86, 87, 88) then 1
+-- 2026-12-24: Icons: Tamer Ghaddar (91), S1 and SD alumni, icon.
+select id, case when id in (86, 87, 88, 91) then 1
                 when id between 67 and 85 then 2
                 when id in (89, 90) then 3
                 when id between 22 and 37 or id in (16, 51) then 4
                 when id in (1, 3, 9, 10, 17, 18, 21, 38, 40, 42, 46, 48, 52, 55, 58, 62, 63, 65, 66) then 5
                 else 6 end
-from generate_series(1, 90) as id
+from generate_series(1, 91) as id
 on conflict (id) do update set r = excluded.r;
 
 create or replace function public.s1_hash(p text)

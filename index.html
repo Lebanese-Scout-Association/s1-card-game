@@ -191,6 +191,16 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justif
 .grid{display:grid;grid-template-columns:repeat(var(--cols,2),var(--sw));gap:10px;padding:12px;border-radius:18px;background:rgba(0,0,0,.18);border:1px solid var(--line)}
 .hint{display:none;font-size:14px;color:var(--mute);margin:-8px 0 12px}
 @media(max-width:900px){.hint{display:block}}
+/* booklet badges: display only, worked out in the browser from the booklet (no packs, nothing sent to the server) */
+.badges{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;padding:2px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.badges::-webkit-scrollbar{display:none}
+.bdg{flex:none;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mute);font-size:12.5px;line-height:1.2;white-space:nowrap}
+.bdg i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:11px;font-family:Oswald,Inter,sans-serif;background:rgba(255,255,255,.07);color:var(--mute)}
+.bdg b{display:block;font-weight:600;color:var(--ink);opacity:.8}
+.bdg span{display:block;font-size:11px}
+.bdg.on{border-color:rgba(240,180,41,.55);background:linear-gradient(120deg,rgba(240,180,41,.2),rgba(255,107,44,.12))}
+.bdg.on i{background:var(--gold);color:#1a1206}
+.bdg.on b{opacity:1}.bdg.on span{color:var(--gold)}
 .slot{position:relative;aspect-ratio:5/7;border-radius:5.9%/4.2%;border:0;padding:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 8px,transparent 8px 16px),rgba(255,255,255,.03);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.1);display:grid;place-items:center;text-align:center;color:inherit;overflow:hidden;transition:transform .2s}
 .slot img{width:100%;height:100%;object-fit:cover;display:block}
 .slot.got:hover{transform:translateY(-4px)}
@@ -535,6 +545,7 @@ body.locked .auth{display:grid;place-items:center}
   .gridv .slot.got.icon{box-shadow:0 0 0 2px var(--icon)}.gridv .slot.got.otw{box-shadow:0 0 0 2px var(--otw)}.gridv .slot.got.leg{box-shadow:0 0 0 2px var(--leg)}.gridv .slot.got.epic{box-shadow:0 0 0 2px var(--epic)}.gridv .slot.got.rare{box-shadow:0 0 0 2px var(--rare)}
   .gridv .slot:not(.got).e1 .num{color:rgba(255,226,122,.7)}.gridv .slot:not(.got).e2 .num{color:rgba(255,176,32,.6)}.gridv .slot:not(.got).e3 .num{color:rgba(255,69,69,.6)}.gridv .slot:not(.got).e4 .num{color:rgba(179,107,255,.6)}.gridv .slot:not(.got).e5 .num{color:rgba(76,195,255,.55)}
   .hint{margin:0 0 6px;font-size:12.5px}
+  .badges{margin-bottom:8px;flex:none}
   .pages{flex:1 1 0;min-height:0;overflow:auto;padding:16px 10px;border-radius:16px}
   .foot{margin-top:8px;font-size:12.5px}
   .lbwrap{flex:0 1 auto;min-height:0;overflow:auto;border-radius:16px}
@@ -615,6 +626,7 @@ body.locked .auth{display:grid;place-items:center}
     <div><h2>Your booklet</h2><p class="sub">Every leader has a place in the group tree, under their unit.</p></div><div class="bkb"><button class="btn ghost" id="tradeBtn" type="button">Trade<span class="ndot" id="tradeN" hidden></span></button><button class="btn ghost vt" id="viewBtn" type="button">Tree view</button></div>
     <div class="prog"><div><span id="progTxt"></span><span id="progPct"></span></div><div class="bar"><i id="progBar"></i></div></div>
   </div>
+  <div class="badges" id="badges" role="list" aria-label="Badges"></div>
   <div class="hint" id="hint">Swipe sideways to see the whole tree</div>
   <div class="gridv" id="gridv"></div><div class="pages" id="pages"></div>
   <div class="foot"><span id="stats"></span></div>
@@ -871,6 +883,9 @@ const TREE6={title:"Icons",unit:"Icons",top:1,ids:[86,87,88,91,92]};
 // Ones to Watch: young leaders to keep an eye on
 const TREE7={title:"Ones to Watch",unit:"Ones to Watch",top:1,ids:[89,90,93,94]};
 const TREES=[TREE,TREE2,TREE3,TREE4,TREE5,TREE6,TREE7];
+// Booklet badges (display only): one at each of these numbers of different leaders, and one per completed tree.
+const BADGE_STEPS=[25,50,60,70,80,90];
+const BADGE_TREE={"Saida 1 group":"Saida 1","South District council 2026–27":"South District","Saida 6 group 2026–27":"Saida 6","Saida 5 group 2026–27":"Saida 5","General Commissionaire":"General Commission","Icons":"All Icons","Ones to Watch":"Ones to Watch"};
 const RAR={1:["Icon","icon","t-icon"],2:["Legendary","leg","t-leg"],3:["Ones to Watch","otw","t-otw"],4:["Epic","epic","t-epic"],5:["Rare","rare","t-rare"],6:["Common","com","t-com"]};
 const KEY="s1-pack-game-v2";
 const $=i=>document.getElementById(i);
@@ -929,6 +944,11 @@ function renderBook(fresh){
   const all=t=>[...(t.id?[t.id]:[]),...(t.ids||[]),...(t.kids||[]).flatMap(all)];
   pg.innerHTML=`<div class="trees">`+TREES.map(t=>{const ids=all(t);return `<div class="treeh">${t.title} <em>${ids.filter(i=>S.owned[i]).length}/${ids.length}</em></div><div class="tree"><ul>${li(t)}</ul></div>`}).join(`<hr class="tsep">`)+`</div>`;
   $("gridv").innerHTML=CARDS.map(c=>slot(c.id)).join("");
+  // badges: milestones by number of different leaders, then one per completed tree. Earned ones first.
+  const bdg=[...BADGE_STEPS.map(n=>({ic:n,name:n+" leaders",have:Math.min(got,n),need:n})),
+    ...TREES.map(t=>{const ids=[...new Set(all(t))];return{ic:"★",name:BADGE_TREE[t.title]||t.title,have:ids.filter(i=>S.owned[i]).length,need:ids.length}})];
+  $("badges").innerHTML=bdg.map((b,i)=>({b,i,on:b.have>=b.need})).sort((x,y)=>(y.on-x.on)||(x.i-y.i)).map(({b,on})=>
+    `<div class="bdg${on?" on":""}" role="listitem" aria-label="Badge: ${b.name}, ${on?"earned":b.have+" of "+b.need}"><i aria-hidden="true">${on&&b.ic==="★"?"★":b.ic}</i><div><b>${b.name}</b><span>${on?"Earned":b.have+"/"+b.need}</span></div></div>`).join("");
   if(first)requestAnimationFrame(()=>{pg.scrollLeft=(pg.scrollWidth-pg.clientWidth)/2});
   $("progTxt").textContent=`${got} of ${CARDS.length} collected`;
   $("progBar").style.width=(got/CARDS.length*100)+"%";

@@ -30,41 +30,20 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justif
 .chip i{width:8px;height:8px;border-radius:50%;background:var(--gold)}
 .chip.c2 i{background:var(--orange)}
 /* stage */
-.stage{position:relative;overflow:hidden;padding:52px 0 60px;background:#0b1530}
-/* camp night scene behind the stage: sky, stars, moon, mountains, pine forest, tents, campfire */
-.camp{position:absolute;inset:0;pointer-events:none;overflow:hidden;
- background:radial-gradient(70% 55% at 48% 104%,rgba(255,138,46,.38),rgba(255,110,40,.12) 45%,transparent 75%),radial-gradient(900px 520px at 28% 52%,rgba(240,180,41,.10),transparent 70%),linear-gradient(180deg,#060a1a 0%,#0b1430 38%,#18203d 62%,#2e2230 82%,#3b2416 100%)}
-.stars{position:absolute;left:0;top:0;width:1px;height:1px;border-radius:50%;animation:twinkle 4s ease-in-out infinite alternate}
-.stars.s2{animation-duration:2.6s;animation-delay:-1.3s}
-@keyframes twinkle{from{opacity:.35}to{opacity:1}}
+.stage{position:relative;overflow:hidden;padding:52px 0 60px;background:#eaeaea}
+/* the wall behind the stage (Ahmad, 2026-12-24): the light-grey fleur-de-lis background of the Saida 1 "Meet Our Leaders"
+   post, one exact repeat of its pattern at half size (bg-fleur.webp, 291 x 204). It replaced the camp-night scene. */
+.camp{position:absolute;inset:0;pointer-events:none;overflow:hidden;background:#eaeaea url("bg-fleur.webp") repeat;background-size:291px 204px}
 @media(max-width:820px){.stage{padding-bottom:130px}}
-.moon{position:absolute;left:5%;top:7%;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 38% 38%,#fffbe8,#efe3b8 60%,#d8c88f);box-shadow:0 0 40px 10px rgba(255,244,200,.22),0 0 120px 40px rgba(255,244,200,.08)}
-.moon::before,.moon::after{content:"";position:absolute;border-radius:50%;background:rgba(160,140,90,.25)}
-.moon::before{width:14px;height:14px;left:16px;top:22px}.moon::after{width:9px;height:9px;left:38px;top:38px}
-.land{position:absolute;left:0;right:0;bottom:0;width:100%;height:max(46%,230px);display:block}
-.tent{position:absolute;bottom:10px;width:150px;height:96px}
-.tent.t2{width:120px;height:78px}
-.fire{position:absolute;bottom:12px;left:47%;width:70px;height:90px;transform:translateX(-50%)}
-.fire .glow{position:absolute;left:50%;bottom:-40px;width:420px;height:260px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(255,150,50,.45),rgba(255,110,30,.15) 55%,transparent);animation:glow 1.8s ease-in-out infinite alternate}
-@keyframes glow{from{opacity:.75;transform:translateX(-50%) scale(.95)}to{opacity:1;transform:translateX(-50%) scale(1.05)}}
-.fire .log{position:absolute;bottom:2px;left:50%;width:62px;height:11px;border-radius:6px;background:linear-gradient(180deg,#6b4325,#3a2213);transform-origin:center}
-.fire .log.a{transform:translateX(-50%) rotate(18deg)}.fire .log.b{transform:translateX(-50%) rotate(-18deg)}
-.flame{position:absolute;left:50%;bottom:8px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;transform-origin:50% 100%;filter:blur(.6px);mix-blend-mode:screen}
-.flame.f1{width:38px;height:64px;margin-left:-19px;background:radial-gradient(ellipse at 50% 80%,#fff3b0,#ffb030 40%,#ff5a1f 75%,transparent 80%);animation:flick 0.9s ease-in-out infinite alternate}
-.flame.f2{width:26px;height:46px;margin-left:-22px;background:radial-gradient(ellipse at 50% 80%,#ffe07a,#ff8a25 50%,transparent 78%);animation:flick 0.7s -.3s ease-in-out infinite alternate}
-.flame.f3{width:24px;height:42px;margin-left:-2px;background:radial-gradient(ellipse at 50% 80%,#ffe07a,#ff7a20 50%,transparent 78%);animation:flick 0.8s -.5s ease-in-out infinite alternate}
-@keyframes flick{0%{transform:scale(1,1) skewX(0)}50%{transform:scale(.92,1.12) skewX(4deg)}100%{transform:scale(1.06,.9) skewX(-4deg)}}
-.ember{position:absolute;left:50%;bottom:40px;width:3px;height:3px;border-radius:50%;background:#ffc46a;box-shadow:0 0 6px 2px rgba(255,150,40,.8);opacity:0;animation:rise var(--d,3s) var(--w,0s) linear infinite}
-@keyframes rise{0%{opacity:0;transform:translate(0,0)}10%{opacity:1}100%{opacity:0;transform:translate(var(--x,10px),-190px)}}
-.fly{position:absolute;width:4px;height:4px;border-radius:50%;background:#e8ff8a;box-shadow:0 0 8px 3px rgba(220,255,120,.6);animation:fly var(--d,7s) var(--w,0s) ease-in-out infinite alternate,blink 2.2s var(--w,0s) ease-in-out infinite alternate}
-@keyframes fly{to{transform:translate(var(--x,40px),var(--y,-30px))}}
-@keyframes blink{0%,40%{opacity:.1}100%{opacity:1}}
-@media(prefers-reduced-motion:reduce){.camp *{animation:none!important}}
+/* leader cards floating up the wall at random (made in the script, see floatCards); their own layer keeps them
+   behind the pack, the panel and the reveal colours */
+.floaters{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.floaters img{position:absolute;left:0;top:0;aspect-ratio:5/7;border-radius:7px;box-shadow:0 8px 20px rgba(0,0,0,.18);will-change:transform}
 .stage .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:36px;align-items:center}
 @media(max-width:820px){.stage .wrap{grid-template-columns:minmax(0,1fr)}}
 .arena{height:500px;display:grid;place-items:center;position:relative;perspective:1200px}
 @media(max-width:820px){.arena{height:440px}}
-.arena::after{content:"";position:absolute;bottom:22px;left:50%;width:260px;height:30px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);z-index:0}
+.arena::after{content:"";position:absolute;bottom:22px;left:50%;width:260px;height:30px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.25),transparent);z-index:0}
 .pack{width:250px;height:360px;border-radius:20px;position:relative;z-index:1;border:0;padding:0;color:#1a0f00;overflow:hidden;
  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%) -260px 0/220% 100% no-repeat,linear-gradient(160deg,#ffe28a 0%,#f0b429 35%,#e0861c 70%,#ff6b2c 100%);
  box-shadow:0 30px 60px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.5),inset 0 0 0 8px rgba(255,255,255,.12);transition:transform .35s cubic-bezier(.2,.8,.2,1);animation:shine 4.5s ease-in-out infinite}
@@ -152,7 +131,7 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justif
 .reveal.float{animation:float 3s ease-in-out infinite}
 @keyframes float{0%,100%{translate:0 0}50%{translate:0 -10px}}
 /* info panel */
-.info{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:24px;padding:30px;box-shadow:0 30px 60px rgba(0,0,0,.3)}
+.info{background:linear-gradient(180deg,#15241d,#0e1a15);border:1px solid var(--line);border-radius:24px;padding:30px;box-shadow:0 24px 50px rgba(0,0,0,.22)}
 .kick{color:var(--gold);font-weight:600;font-size:14px;margin:0 0 8px}
 .info h2{font-size:clamp(32px,4.4vw,50px);line-height:1.05;margin:0 0 10px}
 .info p{margin:0 0 22px;max-width:46ch;color:var(--mute)}
@@ -519,9 +498,8 @@ body.locked .auth{display:grid;place-items:center}
   .stage .wrap{flex:1 1 auto;min-height:0;width:100%;display:flex;flex-direction:column;gap:8px}
   .arena{flex:1 1 0;height:auto;min-height:190px}
   .pack,.reveal{zoom:var(--z,1)}
-  .moon{width:44px;height:44px;top:4%}
   .skip{top:8px;bottom:auto}
-  .info{flex:none;padding:12px 14px;border-radius:18px;background:rgba(12,17,34,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .info{flex:none;padding:12px 14px;border-radius:18px;background:linear-gradient(180deg,#15241d,#0e1a15)}
   .info h2{font-size:24px;margin:0 0 4px}
   .info p{font-size:13px;line-height:1.4;margin:0 0 10px;max-width:none}
   .info #desc:empty{display:none}
@@ -531,9 +509,9 @@ body.locked .auth{display:grid;place-items:center}
   .info .more{margin:8px 0 0;font-size:13px}
   .odds{margin-top:10px;padding-top:8px;gap:0}
   .odds .oh,.ob{display:none}
-  #oddsRows{display:flex;justify-content:space-between;gap:8px}
+  #oddsRows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px}   /* six rarities: 3 x 2, so the names don't run into each other */
   .orow{display:block;font-size:12px;line-height:1.3}
-  .orow b{display:block}.orow span{font-size:11px}
+  .orow b{display:block;white-space:nowrap}.orow span{display:block;font-size:11px;text-align:left}
   /* booklet, leaderboard, settings */
   .book.page.on{display:flex;flex-direction:column;padding:16px 0 10px}
   .book>.wrap{flex:1 1 auto;min-height:0;width:100%;display:flex;flex-direction:column}
@@ -599,14 +577,7 @@ body.locked .auth{display:grid;place-items:center}
   <div class="chips" aria-live="polite"><div class="chip daily"><i></i><span id="left"></span></div><div class="chip c2"><i></i><span id="chipGot"></span></div><button class="gear" id="setBtn" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></button></div>
 </div></header>
 
-<section class="stage page on" data-page="packs" id="stage"><div class="camp" id="camp" aria-hidden="true">
-  <div class="stars" id="stars1"></div><div class="stars s2" id="stars2"></div><div class="moon"></div>
-  <svg class="land" id="land" viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice"></svg>
-  <svg class="tent" style="left:6%" viewBox="0 0 150 96"><path d="M75 4 L146 94 H4 Z" fill="#1f3326"/><path d="M75 4 L146 94 H110 Z" fill="#2c4733"/><path d="M75 30 L95 94 H55 Z" fill="#ff9a3c" opacity=".75"/><path d="M75 30 L88 94 H62 Z" fill="#ffd27a" opacity=".55"/><path d="M75 4 V0 M70 0 H80" stroke="#7a5a2c" stroke-width="3"/></svg>
-  <svg class="tent t2" style="left:55%" viewBox="0 0 150 96"><path d="M75 4 L146 94 H4 Z" fill="#26301f"/><path d="M75 4 L4 94 H40 Z" fill="#3a4a2c"/><path d="M75 34 L92 94 H58 Z" fill="#141c14"/></svg>
-  <div class="fire"><div class="glow"></div><div class="log a"></div><div class="log b"></div><div class="flame f1"></div><div class="flame f2"></div><div class="flame f3"></div><div id="embers"></div></div>
-  <div id="flies"></div>
-</div><div class="rbg c"></div><div class="rbg r"></div><div class="rbg e"></div><div class="rbg o"></div><div class="rbg l"></div><div class="dimmer"></div><canvas id="fx"></canvas><div class="flash" id="flash"></div><div class="slam" id="slam" aria-hidden="true"></div><div class="skip" aria-hidden="true">Tap anywhere to skip</div><div class="wrap">
+<section class="stage page on" data-page="packs" id="stage"><div class="camp" id="camp" aria-hidden="true"></div><div class="rbg c"></div><div class="rbg r"></div><div class="rbg e"></div><div class="rbg o"></div><div class="rbg l"></div><div class="dimmer"></div><canvas id="fx"></canvas><div class="flash" id="flash"></div><div class="slam" id="slam" aria-hidden="true"></div><div class="skip" aria-hidden="true">Tap anywhere to skip</div><div class="wrap">
   <div class="arena">
     <div class="pillar" id="pillar"></div><div class="burst" id="burst"></div>
     <button class="pack" id="pack" aria-label="Open the pack">
@@ -1081,35 +1052,30 @@ function celebrate(r){
     if(r===1)[4700,5500].forEach(ms=>rainTimers.push(setTimeout(()=>{confetti(110,r,"left");confetti(110,r,"right")},ms)))}
 }
 // background: 0 = normal, otherwise the rarity number (1 icon … 6 common)
-// ---------- camp night scene: built once at load, with a fixed seed so it looks the same every visit ----------
-(function buildCamp(){
-  let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
-  // pine tree: three stacked tiers and a short trunk
-  const pine=(x,b,h,w)=>{const T=[[.36,.34],[.66,.66],[.93,1]],R=[[x,b-h]];
-    T.forEach(([t,f],i)=>{const y=b-h+h*t,hw=w/2*f;R.push([x+hw,y]);if(i<2)R.push([x+hw*.32,y-h*.03])});
-    R.push([x+w*.07,b-h*.05],[x+w*.07,b]);
-    const L=R.slice(1).reverse().map(([px,py])=>[2*x-px,py]);
-    return "M"+R.concat(L).map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join("L")+"Z"};
-  // far mountains
-  let m="M0,400 L0,250";for(let x=0;x<=1600;x+=40)m+=` L${x},${(175+rnd()*80+Math.sin(x/170)*30).toFixed(0)}`;m+=" L1600,400Z";
-  // back forest: a full row of small pines
-  let back="";for(let x=-10;x<1620;x+=16+rnd()*16)back+=pine(x,372,70+rnd()*70,34+rnd()*18);
-  // front forest: big pines only at the sides, leaving the middle open for the camp
-  let front="";for(let x=-30;x<1630;x+=30+rnd()*34){const c=x/1600;if(c>.17&&c<.86&&rnd()<.92)continue;front+=pine(x,402,150+rnd()*130,60+rnd()*36)}
-  $("land").innerHTML=`<path d="${m}" fill="#141d36"/><path d="M0,400 L0,300 Q300,250 650,290 T1300,280 T1600,290 L1600,400Z" fill="#0f1a24"/>`+
-    `<path d="${back}" fill="#0b1619"/><path d="M0,400 L0,362 Q400,340 800,356 T1600,352 L1600,400Z" fill="#081110"/><path d="${front}" fill="#050b0a"/>`;
-  // stars: two layers twinkling out of step, only in the upper sky
-  const st=(n,big)=>{const a=[];for(let i=0;i<n;i++){const op=(.4+rnd()*.6).toFixed(2);a.push(`${(rnd()*100).toFixed(2)}vw ${(rnd()*330).toFixed(0)}px ${big&&rnd()<.3?"1px":"0"} rgba(255,250,230,${op})`)}return a.join(",")};
-  $("stars1").style.boxShadow=st(110,1);$("stars2").style.boxShadow=st(70,0);
-  $("stars1").style.background=$("stars2").style.background="transparent";
-  $("stars1").style.width=$("stars2").style.width="2px";$("stars1").style.height=$("stars2").style.height="2px";
-  // embers rising from the fire
-  let e="";for(let i=0;i<12;i++)e+=`<i class="ember" style="--d:${(2.2+rnd()*2.4).toFixed(1)}s;--w:${(-rnd()*4).toFixed(1)}s;--x:${(rnd()*80-40).toFixed(0)}px;margin-left:${(rnd()*24-12).toFixed(0)}px"></i>`;
-  $("embers").innerHTML=e;
-  // fireflies drifting near the trees
-  let f="";for(let i=0;i<14;i++){const left=rnd()<.5?rnd()*18:82+rnd()*16;
-    f+=`<i class="fly" style="left:${left.toFixed(1)}%;bottom:${(30+rnd()*170).toFixed(0)}px;--d:${(5+rnd()*6).toFixed(1)}s;--w:${(-rnd()*6).toFixed(1)}s;--x:${(rnd()*90-45).toFixed(0)}px;--y:${(rnd()*70-35).toFixed(0)}px"></i>`}
-  $("flies").innerHTML=f;
+// ---------- floating cards: leader cards drifting up the wall behind the stage, at random (Ahmad, 2026-12-24) ----------
+// Each card rises from below the stage to above it, swaying and turning slowly, then comes back as another random leader.
+// Near cards are bigger, clearer and faster; far ones small, faint and a little blurred. Never the same leader twice at
+// once. 13 on a computer, 7 on a phone; standing still if the device asks for reduced motion.
+(function floatCards(){
+  const lay=document.createElement("div");lay.className="floaters";lay.setAttribute("aria-hidden","true");$("camp").after(lay);
+  const small=innerWidth<820,N=small?7:13,still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const shown=new Set(),rnd=(a,b)=>a+Math.random()*(b-a);
+  const pick=()=>{let c;for(let k=0;k<30;k++){c=CARDS[Math.floor(Math.random()*CARDS.length)];if(!shown.has(c.id))break}return c};
+  function fly(img,first){
+    if(img.dataset.id)shown.delete(+img.dataset.id);
+    const c=pick();shown.add(c.id);img.dataset.id=c.id;img.src=src(c);
+    const W=lay.clientWidth,H=lay.clientHeight,depth=Math.random();           // 0 = far away, 1 = close
+    const w=Math.round(small?rnd(44,50)+depth*34:rnd(60,68)+depth*62),h=w*1.4;
+    img.style.width=w+"px";img.style.opacity=(0.4+depth*0.5).toFixed(2);img.style.filter=depth<0.3?"blur(1.2px)":"none";img.style.zIndex=Math.round(depth*10);
+    const x0=rnd(-w*0.3,W-w*0.7),xm=x0+rnd(-90,90),x1=x0+rnd(-160,160),r0=rnd(-28,28),rm=r0+rnd(-25,25),r1=r0+rnd(-45,45);
+    if(still){img.style.transform=`translate(${x0}px,${rnd(0,H-h)}px) rotate(${r0}deg)`;return}
+    const dur=(rnd(20,26)+(1-depth)*24)*1000;
+    const a=img.animate([{transform:`translate(${x0}px,${H+30}px) rotate(${r0}deg)`},
+      {transform:`translate(${xm}px,${H/2-h/2}px) rotate(${rm}deg)`},
+      {transform:`translate(${x1}px,${-h-30}px) rotate(${r1}deg)`}],{duration:dur,easing:"linear"});
+    if(first)a.currentTime=Math.random()*dur;    // at load they are already spread over the wall
+    a.onfinish=()=>fly(img,false)}
+  for(let i=0;i<N;i++){const img=new Image();img.alt="";img.decoding="async";lay.appendChild(img);fly(img,true)}
 })();
 function setBg(r){const st=$("stage");st.classList.remove("bg-1","bg-2","bg-3","bg-4","bg-5","bg-6");if(r)st.classList.add("bg-"+r)}
 const anim=(el,k,o)=>{const a=el.animate(k,Object.assign({fill:"forwards"},o));if(skipping)a.finish();return a.finished};

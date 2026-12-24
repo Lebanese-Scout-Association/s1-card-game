@@ -647,11 +647,663 @@ begin
   return json_build_object('ok', true);
 end $$;
 
+-- ---------------------------------------------------------------- trading
+
+-- Offers between players: one card for one card, both of the same rarity.
+-- An offer waits 7 days at most. Cards only move when the other player accepts.
+create table if not exists public.s1_trades (
+  id         bigint generated always as identity primary key,
+  from_id    uuid not null references public.s1_accounts(id) on delete cascade,
+  to_id      uuid not null references public.s1_accounts(id) on delete cascade,
+  give_card  int  not null,                   -- what the player who made the offer gives
+  get_card   int  not null,                   -- what they want back
+  status     text not null default 'pending' check (status in ('pending', 'accepted', 'declined', 'cancelled')),
+  created_at timestamptz not null default now(),
+  decided_at timestamptz,
+  check (from_id <> to_id and give_card <> get_card)
+);
+create index if not exists s1_trades_from on public.s1_trades (from_id, status);
+create index if not exists s1_trades_to   on public.s1_trades (to_id, status);
+create unique index if not exists s1_trades_one_pending
+  on public.s1_trades (from_id, to_id, give_card, get_card) where status = 'pending';
+alter table public.s1_trades enable row level security;
+revoke all on public.s1_trades from anon, authenticated;
+
+-- How many copies of a card a booklet holds.
+create or replace function public.s1_copies(p_state jsonb, p_card int)
+returns int language sql immutable set search_path = public as $$
+  select s1_int(p_state -> 'owned' -> p_card::text);
+$$;
+
+-- A booklet with p_n copies of a card added (or taken away, when negative). A card with no copies left is removed.
+create or replace function public.s1_move(p_state jsonb, p_card int, p_n int)
+returns jsonb language sql immutable set search_path = public as $$
+  select jsonb_build_object(
+    'total', s1_int(p_state -> 'total'),
+    'owned', case when s1_copies(p_state, p_card) + p_n > 0
+                  then o.owned || jsonb_build_object(p_card::text, s1_copies(p_state, p_card) + p_n)
+                  else o.owned - p_card::text end)
+  from (select case when jsonb_typeof(p_state -> 'owned') = 'object'
+                    then p_state -> 'owned' else '{}'::jsonb end as owned) o;
+$$;
+
+-- Trade up: 5 cards of one rarity become 1 random card of the next rarity up.
+-- p_cards lists the 5 card numbers; a number may be repeated when the player has several copies.
+create or replace function public.s1_trade_up(p_token text, p_cards int[])
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare
+  a      s1_accounts%rowtype;
+  v_r    int;
+  v_card int;
+  v_new  int;
+  v_st   jsonb;
+begin
+  select * into a from s1_accounts where id = s1_account_by_token(p_token) for update;
+  if not found then
+    return json_build_object('ok', false, 'error', 'NO_SESSION');
+  end if;
+  if coalesce(cardinality(p_cards), 0) <> 5
+     or (select count(*) from unnest(p_cards) x join s1_cards c on c.id = x) <> 5 then
+    return json_build_object('ok', false, 'error', 'BAD_CARDS');
+  end if;
+  if (select count(distinct c.r) from s1_cards c where c.id = any (p_cards)) <> 1 then
+    return json_build_object('ok', false, 'error', 'NOT_SAME_RARITY');
+  end if;
+  select c.r into v_r from s1_cards c where c.id = p_cards[1];
+  if v_r <= 1 then
+    return json_build_object('ok', false, 'error', 'TOP_RARITY');
+  end if;
+  v_st := a.state;
+  foreach v_card in array p_cards loop
+    if s1_copies(v_st, v_card) < 1 then
+      return (s1_account_json(a) || jsonb_build_object('ok', false, 'error', 'NOT_OWNED'))::json;
+    end if;
+    v_st := s1_move(v_st, v_card, -1);
+  end loop;
+  select c.id into v_new from s1_cards c where c.r = v_r - 1 order by random() limit 1;
+  if v_new is null then
+    return json_build_object('ok', false, 'error', 'TOP_RARITY');
+  end if;
+  update s1_accounts set state = s1_move(v_st, v_new, 1), updated_at = now()
+  where id = a.id returning * into a;
+  return (s1_account_json(a) || jsonb_build_object('card', v_new))::json;
+end $$;
+
+-- A player's waiting offers (both ways) and their last few answers, seen from their side:
+-- "give" is the card they would hand over, "get" the card they would receive.
+create or replace function public.s1_trade_list(p_token text)
+returns json language plpgsql stable security definer set search_path = public, extensions as $$
+declare
+  a s1_accounts%rowtype;
+begin
+  select * into a from s1_accounts where id = s1_account_by_token(p_token);
+  if not found then
+    return json_build_object('ok', false, 'error', 'NO_SESSION');
+  end if;
+  return (s1_account_json(a) || jsonb_build_object('trades', coalesce((
+    select jsonb_agg(jsonb_build_object(
+             'id', t.id, 'dir', case when t.to_id = a.id then 'in' else 'out' end, 'who', o.username,
+             'give', case when t.to_id = a.id then t.get_card else t.give_card end,
+             'get',  case when t.to_id = a.id then t.give_card else t.get_card end,
+             'status', t.status, 'at', coalesce(t.decided_at, t.created_at),
+             'ready', s1_copies(f.state, t.give_card) > 0 and s1_copies(g.state, t.get_card) > 0)
+           order by t.status = 'pending' desc, coalesce(t.decided_at, t.created_at) desc)
+    from (
+      (select * from s1_trades
+       where (from_id = a.id or to_id = a.id) and status = 'pending' and created_at > now() - interval '7 days'
+       order by created_at desc limit 60)
+      union all
+      (select * from s1_trades
+       where (from_id = a.id or to_id = a.id) and status in ('accepted', 'declined')
+         and decided_at > now() - interval '7 days'
+       order by decided_at desc limit 8)
+    ) t
+    join s1_accounts f on f.id = t.from_id
+    join s1_accounts g on g.id = t.to_id
+    join s1_accounts o on o.id = case when t.to_id = a.id then t.from_id else t.to_id end), '[]'::jsonb)))::json;
+end $$;
+
+-- Offer a trade to another player. Up to 10 offers can wait at the same time.
+create or replace function public.s1_trade_offer(p_token text, p_username text, p_give int, p_get int)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare
+  a s1_accounts%rowtype;
+  b s1_accounts%rowtype;
+begin
+  select * into a from s1_accounts where id = s1_account_by_token(p_token) for no key update;
+  if not found then
+    return json_build_object('ok', false, 'error', 'NO_SESSION');
+  end if;
+  select * into b from s1_accounts where username_key = lower(btrim(coalesce(p_username, '')));
+  if not found or b.id = a.id then
+    return json_build_object('ok', false, 'error', 'NO_PLAYER');
+  end if;
+  if p_give is null or p_get is null or p_give = p_get
+     or (select count(*) from s1_cards where id in (p_give, p_get)) <> 2 then
+    return json_build_object('ok', false, 'error', 'BAD_CARDS');
+  end if;
+  if (select count(distinct r) from s1_cards where id in (p_give, p_get)) <> 1 then
+    return json_build_object('ok', false, 'error', 'NOT_SAME_RARITY');
+  end if;
+  if s1_copies(a.state, p_give) < 1 then
+    return json_build_object('ok', false, 'error', 'NOT_OWNED');
+  end if;
+  if s1_copies(b.state, p_get) < 1 then
+    return json_build_object('ok', false, 'error', 'THEY_DONT_HAVE');
+  end if;
+  -- old offers and old answers are thrown away here
+  delete from s1_trades where id in (select id from s1_trades
+    where coalesce(decided_at, created_at) < now() - interval '7 days' for update skip locked);
+  if (select count(*) from s1_trades where from_id = a.id and status = 'pending') >= 10 then
+    return json_build_object('ok', false, 'error', 'TOO_MANY');
+  end if;
+  insert into s1_trades (from_id, to_id, give_card, get_card) values (a.id, b.id, p_give, p_get)
+  on conflict do nothing;
+  if not found then
+    return json_build_object('ok', false, 'error', 'ALREADY_SENT');
+  end if;
+  return json_build_object('ok', true);
+end $$;
+
+-- Accept or decline an offer you received. Accepting swaps the two cards in one step, or not at all.
+create or replace function public.s1_trade_answer(p_token text, p_trade bigint, p_accept boolean)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare
+  v_me uuid := s1_account_by_token(p_token);
+  t    s1_trades%rowtype;
+  a    s1_accounts%rowtype;   -- made the offer
+  b    s1_accounts%rowtype;   -- answers it
+begin
+  if v_me is null then
+    return json_build_object('ok', false, 'error', 'NO_SESSION');
+  end if;
+  select * into t from s1_trades where id = p_trade and to_id = v_me;
+  if not found then
+    return json_build_object('ok', false, 'error', 'NO_TRADE');
+  end if;
+  -- lock both booklets, always in the same order, then look at the offer again
+  perform 1 from s1_accounts where id in (t.from_id, t.to_id) order by id for no key update;
+  select * into t from s1_trades
+  where id = p_trade and to_id = v_me and status = 'pending' and created_at > now() - interval '7 days' for update;
+  if not found then
+    return json_build_object('ok', false, 'error', 'NO_TRADE');
+  end if;
+  select * into a from s1_accounts where id = t.from_id;
+  select * into b from s1_accounts where id = t.to_id;
+  if not coalesce(p_accept, false) then
+    update s1_trades set status = 'declined', decided_at = now() where id = t.id;
+    return s1_account_json(b)::json;
+  end if;
+  if s1_copies(b.state, t.get_card) < 1 then
+    return json_build_object('ok', false, 'error', 'NOT_OWNED');
+  end if;
+  if s1_copies(a.state, t.give_card) < 1 then
+    return json_build_object('ok', false, 'error', 'THEY_DONT_HAVE');
+  end if;
+  if (select count(distinct r) from s1_cards where id in (t.give_card, t.get_card)) <> 1 then
+    return json_build_object('ok', false, 'error', 'NOT_SAME_RARITY');
+  end if;
+  update s1_accounts set state = s1_move(s1_move(a.state, t.give_card, -1), t.get_card, 1), updated_at = now()
+  where id = a.id;
+  update s1_accounts set state = s1_move(s1_move(b.state, t.get_card, -1), t.give_card, 1), updated_at = now()
+  where id = b.id returning * into b;
+  update s1_trades set status = 'accepted', decided_at = now() where id = t.id;
+  return (s1_account_json(b) || jsonb_build_object('card', t.give_card))::json;
+end $$;
+
+-- Take back an offer you made.
+create or replace function public.s1_trade_cancel(p_token text, p_trade bigint)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare
+  v_me uuid := s1_account_by_token(p_token);
+begin
+  if v_me is null then
+    return json_build_object('ok', false, 'error', 'NO_SESSION');
+  end if;
+  update s1_trades set status = 'cancelled', decided_at = now()
+  where id = p_trade and from_id = v_me and status = 'pending';
+  if not found then
+    return json_build_object('ok', false, 'error', 'NO_TRADE');
+  end if;
+  return json_build_object('ok', true);
+end $$;
+
+-- ---------------------------------------------------------------- Guess the Leader (1 against 1)
+
+-- One row per game. a made the room, b joined it.
+-- waiting: one player, looking for another. picking: both are choosing their secret card. playing. over. cancelled.
+-- The secret cards (a_card, b_card) are only sent to their owner until the game is over: see s1_gl_json.
+create table if not exists public.s1_gl_rooms (
+  id         bigint generated always as identity primary key,
+  code       text not null unique,                  -- what a friend types to join
+  private    boolean not null default false,        -- false: anyone looking for a quick match may be put in it
+  a_id       uuid not null references public.s1_accounts(id) on delete cascade,
+  b_id       uuid references public.s1_accounts(id) on delete cascade,
+  status     text not null default 'waiting' check (status in ('waiting', 'picking', 'playing', 'over', 'cancelled')),
+  a_card     int,
+  b_card     int,
+  turn       uuid,                                  -- whose turn it is to ask or guess
+  phase      text not null default 'ask' check (phase in ('ask', 'answer')),   -- answer: the other player must answer first
+  deadline   timestamptz,
+  a_miss     int not null default 0,                -- turns missed because the time ran out
+  b_miss     int not null default 0,
+  a_seen     timestamptz not null default now(),    -- last sign of life
+  b_seen     timestamptz not null default now(),
+  a_back     timestamptz not null default now(),    -- when they last came back after being away
+  b_back     timestamptz not null default now(),
+  winner     uuid,
+  reason     text,                                  -- guess, wrong, left, away, timeout; for cancelled: left, no_pick, expired
+  guess_card int,
+  next_id    bigint references public.s1_gl_rooms(id) on delete set null,      -- the rematch
+  created_at timestamptz not null default now(),
+  ended_at   timestamptz,
+  check (a_id <> b_id)
+);
+create index if not exists s1_gl_rooms_a on public.s1_gl_rooms (a_id, status);
+create index if not exists s1_gl_rooms_b on public.s1_gl_rooms (b_id, status);
+
+-- The questions of a game. answer: 1 yes, 0 no, 2 I don't know, 3 not answered in time.
+-- body is null when a player let their turn pass.
+create table if not exists public.s1_gl_msgs (
+  id         bigint generated always as identity primary key,
+  room_id    bigint not null references public.s1_gl_rooms(id) on delete cascade,
+  account_id uuid   not null references public.s1_accounts(id) on delete cascade,
+  body       text check (char_length(body) between 1 and 200),
+  answer     smallint check (answer between 0 and 3),
+  created_at timestamptz not null default now()
+);
+create index if not exists s1_gl_msgs_room on public.s1_gl_msgs (room_id, id);
+
+create table if not exists public.s1_gl_stats (
+  account_id uuid primary key references public.s1_accounts(id) on delete cascade,
+  wins       int not null default 0,
+  losses     int not null default 0
+);
+
+alter table public.s1_gl_rooms enable row level security;
+alter table public.s1_gl_msgs  enable row level security;
+alter table public.s1_gl_stats enable row level security;
+revoke all on public.s1_gl_rooms, public.s1_gl_msgs, public.s1_gl_stats from anon, authenticated;
+
+-- Seconds allowed for each step, how many missed turns lose the game, and how long a player may be away.
+create or replace function public.s1_gl_rule(p text)
+returns int language sql immutable as $$
+  select case p when 'pick' then 120 when 'ask' then 90 when 'answer' then 60 when 'misses' then 3 when 'away' then 90 end;
+$$;
+
+-- End a game and count it as a win and a loss. There are no rewards.
+-- A game someone left before 2 questions were asked is not counted, unless it ended with a guess.
+create or replace function public.s1_gl_finish(p_room bigint, p_winner uuid, p_reason text)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  r s1_gl_rooms%rowtype;
+begin
+  select * into r from s1_gl_rooms where id = p_room;
+  if p_reason in ('guess', 'wrong')
+     or (select count(*) from s1_gl_msgs where room_id = r.id and body is not null) >= 2 then
+    insert into s1_gl_stats as s (account_id, wins, losses)
+    select x.id, (x.id = p_winner)::int, (x.id <> p_winner)::int
+    from (values (r.a_id), (r.b_id)) x(id) order by x.id
+    on conflict (account_id) do update
+      set wins = s.wins + excluded.wins, losses = s.losses + excluded.losses;
+  end if;
+  update s1_gl_rooms
+  set status = 'over', winner = p_winner, reason = p_reason, ended_at = now(), deadline = null
+  where id = r.id;
+end $$;
+
+-- Lock a game the player is in, note that they are here, and apply everything the clock has decided meanwhile.
+-- There is no background job: whichever player's game asks next moves the clock on.
+create or replace function public.s1_gl_enter(p_me uuid, p_room bigint)
+returns public.s1_gl_rooms language plpgsql security definer set search_path = public as $$
+declare
+  r       s1_gl_rooms%rowtype;
+  v_other uuid;
+begin
+  select * into r from s1_gl_rooms where id = p_room and p_me in (a_id, b_id) for update;
+  if not found then
+    return null;
+  end if;
+  if r.status in ('over', 'cancelled') then
+    return r;
+  end if;
+  if p_me = r.a_id then
+    update s1_gl_rooms set a_back = case when a_seen < now() - interval '25 seconds' then now() else a_back end, a_seen = now()
+    where id = r.id returning * into r;
+  else
+    update s1_gl_rooms set b_back = case when b_seen < now() - interval '25 seconds' then now() else b_back end, b_seen = now()
+    where id = r.id returning * into r;
+  end if;
+
+  if r.status = 'picking' and r.deadline < now() - interval '2 seconds' then
+    update s1_gl_rooms set status = 'cancelled', reason = 'no_pick', ended_at = now() where id = r.id;
+  elsif r.status = 'playing' then
+    v_other := case when p_me = r.a_id then r.b_id else r.a_id end;
+    -- the other player has been gone too long, counted from when this one was here to see it
+    if greatest(case when p_me = r.a_id then r.b_seen else r.a_seen end,
+                case when p_me = r.a_id then r.a_back else r.b_back end)
+       < now() - make_interval(secs => s1_gl_rule('away')) then
+      perform s1_gl_finish(r.id, p_me, 'away');
+    elsif r.deadline < now() - interval '2 seconds' then
+      if r.phase = 'ask' then
+        -- no question in time: the turn passes
+        insert into s1_gl_msgs (room_id, account_id) values (r.id, r.turn);
+        update s1_gl_rooms
+        set a_miss = a_miss + (turn = a_id)::int, b_miss = b_miss + (turn = b_id)::int,
+            turn = case when turn = a_id then b_id else a_id end,
+            deadline = now() + make_interval(secs => s1_gl_rule('ask'))
+        where id = r.id returning * into r;
+      else
+        -- no answer in time: the player who asked may ask again
+        update s1_gl_msgs set answer = 3 where room_id = r.id and answer is null and body is not null;
+        update s1_gl_rooms
+        set a_miss = a_miss + (turn = b_id)::int, b_miss = b_miss + (turn = a_id)::int,
+            phase = 'ask', deadline = now() + make_interval(secs => s1_gl_rule('ask'))
+        where id = r.id returning * into r;
+      end if;
+      if r.a_miss >= s1_gl_rule('misses') then
+        perform s1_gl_finish(r.id, r.b_id, 'timeout');
+      elsif r.b_miss >= s1_gl_rule('misses') then
+        perform s1_gl_finish(r.id, r.a_id, 'timeout');
+      end if;
+    end if;
+  end if;
+  select * into r from s1_gl_rooms where id = r.id;
+  return r;
+end $$;
+
+create or replace function public.s1_gl_player(p_id uuid)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('name', a.username, 'wins', coalesce(s.wins, 0), 'losses', coalesce(s.losses, 0))
+  from s1_accounts a left join s1_gl_stats s on s.account_id = a.id where a.id = p_id;
+$$;
+
+-- A game as one player may see it. The other player's card is left out until the game is over;
+-- while playing, only the fact that they have chosen one is told.
+create or replace function public.s1_gl_json(r public.s1_gl_rooms, p_me uuid)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('ok', true, 'me', s1_gl_player(p_me), 'room', case when r.id is null then null else jsonb_build_object(
+    'id', r.id, 'code', r.code, 'private', r.private, 'status', r.status, 'reason', r.reason,
+    'opp', s1_gl_player(x.opp),
+    'opp_here', x.opp_seen > now() - interval '15 seconds',
+    'opp_gone', extract(epoch from now() - x.opp_seen)::int,
+    'my_card', x.my_card,
+    'opp_ready', x.opp_card is not null,
+    'opp_card', case when r.status = 'over' then x.opp_card end,
+    'my_turn', r.turn = p_me,
+    'phase', r.phase,
+    'left', greatest(0, ceil(extract(epoch from r.deadline - now())))::int,
+    'of', case when r.status = 'picking' then s1_gl_rule('pick') else s1_gl_rule(r.phase) end,
+    'my_miss', x.my_miss, 'opp_miss', x.opp_miss, 'max_miss', s1_gl_rule('misses'),
+    'won', case when r.status = 'over' then r.winner = p_me end,
+    'guess', case when r.status = 'over' then r.guess_card end,
+    'rematch', case when r.status = 'over' then (
+      select jsonb_build_object('id', n.id, 'mine', n.a_id = p_me) from s1_gl_rooms n where n.id = r.next_id and n.status = 'waiting') end,
+    'msgs', coalesce((select jsonb_agg(jsonb_build_object('id', m.id, 'me', m.account_id = p_me, 't', m.body, 'a', m.answer) order by m.id)
+                      from s1_gl_msgs m where m.room_id = r.id), '[]'::jsonb)) end)
+  from (select case when p_me = r.a_id then r.b_id else r.a_id end as opp,
+               case when p_me = r.a_id then r.b_seen else r.a_seen end as opp_seen,
+               case when p_me = r.a_id then r.a_card else r.b_card end as my_card,
+               case when p_me = r.a_id then r.b_card else r.a_card end as opp_card,
+               case when p_me = r.a_id then r.a_miss else r.b_miss end as my_miss,
+               case when p_me = r.a_id then r.b_miss else r.a_miss end as opp_miss) x;
+$$;
+
+-- The game a player is in right now, if any.
+create or replace function public.s1_gl_active(p_me uuid)
+returns bigint language sql stable security definer set search_path = public as $$
+  select id from s1_gl_rooms
+  where p_me in (a_id, b_id) and (status in ('picking', 'playing') or (status = 'waiting' and created_at > now() - interval '30 minutes'))
+  order by id desc limit 1;
+$$;
+
+-- Everything the screen needs. Without p_room: the game the player is in, or none.
+create or replace function public.s1_gl_state(p_token text, p_room bigint default null)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare
+  v_me uuid := s1_account_by_token(p_token);
+  r    s1_gl_rooms%rowtype;
+begin
+  if v_me is null then
+    return json_build_object('ok', false, 'error', 'NO_SESSION');
+  end if;
+  r := s1_gl_enter(v_me, coalesce(p_room, s1_gl_active(v_me)));   -- a step of its own, so the answer below sees what it changed
+  return s1_gl_json(r, v_me)::json;
+end $$;
+
+-- A new room with a fresh code.
+create or replace function public.s1_gl_new(p_me uuid, p_private boolean)
+returns bigint language plpgsql security definer set search_path = public, extensions as $$
+declare
+  v_code text;
+  v_id   bigint;
+begin
+  loop
+    select string_agg(substr('ABCDEFGHJKMNPQRSTUVWXYZ23456789', 1 + get_byte(b, i) % 31, 1), '') into v_code
+    from (select gen_random_bytes(5) as b) x, generate_series(0, 4) i;
+    insert into s1_gl_rooms (code, private, a_id) values (v_code, p_private, p_me)
+    on conflict (code) do nothing returning id into v_id;
+    exit when v_id is not null;
+  end loop;
+  return v_id;
+end $$;
+
+-- Put a player in a waiting room and start the choosing.
+create or replace function public.s1_gl_seat(p_me uuid, p_room bigint)
+returns void language sql security definer set search_path = public as $$
+  update s1_gl_rooms
+  set b_id = p_me, b_seen = now(), b_back = now(), status = 'picking',
+      deadline = now() + make_interval(secs => s1_gl_rule('pick'))
+  where id = p_room and status = 'waiting' and b_id is null and a_id <> p_me;
+$$;
+
+-- Get into a game. p_mode: 'quick' (anyone), 'create' (a private room), 'join' (p_code), 'rematch' (p_room: the finished game).
+-- A player is in one game at a time: whoever already has one gets that one back.
+create or replace function public.s1_gl_play(p_token text, p_mode text, p_code text default null, p_room bigint default null)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare
+  a      s1_accounts%rowtype;
+  o      s1_gl_rooms%rowtype;
+  r      s1_gl_rooms%rowtype;
+  v_room bigint;
+begin
+  select * into a from s1_accounts where id = s1_account_by_token(p_token);
+  if not found then
+    return json_build_object('ok', false, 'error', 'NO_SESSION');
+  end if;
+  perform pg_advisory_xact_lock(7311001);   -- one at a time, so two players can't both miss each other or take one seat
+  v_room := s1_gl_active(a.id);
+  -- a room where this player only waits does not stop them from joining a friend
+  if v_room is not null and p_mode in ('join', 'rematch') then
+    update s1_gl_rooms set status = 'cancelled', reason = 'left', ended_at = now()
+    where id = v_room and status = 'waiting' and code <> upper(btrim(coalesce(p_code, '')));
+    if found then v_room := null; end if;
+  end if;
+  if v_room is not null then
+    r := s1_gl_enter(a.id, v_room);
+    return (s1_gl_json(r, a.id) || jsonb_build_object('resumed', true))::json;
+  end if;
+  if not exists (select 1 from s1_cards c where s1_copies(a.state, c.id) > 0) then
+    return json_build_object('ok', false, 'error', 'NO_CARDS');
+  end if;
+  delete from s1_gl_rooms where created_at < now() - interval '7 days';
+
+  if p_mode = 'quick' then
+    select id into v_room from s1_gl_rooms
+    where status = 'waiting' and not private and a_id <> a.id and a_seen > now() - interval '15 seconds'
+    order by created_at limit 1 for update;
+    if v_room is not null then
+      perform s1_gl_seat(a.id, v_room);
+    else
+      v_room := s1_gl_new(a.id, false);
+    end if;
+  elsif p_mode = 'create' then
+    v_room := s1_gl_new(a.id, true);
+  elsif p_mode = 'join' then
+    select * into o from s1_gl_rooms where code = upper(btrim(coalesce(p_code, ''))) for update;
+    if not found or o.status = 'cancelled' or o.created_at < now() - interval '30 minutes' then
+      return json_build_object('ok', false, 'error', 'NO_ROOM');
+    end if;
+    if o.status <> 'waiting' then
+      return json_build_object('ok', false, 'error', 'FULL');
+    end if;
+    perform s1_gl_seat(a.id, o.id);
+    v_room := o.id;
+  elsif p_mode = 'rematch' then
+    select * into o from s1_gl_rooms where id = p_room and status = 'over' and a.id in (a_id, b_id) for update;
+    if not found then
+      return json_build_object('ok', false, 'error', 'NO_ROOM');
+    end if;
+    select id into v_room from s1_gl_rooms where id = o.next_id and status = 'waiting' and a_id <> a.id for update;
+    if v_room is not null then
+      perform s1_gl_seat(a.id, v_room);
+    else
+      v_room := s1_gl_new(a.id, true);
+      update s1_gl_rooms set next_id = v_room where id = o.id;
+    end if;
+  else
+    return json_build_object('ok', false, 'error', 'BAD_MODE');
+  end if;
+  r := s1_gl_enter(a.id, v_room);
+  return s1_gl_json(r, a.id)::json;
+end $$;
+
+-- Choose the secret card, from the player's own collection. It can be changed until both have chosen; then the game starts.
+create or replace function public.s1_gl_pick(p_token text, p_room bigint, p_card int)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare
+  v_me uuid := s1_account_by_token(p_token);
+  r    s1_gl_rooms%rowtype;
+begin
+  if v_me is null then
+    return json_build_object('ok', false, 'error', 'NO_SESSION');
+  end if;
+  r := s1_gl_enter(v_me, p_room);
+  if r.id is null or r.status <> 'picking' then
+    return (s1_gl_json(r, v_me) || '{"ok": false, "error": "TOO_LATE"}')::json;
+  end if;
+  if not exists (select 1 from s1_cards where id = p_card)
+     or s1_copies((select state from s1_accounts where id = v_me), p_card) < 1 then
+    return (s1_gl_json(r, v_me) || '{"ok": false, "error": "NOT_OWNED"}')::json;
+  end if;
+  update s1_gl_rooms
+  set a_card = case when a_id = v_me then p_card else a_card end,
+      b_card = case when b_id = v_me then p_card else b_card end
+  where id = r.id returning * into r;
+  if r.a_card is not null and r.b_card is not null then
+    update s1_gl_rooms
+    set status = 'playing', phase = 'ask', turn = case when random() < 0.5 then a_id else b_id end,
+        deadline = now() + make_interval(secs => s1_gl_rule('ask') + 5)   -- a few seconds to look around first
+    where id = r.id returning * into r;
+  end if;
+  return s1_gl_json(r, v_me)::json;
+end $$;
+
+-- Ask the one question of this turn. Any text: the other player answers it themselves.
+create or replace function public.s1_gl_ask(p_token text, p_room bigint, p_text text)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare
+  v_me   uuid := s1_account_by_token(p_token);
+  v_text text := btrim(regexp_replace(coalesce(p_text, ''), '\s+', ' ', 'g'));
+  r      s1_gl_rooms%rowtype;
+begin
+  if v_me is null then
+    return json_build_object('ok', false, 'error', 'NO_SESSION');
+  end if;
+  r := s1_gl_enter(v_me, p_room);
+  if r.id is null or r.status <> 'playing' or r.phase <> 'ask' or r.turn <> v_me then
+    return (s1_gl_json(r, v_me) || '{"ok": false, "error": "NOT_YOUR_TURN"}')::json;
+  end if;
+  if char_length(v_text) not between 1 and 200 then
+    return (s1_gl_json(r, v_me) || '{"ok": false, "error": "BAD_TEXT"}')::json;
+  end if;
+  insert into s1_gl_msgs (room_id, account_id, body) values (r.id, v_me, v_text);
+  update s1_gl_rooms set phase = 'answer', deadline = now() + make_interval(secs => s1_gl_rule('answer'))
+  where id = r.id returning * into r;
+  return s1_gl_json(r, v_me)::json;
+end $$;
+
+-- Answer the waiting question: 1 yes, 0 no, 2 I don't know. Then it is the answering player's turn to ask.
+create or replace function public.s1_gl_answer(p_token text, p_room bigint, p_msg bigint, p_answer int)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare
+  v_me uuid := s1_account_by_token(p_token);
+  r    s1_gl_rooms%rowtype;
+begin
+  if v_me is null then
+    return json_build_object('ok', false, 'error', 'NO_SESSION');
+  end if;
+  r := s1_gl_enter(v_me, p_room);
+  if r.id is null or r.status <> 'playing' or r.phase <> 'answer' or r.turn = v_me then
+    return (s1_gl_json(r, v_me) || '{"ok": false, "error": "NOT_YOUR_TURN"}')::json;
+  end if;
+  if p_answer is null or p_answer not in (0, 1, 2) then
+    return (s1_gl_json(r, v_me) || '{"ok": false, "error": "BAD_ANSWER"}')::json;
+  end if;
+  update s1_gl_msgs set answer = p_answer
+  where id = p_msg and room_id = r.id and answer is null and body is not null and account_id <> v_me;
+  if not found then
+    return (s1_gl_json(r, v_me) || '{"ok": false, "error": "NOT_YOUR_TURN"}')::json;
+  end if;
+  update s1_gl_rooms set phase = 'ask', turn = v_me, deadline = now() + make_interval(secs => s1_gl_rule('ask'))
+  where id = r.id returning * into r;
+  return s1_gl_json(r, v_me)::json;
+end $$;
+
+-- Name the other player's leader, on your own turn. Right wins the game, wrong loses it.
+create or replace function public.s1_gl_guess(p_token text, p_room bigint, p_card int)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare
+  v_me  uuid := s1_account_by_token(p_token);
+  r     s1_gl_rooms%rowtype;
+  v_opp uuid;
+  v_hit boolean;
+begin
+  if v_me is null then
+    return json_build_object('ok', false, 'error', 'NO_SESSION');
+  end if;
+  r := s1_gl_enter(v_me, p_room);
+  if r.id is null or r.status <> 'playing' or r.phase <> 'ask' or r.turn <> v_me then
+    return (s1_gl_json(r, v_me) || '{"ok": false, "error": "NOT_YOUR_TURN"}')::json;
+  end if;
+  if not exists (select 1 from s1_cards where id = p_card) then
+    return (s1_gl_json(r, v_me) || '{"ok": false, "error": "BAD_CARD"}')::json;
+  end if;
+  v_opp := case when v_me = r.a_id then r.b_id else r.a_id end;
+  v_hit := p_card = case when v_me = r.a_id then r.b_card else r.a_card end;
+  update s1_gl_rooms set guess_card = p_card where id = r.id;
+  perform s1_gl_finish(r.id, case when v_hit then v_me else v_opp end, case when v_hit then 'guess' else 'wrong' end);
+  select * into r from s1_gl_rooms where id = r.id;
+  return s1_gl_json(r, v_me)::json;
+end $$;
+
+-- Leave: before the game starts it is called off; during the game the other player wins.
+create or replace function public.s1_gl_leave(p_token text, p_room bigint)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare
+  v_me uuid := s1_account_by_token(p_token);
+  r    s1_gl_rooms%rowtype;
+begin
+  if v_me is null then
+    return json_build_object('ok', false, 'error', 'NO_SESSION');
+  end if;
+  r := s1_gl_enter(v_me, p_room);
+  if r.status in ('waiting', 'picking') then
+    update s1_gl_rooms set status = 'cancelled', reason = 'left', ended_at = now() where id = r.id;
+  elsif r.status = 'playing' then
+    perform s1_gl_finish(r.id, case when v_me = r.a_id then r.b_id else r.a_id end, 'left');
+  end if;
+  select * into r from s1_gl_rooms where id = p_room and v_me in (a_id, b_id);
+  return s1_gl_json(r, v_me)::json;
+end $$;
+
 -- Helpers: never callable through the API.
 revoke execute on function
   public.s1_int(jsonb), public.s1_hash(text), public.s1_account_by_token(text),
   public.s1_account_json(public.s1_accounts), public.s1_admin_ok(text), public.s1_admin_set_password(text),
-  public.s1_chat_day()
+  public.s1_chat_day(), public.s1_copies(jsonb, int), public.s1_move(jsonb, int, int),
+  public.s1_gl_rule(text), public.s1_gl_finish(bigint, uuid, text), public.s1_gl_enter(uuid, bigint), public.s1_gl_player(uuid),
+  public.s1_gl_json(public.s1_gl_rooms, uuid), public.s1_gl_active(uuid), public.s1_gl_new(uuid, boolean), public.s1_gl_seat(uuid, bigint)
 from public, anon, authenticated;
 
 -- What the game and the admin page may call.
@@ -660,6 +1312,11 @@ revoke execute on function
   public.s1_open(text), public.s1_reset(text), public.s1_redeem(text, text), public.s1_request(text),
   public.s1_leaderboard(), public.s1_chat_list(text, bigint), public.s1_chat_send(text, text, bigint),
   public.s1_chat_react(text, bigint, text),
+  public.s1_trade_up(text, int[]), public.s1_trade_list(text), public.s1_trade_offer(text, text, int, int),
+  public.s1_trade_answer(text, bigint, boolean), public.s1_trade_cancel(text, bigint),
+  public.s1_gl_state(text, bigint), public.s1_gl_play(text, text, text, bigint), public.s1_gl_pick(text, bigint, int),
+  public.s1_gl_ask(text, bigint, text), public.s1_gl_answer(text, bigint, bigint, int), public.s1_gl_guess(text, bigint, int),
+  public.s1_gl_leave(text, bigint),
   public.s1_admin_login(text), public.s1_admin_logout(text), public.s1_admin_dashboard(text),
   public.s1_admin_new_codes(text, int, int), public.s1_admin_delete_code(text, text),
   public.s1_admin_grant(text, text, int), public.s1_admin_decide(text, bigint, boolean, int)
@@ -669,6 +1326,11 @@ grant execute on function
   public.s1_open(text), public.s1_reset(text), public.s1_redeem(text, text), public.s1_request(text),
   public.s1_leaderboard(), public.s1_chat_list(text, bigint), public.s1_chat_send(text, text, bigint),
   public.s1_chat_react(text, bigint, text),
+  public.s1_trade_up(text, int[]), public.s1_trade_list(text), public.s1_trade_offer(text, text, int, int),
+  public.s1_trade_answer(text, bigint, boolean), public.s1_trade_cancel(text, bigint),
+  public.s1_gl_state(text, bigint), public.s1_gl_play(text, text, text, bigint), public.s1_gl_pick(text, bigint, int),
+  public.s1_gl_ask(text, bigint, text), public.s1_gl_answer(text, bigint, bigint, int), public.s1_gl_guess(text, bigint, int),
+  public.s1_gl_leave(text, bigint),
   public.s1_admin_login(text), public.s1_admin_logout(text), public.s1_admin_dashboard(text),
   public.s1_admin_new_codes(text, int, int), public.s1_admin_delete_code(text, text),
   public.s1_admin_grant(text, text, int), public.s1_admin_decide(text, bigint, boolean, int)

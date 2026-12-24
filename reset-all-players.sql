@@ -8,6 +8,8 @@
 --     so every score on the leaderboard becomes 0
 --   * removes all extra packs given by codes or by the admin, so everyone has exactly 100 packs
 --   * clears all requests for more packs
+--   * clears all trade offers between players
+--   * clears every Guess the Leader game, and everyone's wins and losses in it
 -- What it keeps:
 --   * the accounts themselves: usernames and passwords still work, nobody has to sign up again
 --   * the admin password
@@ -22,6 +24,9 @@ update public.s1_accounts
  where true;
 
 delete from public.s1_requests where true;
+delete from public.s1_trades where true;
+delete from public.s1_gl_rooms where true;
+delete from public.s1_gl_stats where true;
 
 -- Optional: also throw away every code, used or not. Remove the two dashes to switch it on.
 -- delete from public.s1_codes where true;

@@ -377,6 +377,86 @@ body.locked .tabbar{display:none}
 .oacts{display:grid;gap:8px;justify-items:stretch;max-width:190px;justify-self:end;width:100%}
 .offer .on{margin:8px 0 0;font-size:13px;color:#ffd08a}
 .tlast{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:14px;color:var(--mute)}.tlast b{color:var(--ink);overflow-wrap:anywhere}
+/* Guess the Leader */
+.glpage .wrap{max-width:1240px}
+.gseg{max-width:460px}
+.glcol{max-width:620px;margin:0 auto}
+.glhero{text-align:center;padding:22px 16px}
+.glhero h3{font-size:26px;margin-bottom:6px}
+.glhow{list-style:none;margin:0 auto 16px;padding:0;max-width:44ch;color:var(--mute);font-size:15px;display:grid;gap:4px}
+.glacts{display:grid;gap:10px;max-width:340px;margin:0 auto}
+.gljoin{display:flex;gap:8px}.gljoin input{flex:1 1 0;min-height:46px;border-radius:12px;border:1.5px solid rgba(255,255,255,.16);background:#0c1713;color:var(--ink);font:600 17px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:8px 14px}
+.gljoin input::placeholder{letter-spacing:0;text-transform:none;font-weight:400;color:var(--mute)}
+.glrec{display:flex;justify-content:center;gap:26px;margin:0}.glrec div{text-align:center;color:var(--mute);font-size:14px}.glrec b{display:block;font:600 30px/1.1 Oswald,sans-serif;color:var(--ink)}
+.glcode{font:700 46px/1 Oswald,sans-serif;letter-spacing:.14em;color:var(--gold);margin:8px 0 14px;padding-left:.14em}
+.glspin{display:flex;justify-content:center;gap:10px;margin:4px 0 16px}
+.glspin i{width:34px;height:48px;border-radius:6px;background:linear-gradient(160deg,#ffe28a,#f0b429 45%,#ff6b2c);animation:gldeal 1.4s ease-in-out infinite}.glspin i:nth-child(2){animation-delay:.18s}.glspin i:nth-child(3){animation-delay:.36s}
+@keyframes gldeal{0%,60%,100%{transform:none}30%{transform:translateY(-14px) rotate(6deg)}}
+.glav{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:600 18px Oswald,sans-serif;color:#fff;position:relative}
+.glav::after{content:"";position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;border:2px solid var(--bg2);background:#8a938c}.glav.here::after{background:#4fd17a}
+/* the table while playing: fills the screen, the board and the questions scroll on their own */
+.glpage.live{padding:12px 0}
+.glpage.live>.wrap{width:100%;height:calc(100vh - 165px);height:calc(100dvh - 165px);display:flex;flex-direction:column}
+.glpage.live .bookhead,.glpage.live .gseg{display:none}
+#glPlay{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:10px}
+#glPlay[hidden]{display:none}
+.gltop{flex:none;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px 12px}
+.glwho{flex:1 1 0;min-width:0}.glwho b{display:block;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.glwho span{display:block;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gltime{flex:none;--p:1;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:600 17px Oswald,sans-serif;font-variant-numeric:tabular-nums;background:radial-gradient(closest-side,var(--panel) 80%,transparent 82%),conic-gradient(var(--gold) calc(var(--p)*360deg),rgba(255,255,255,.1) 0)}
+.gltime.low{color:#ff8a7a;background:radial-gradient(closest-side,var(--panel) 80%,transparent 82%),conic-gradient(#ff6b5c calc(var(--p)*360deg),rgba(255,255,255,.1) 0)}
+.glmine{flex:none;display:flex;align-items:center;gap:8px;background:none;border:0;color:var(--mute);font-size:12px;text-align:right;line-height:1.25;padding:0}.glmine img{width:36px;aspect-ratio:5/7;border-radius:4px;object-fit:cover;box-shadow:0 0 0 1.5px var(--gold)}
+.glturn{flex:none;display:flex;align-items:center;gap:10px;border-radius:14px;padding:8px 8px 8px 14px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-weight:600;font-size:15px;line-height:1.25;transition:background .3s,border-color .3s}
+.glturn span{flex:1 1 0}.glturn small{display:block;font-weight:500;font-size:12.5px;color:#ffb4a8}.glturn small:empty{display:none}
+.glturn.go{background:rgba(240,180,41,.16);border-color:rgba(240,180,41,.6)}
+.glturn .btn{flex:none;min-height:42px;padding:8px 16px;font-size:14.5px;border-radius:11px}
+.glmain{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:12px}
+.glpane{min-height:0;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.gltools{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
+.gltools input,.glsearch{flex:1 1 150px;min-height:40px;border-radius:10px;border:1.5px solid rgba(255,255,255,.14);background:#0c1713;color:var(--ink);font:inherit;font-size:16px;padding:6px 12px}
+.glsb{min-height:40px;border-radius:10px;border:1.5px solid rgba(255,255,255,.2);background:none;color:var(--ink);font-weight:600;font-size:13px;padding:6px 12px}.glsb[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.glbulk{flex:1 1 100%;display:flex;gap:8px;align-items:center}.glbulk span{flex:1 1 0}.glbulk[hidden]{display:none}
+.glboard{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px 10px;align-content:start}
+.glc{position:relative;perspective:600px}
+.glc>button:first-child{display:block;width:100%;border:0;background:none;padding:0;color:inherit;text-align:center;transition:opacity .35s,filter .35s,transform .45s cubic-bezier(.3,1.3,.5,1);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.glc .slot{width:100%}
+.glc .x{position:absolute;inset:0;opacity:0;transform:scale(1.5);transition:opacity .2s,transform .3s;background:linear-gradient(to top right,transparent calc(50% - 3px),#ff5a4a calc(50% - 3px) calc(50% + 3px),transparent calc(50% + 3px)),linear-gradient(to bottom right,transparent calc(50% - 3px),#ff5a4a calc(50% - 3px) calc(50% + 3px),transparent calc(50% + 3px))}
+.glc.out>button:first-child{opacity:.38;filter:grayscale(1);transform:rotateX(24deg) scale(.93)}.glc.out .x{opacity:1;transform:none}
+.glc .nm{display:block;font-weight:600;font-size:12.5px;line-height:1.2;margin-top:6px}.glc .rr{display:block;font-size:11.5px;color:var(--rc);line-height:1.3}.glc .ro{display:block;font-size:11px;color:var(--mute);line-height:1.25}
+.glc .zoom{position:absolute;top:3px;right:3px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.62);color:#fff;display:grid;place-items:center;padding:0}.glc .zoom svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.glboard.hideout .glc.out,.glc.nomatch{display:none}
+.glqs{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px;display:flex;flex-direction:column;gap:8px}
+.glm{max-width:82%;align-self:flex-start;border-radius:16px 16px 16px 5px;background:rgba(255,255,255,.08);padding:8px 12px;font-size:15px;line-height:1.35;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:start;animation:glin .3s ease-out}
+.glm.me{align-self:flex-end;border-radius:16px 16px 5px 16px;background:rgba(240,180,41,.2)}
+.glm.an{font-weight:700;padding:6px 14px}.glm.a1{background:#1f6b3c}.glm.a0{background:#8a2f28}.glm.a2{background:#4b5563}
+.glsys{align-self:center;text-align:center;font-size:13px;color:var(--mute);animation:glin .3s ease-out}
+@keyframes glin{from{opacity:0;transform:translateY(10px) scale(.97)}}
+.glfoot{flex:none;padding:10px;border-top:1px solid var(--line)}
+.glfoot .chatform{margin:0}
+.glans{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px}.glans[hidden]{display:none}
+.glans button{min-height:50px;border:0;border-radius:12px;color:#fff;font-weight:700;font-size:15px;transition:transform .15s}.glans button:active{transform:scale(.96)}.glans button:disabled{opacity:.5}
+.glans .a1{background:#24854a}.glans .a0{background:#b03a30}.glans .a2{background:#4b5563}
+.glleave{background:none;border:0;color:var(--mute);font-size:13px;text-decoration:underline;min-height:40px;padding:4px 6px}
+#glSheet .glgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin:12px 0}
+#glSheet .gltools{border:0;padding:10px 0 0}
+#glConf{z-index:45}
+.glover{text-align:center;position:relative}
+.glover h2{font-size:clamp(46px,12vw,78px);line-height:1;margin:6px 0;color:var(--mute);animation:glwin .7s cubic-bezier(.2,1.6,.4,1)}
+.glover.win h2{color:var(--gold);text-shadow:0 0 40px rgba(240,180,41,.5)}
+@keyframes glwin{from{opacity:0;transform:scale(2.2)}}
+.glover>p{margin:0 auto 16px;color:var(--mute);max-width:44ch}
+.glvs{display:grid;grid-template-columns:repeat(2,minmax(0,200px));justify-content:center;gap:16px;margin-bottom:18px;perspective:900px}
+.glvs figure{margin:0;animation:glflip .7s .25s ease-out backwards}.glvs figure+figure{animation-delay:.6s}
+@keyframes glflip{from{opacity:0;transform:rotateY(100deg)}}
+.glvs img{width:100%;border-radius:5.9%/4.2%;display:block;box-shadow:0 10px 26px rgba(0,0,0,.45)}.glvs figcaption{margin-top:8px;font-size:14px;color:var(--mute);line-height:1.35}.glvs figcaption b{display:block;color:var(--ink)}
+.glover .row{justify-content:center;margin-bottom:18px}
+.glover .tcard{text-align:left}.glover .glqs{padding:0}
+.glconf{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:28}
+.glconf i{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;animation:glfall var(--d) var(--w) linear forwards}
+@keyframes glfall{to{transform:translate(var(--x),108vh) rotate(var(--r))}}
+.gltoast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;z-index:27;background:var(--orange);color:#fff;border:0;border-radius:99px;font-weight:700;font-size:15px;padding:11px 20px;box-shadow:0 12px 30px rgba(0,0,0,.5);max-width:92vw;animation:gltoast .3s}
+@keyframes gltoast{from{opacity:0;transform:translate(-50%,-10px)}}
+.gltoast[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.glpage *,.glconf i{animation:none!important;transition:none!important}}
 /* out of packs + code dialog */
 .info .more{margin:12px 0 0;color:var(--gold);font-weight:600}
 .more:empty{display:none}
@@ -490,6 +570,16 @@ body.locked .auth{display:grid;place-items:center}
   .chips{flex-wrap:nowrap;gap:6px}.gear{width:34px;height:34px}
   .chatpage.on{display:flex;flex-direction:column}
   .tradepage.page.on{display:block;padding-top:14px}.tradepage>.wrap{display:block}
+  .glpage.page.on{display:block;padding-top:14px;padding-bottom:14px}.glpage>.wrap{display:block}
+  .glpage .bookhead .sub{display:block}
+  .glpage.live.page.on{display:flex;padding:8px 0}.glpage.live>.wrap{flex:1 1 0;min-height:0;height:auto;display:flex;padding:0 10px}
+  #glPlay{gap:7px}.gltop{padding:6px 9px;border-radius:14px}.glav{width:36px;height:36px;font-size:16px}.gltime{width:42px;height:42px;font-size:15px}.glmine span{display:none}.glmine img{width:30px}
+  .glturn{font-size:14px;padding:6px 6px 6px 12px}
+  .glmain{display:flex;flex-direction:column;gap:7px}.glmain>.glpane:first-child{flex:1.25 1 0}.glmain>.glpane+.glpane{flex:1 1 0}
+  .glmain.talk>.glpane:first-child,.glmain.look>.glpane+.glpane{display:none}
+  .glpane{border-radius:14px}.gltools{padding:7px;gap:6px}.gltools input{flex-basis:110px}
+  .glboard{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 7px;padding:8px}.glc .ro{display:none}.glc .nm{font-size:11.5px;margin-top:4px}.glc .rr{font-size:11px}
+  .glqs{padding:9px;gap:6px}.glm{font-size:14.5px;padding:6px 11px}.glfoot{padding:7px}
   .drpage.page.on{display:block;padding-top:14px;padding-bottom:14px}.drpage>.wrap{display:block}
   .drpage .bookhead .sub{display:block}
   .tray{top:0;padding:10px}.tslots{gap:6px}
@@ -714,6 +804,7 @@ body.locked .auth{display:grid;place-items:center}
 </div></section>
 
 <section class="book page drpage" data-page="draft" aria-labelledby="drH"><div class="wrap">
+  <div class="tseg gseg"><button type="button" data-go="draft" class="on" aria-pressed="true">Draft</button><button type="button" data-go="guess" aria-pressed="false">Guess the Leader</button></div>
   <div class="bookhead"><div><h2 id="drH">Draft</h2><p class="sub">Tap an empty spot, then choose 1 of 5 random leaders. Fill all 17 spots.</p></div><button class="btn ghost" id="drNew" type="button">New draft</button></div>
   <div class="drstats">
     <div class="drstat"><span>Chemistry</span><b id="drChem">0</b><div class="drmeter"><i id="drChemBar"></i></div></div>
@@ -731,10 +822,49 @@ body.locked .auth{display:grid;place-items:center}
   <div class="dracts"><button class="btn ghost" type="button" id="drBack">Back</button><button class="btn" type="button" id="drPick" disabled>Pick</button></div>
 </div></div>
 
+<section class="book page glpage" data-page="guess" id="glPage" aria-labelledby="glH"><div class="wrap">
+  <div class="tseg gseg"><button type="button" data-go="draft" aria-pressed="false">Draft</button><button type="button" data-go="guess" class="on" aria-pressed="true">Guess the Leader</button></div>
+  <div class="bookhead"><div><h2 id="glH">Guess the Leader</h2><p class="sub">Work out which leader the other player is hiding before they find yours.</p></div></div>
+  <p class="aerr tmsg" id="glMsg" role="status" style="margin-bottom:10px"></p>
+  <div class="glcol" id="glLobby">
+    <div class="tcard glhero"><h3>Play against someone</h3>
+      <ul class="glhow"><li>Each of you hides one of your own cards.</li><li>Take turns asking one question. The answer is Yes, No or I don't know.</li><li>Guess right and you win. Guess wrong and you lose.</li></ul>
+      <div class="glacts"><button class="btn" type="button" data-play="quick">Quick match</button><button class="btn ghost" type="button" data-play="create">Play with a friend</button>
+      <form class="gljoin" id="glJoin"><input id="glCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Room code" aria-label="Room code"><button class="btn ghost" type="submit">Join</button></form></div></div>
+    <div class="tcard"><div class="glrec" id="glRec"></div></div>
+  </div>
+  <div class="glcol" id="glWait" hidden><div class="tcard glhero"><h3 id="glWaitH"></h3><p class="tnote" id="glWaitTxt"></p><div class="glcode" id="glWaitCode"></div><div class="glspin" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="glacts"><button class="btn" type="button" id="glShare">Share the invite</button><button class="btn ghost" type="button" data-leave>Cancel</button></div></div></div>
+  <div id="glPick" hidden>
+    <div class="tcard tray"><div class="gltop" style="border:0;padding:0;background:none"><div class="glav" data-av></div><div class="glwho"><b data-name></b><span id="glPickOpp"></span></div><div class="gltime" data-time></div></div>
+      <p class="tlab" id="glPickTxt"></p><div class="row"><button class="btn" type="button" id="glPickGo" disabled>Choose a card</button><button class="btn ghost" type="button" data-leave>Leave</button></div></div>
+    <input class="glsearch" id="glPickFind" style="width:100%;margin-bottom:12px" placeholder="Search your cards" aria-label="Search your cards">
+    <div class="tgrid" id="glPickGrid"></div>
+  </div>
+  <div id="glPlay" hidden>
+    <div class="gltop"><div class="glav" data-av></div><div class="glwho"><b data-name></b><span id="glStat"></span></div><button class="glleave" type="button" id="glLeave">Leave</button><button class="glmine" type="button" id="glMine"><span>Your<br>secret card</span><img alt=""></button><div class="gltime" data-time role="timer"></div></div>
+    <div class="glturn" id="glTurn"><span><b id="glTurnTxt" aria-live="polite"></b><small id="glTurnSub"></small></span><button class="btn" type="button" id="glGuess">Make a guess</button></div>
+    <div class="glmain" id="glMain">
+      <div class="glpane"><div class="gltools"><input id="glFind" placeholder="Search name, role, rarity" aria-label="Search the board"><button class="glsb" type="button" id="glHide" aria-pressed="false">Hide crossed out</button><span id="glLeft"></span>
+        <div class="glbulk" id="glBulk" hidden><span id="glShown"></span><button class="glsb" type="button" id="glOutAll">Cross out these</button><button class="glsb" type="button" id="glInAll">Bring back</button></div></div>
+        <div class="glboard" id="glBoard"></div></div>
+      <div class="glpane"><div class="glqs" id="glQs" role="log" aria-live="polite" tabindex="0" aria-label="Questions and answers"></div>
+        <div class="glfoot"><div class="glans" id="glAns" hidden><button type="button" class="a1" data-a="1">Yes</button><button type="button" class="a0" data-a="0">No</button><button type="button" class="a2" data-a="2">I don't know</button></div>
+        <form class="chatform" id="glForm"><input id="glIn" dir="auto" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="Ask about their leader" aria-label="Your question"><button class="btn csend" type="submit" id="glAsk" aria-label="Ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.1 15 12 3.4 13.9z"/></svg></button></form></div></div>
+    </div>
+  </div>
+  <div class="glcol glover" id="glOver" hidden></div>
+</div></section>
+<div class="drsheet" id="glSheet" role="dialog" aria-modal="true" aria-labelledby="glSheetH"><div class="drsheet-in"><h2 id="glSheetH">Who are they hiding?</h2>
+  <div class="gltools"><input id="glSheetFind" placeholder="Search name, role, rarity" aria-label="Search leaders"><button class="glsb" type="button" id="glSheetAll" aria-pressed="false">Show crossed out</button><button class="glsb" type="button" id="glSheetX">Back</button></div>
+  <div class="glgrid" id="glSheetGrid"></div></div></div>
+<div class="modal" id="glConf" role="dialog" aria-modal="true" aria-label="Confirm"><div class="box"><img id="glConfImg" alt=""><p id="glConfTxt"></p><div class="row" style="justify-content:center"><button class="btn" id="glConfYes" type="button"></button><button class="btn ghost" type="button" data-close>Back</button></div></div></div>
+<button class="gltoast" id="glToast" type="button" role="status" hidden></button>
+
 <nav class="tabbar" aria-label="Pages">
   <button type="button" data-tab="packs" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M6 8h12M12 12.5v4M10 14.5h4"/></svg>Packs</button>
   <button type="button" data-tab="book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"/></svg>Booklet<i class="tdot" id="tabDot" hidden></i></button>
-  <button type="button" data-tab="draft"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14c2.4.2 3.9 1.9 4.3 4.5"/></svg>Draft</button>
+  <button type="button" data-tab="draft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 7h9a5 5 0 0 1 4.9 4.1l.8 4.4a2.4 2.4 0 0 1-4.2 2L15.8 15H8.2L6 17.500a2.4 2.4 0 0 1-4.2-2l.8-4.400A5 5 0 0 1 7.5 7zM8 9.500v3M6.5 11h3M15.5 10v.01M17.5 12v.01"/></svg>Games<i class="tdot" id="glDot" hidden></i></button>
   <button type="button" data-tab="code" class="qr"><span class="qi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18v2M18 18h2v2"/></svg></span>Code</button>
   <button type="button" data-tab="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 10h8M8 13.5h5"/></svg>Chat</button>
   <button type="button" data-tab="board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 3.5M16 6h3a3 3 0 0 1-3 3.5M12 13v4M8.5 20h7M10 17h4"/></svg>Leaderboard</button>
@@ -1367,11 +1497,11 @@ async function startCam(){
   camRaf=requestAnimationFrame(tick);
 }
 // ---- pages: the bottom bar switches between Packs, Booklet, Leaderboard and Settings ----
-const TABS=["packs","book","draft","code","chat","board","settings","trade"];let bookCentred=false;
+const TABS=["packs","book","draft","code","chat","board","settings","trade","guess"];let bookCentred=false;
 function showTab(t){
   if(!TABS.includes(t))t="packs";
   document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.dataset.page===t));
-  document.querySelectorAll(".tabbar button").forEach(b=>{const on=b.dataset.tab===(t==="trade"?"book":t);b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  document.querySelectorAll(".tabbar button").forEach(b=>{const on=b.dataset.tab===(t==="trade"?"book":t==="guess"?"draft":t);b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   try{sessionStorage.setItem("s1-tab",t)}catch(e){}
   if(t!=="code")stopCam();   // leaving the Code page lets go of the camera
   scrollTo(0,0);
@@ -1382,9 +1512,10 @@ function showTab(t){
   if(t==="chat")chatStart();else chatStop();
   if(t==="trade")tradeStart();else tradeStop();
   if(t==="draft")drShow();else drClose();
+  glOnTab(t);
   $("setBtn").classList.toggle("on",t==="settings");
 }
-document.querySelector(".tabbar").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b)showTab(b.dataset.tab)});
+document.querySelector(".tabbar").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b)showTab(b.dataset.tab==="draft"?glHome():b.dataset.tab)});
 // ---------- group chat: one room for everyone; the server empties it each day at midnight (Beirut time) ----------
 // Tap a message to react to it or reply. Messages are fetched every few seconds, and at once when another
 // player's game says "new" over the live connection (see chatLive).
@@ -1754,6 +1885,7 @@ function enter(r,token){
   const pg=$("pages");pg.scrollLeft=(pg.scrollWidth-pg.clientWidth)/2;
   // arrived from a QR code link (…?code=XXXX): use it now
   if(urlCode){const c=urlCode;urlCode="";openCode();$("codeIn").value=c;redeem(c)}
+  glResume();
 }
 $("authSwap").addEventListener("click",()=>{if(!authBusy)setMode(!signUp)});
 $("authForm").addEventListener("submit",async e=>{
@@ -1888,6 +2020,210 @@ addEventListener("keydown",e=>{if(!drOpen)return;if(e.key==="Escape")drClose();
   if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const ids=DR.offers[drOpen],i=Math.max(0,ids.indexOf(drSel));drSel=ids[(i+(e.key==="ArrowRight"?1:ids.length-1))%ids.length];drDraw()}
   if(e.key==="Enter"&&drSel&&document.activeElement&&document.activeElement.id!=="drBack"){e.preventDefault();$("drPick").click()}});
 $("drNew").addEventListener("click",drReset);$("drAgain").addEventListener("click",drReset);
+// ---------- Guess the Leader: 1 against 1 ----------
+// Each player hides one of their own cards, then they take turns asking one free question, answered Yes, No or I don't know.
+// The database is the referee (s1_gl_…): it keeps the secret cards, the turns and the clock, and says who won.
+// This page shows what it answers. The other player's card isn't sent here before the game is over.
+const GL_ERR={NO_CARDS:"Open a pack first: you need at least one card to hide.",NO_ROOM:"There is no room with that code. Check it, or ask for a new one.",FULL:"That room already has two players.",
+  NOT_OWNED:"You don't have that card any more. Choose another one.",TOO_LATE:"It's too late to change your card.",NOT_YOUR_TURN:"It isn't your turn right now.",BAD_TEXT:"Write a question first, up to 200 characters."};
+const GL_ANS={1:"Yes",0:"No",2:"I don't know"};
+const nameOf=c=>c.name.replace(/^Ch\. /,"");
+let glR=null,glMe=null,glId=null,glEnd=0,glOf=1,glBusy=false,glTimer=0,glSel=0,glPickId=0,glOut=new Set(),glBoardFor=0,glSeen="",glOn=false,glShowAll=false,glLast="",glNo=0,glShownNo=0;
+// a link like …/?game=ABCDE puts a friend straight into the room; kept until they have logged in
+let glInvite="";try{glInvite=new URLSearchParams(location.search).get("game")||"";
+  if(glInvite){sessionStorage.setItem("s1-game",glInvite);history.replaceState(null,"",location.pathname)}else glInvite=sessionStorage.getItem("s1-game")||""}catch(e){}
+const glNote=(t,good)=>trNote("glMsg",t,good);
+const glLiveNow=()=>!!glR&&["waiting","picking","playing"].includes(glR.status);
+const glHome=()=>{if(glR)return"guess";let g="";try{g=localStorage.getItem("s1-games-last")}catch(e){}return g==="guess"?"guess":"draft"};
+const glHit=(c,q)=>!q||q.toLowerCase().split(/\s+/).every(w=>`${c.name} ${c.role} ${GROUP(c)[1]} ${RAR[c.r][0]}`.toLowerCase().includes(w));
+document.querySelectorAll(".gseg").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)showTab(b.dataset.go)}));
+function glOnTab(t){glOn=t==="guess";
+  if(t==="guess"||t==="draft")try{localStorage.setItem("s1-games-last",t)}catch(e){}
+  if(glOn){$("glToast").hidden=true;glDraw();if(AUTH)glPoll()}else $("glSheet").classList.remove("open")}
+function glResume(){
+  const c=glInvite;glInvite="";try{sessionStorage.removeItem("s1-game")}catch(e){}
+  if(c){showTab("guess");glCall("s1_gl_play",{p_mode:"join",p_code:c})}else glPoll();
+}
+// ask the database; every answer carries the whole game, so the screen can always be redrawn from it
+async function glRpc(fn,args){const no=++glNo,r=await rpc(fn,Object.assign({p_token:AUTH.token},args));
+  if(r.error==="NO_SESSION"){kicked();return null}
+  if("room" in r&&no>glShownNo){glShownNo=no;glTake(r)}   // an answer that was overtaken by a newer one is dropped
+  return r}
+async function glCall(fn,args){
+  if(glBusy||!AUTH)return null;glBusy=true;glNote("");glDraw();let r=null;
+  try{r=await glRpc(fn,args);if(r&&r.error&&!r.ok)glNote(GL_ERR[r.error]||"That didn't work. Please try again.")}
+  catch(e){glNote(String(e&&e.message)==="HTTP 404"?"This game isn't switched on yet. Please try again later.":"Can't reach the server. Check your connection and try again.")}
+  glBusy=false;glDraw();glPing();return r}
+async function glPoll(){
+  clearTimeout(glTimer);
+  if(AUTH&&!glBusy)try{await glRpc("s1_gl_state",{p_room:glId});if($("glMsg").dataset.net){delete $("glMsg").dataset.net;glNote("")}}
+    catch(e){if(glLiveNow()&&glOn){glNote("Connection lost. Trying again…");$("glMsg").dataset.net="1"}}
+  glNext()}
+function glNext(){clearTimeout(glTimer);
+  if(glLiveNow())glTimer=setTimeout(glPoll,glOn?2000:4000);else if(glR&&glOn)glTimer=setTimeout(glPoll,3000)}   // after the game: watch for a rematch
+function glTake(r){
+  const was=glR,n=r.room;glMe=r.me||glMe;
+  if(n&&n.status==="cancelled"){   // called off before it started
+    if(was&&was.status!=="cancelled"&&!glLeft)glNote(n.reason==="no_pick"?"Time ran out for choosing a card, so the game was called off.":n.opp?`${n.opp.name} left before the game started.`:"The room was closed.");
+    glR=null;glId=null}
+  else{glR=n;glId=n?n.id:null}
+  glLeft=false;
+  if(glR){glEnd=performance.now()+glR.left*1000;glOf=glR.of||1;
+    if(!was||was.id!==glR.id){glPickId=glR.my_card||0;glNote("");$("glIn").value="";$("glFind").value="";$("glPickFind").value=""}
+    glNews(was)}
+  glLink();glDraw();glNext()}
+let glLeft=false;
+// what just happened: a buzz, and a note on the other pages
+function glNews(was){
+  const g=glR,q=g.msgs[g.msgs.length-1],key=[g.id,g.status,g.my_turn,g.phase,g.rematch?1:0].join();if(key===glLast)return;const first=!glLast;glLast=key;
+  const act=g.status==="picking"?!g.my_card:g.status==="playing"&&(g.phase==="ask"?g.my_turn:!g.my_turn);
+  if(act&&!first)buzz(40);if(g.status==="over"&&was&&was.status!=="over"){buzz(g.won?[60,40,120]:80);$("glSheet").classList.remove("open");$("glConf").classList.remove("on");if(g.won)glConfetti()}
+  const t=g.status==="picking"&&!g.my_card?`${g.opp.name} joined. Choose your card!`:g.status==="over"?(was&&was.status!=="over"?(g.won?"You won the game!":"Game over: you lost."):g.rematch&&!g.rematch.mine?`${g.opp.name} wants a rematch`:""):act?(g.phase==="answer"?`${g.opp.name} asked: ${q?q.t:""}`.slice(0,70):"Your turn to ask"):"";
+  if(!glOn&&t){$("glToast").textContent=t;$("glToast").hidden=false}else $("glToast").hidden=true}
+$("glToast").addEventListener("click",()=>showTab("guess"));
+
+function glDraw(){
+  const g=glR,st=g?g.status:"lobby";
+  $("glDot").hidden=!g||glOn||st==="over"&&!(g.rematch&&!g.rematch.mine);
+  [["glLobby","lobby"],["glWait","waiting"],["glPick","picking"],["glPlay","playing"],["glOver","over"]].forEach(([i,k])=>{$(i).hidden=k!==st});
+  $("glPage").classList.toggle("live",st==="playing");
+  document.querySelectorAll("#glPage [data-play],#glPage [data-leave],#glJoin button,#glLeave").forEach(b=>{b.disabled=glBusy});
+  if(g&&g.opp)document.querySelectorAll("#glPage [data-av]").forEach(a=>{a.textContent=(g.opp.name[0]||"?").toUpperCase();a.style.background=`hsl(${chatHue(g.opp.name)} 55% 40%)`;a.classList.toggle("here",g.opp_here);a.nextElementSibling.querySelector("[data-name]").textContent=g.opp.name});
+  if(st==="lobby")put("glRec",glMe?`<div><b>${glMe.wins}</b>win${glMe.wins===1?"":"s"}</div><div><b>${glMe.losses}</b>loss${glMe.losses===1?"":"es"}</div>`:`<div>Your wins and losses show here.</div>`);
+  if(st==="waiting"){$("glWaitH").textContent=g.private?"Waiting for your friend":"Looking for a player";
+    $("glWaitTxt").textContent=g.private?"Send them the invite, or tell them this room code. Keep the game open.":"You'll start as soon as someone else joins. Keep the game open, or invite a friend with this code.";$("glWaitCode").textContent=g.code}
+  if(st==="picking")glDrawPick(g);
+  if(st==="playing")glDrawPlay(g);
+  if(st==="over")glDrawOver(g);
+  glTick()}
+
+$("glLobby").addEventListener("click",e=>{const b=e.target.closest("[data-play]");if(b)glCall("s1_gl_play",{p_mode:b.dataset.play})});
+$("glJoin").addEventListener("submit",e=>{e.preventDefault();const c=$("glCode").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length!==5){glNote("Room codes have 5 letters or numbers.");return}
+  glCall("s1_gl_play",{p_mode:"join",p_code:c}).then(r=>{if(r&&r.ok)$("glCode").value=""})});
+$("glShare").addEventListener("click",async()=>{if(!glR)return;const url=location.origin+location.pathname+"?game="+glR.code,text=`Play Guess the Leader with me! Room code: ${glR.code}`;
+  try{if(navigator.share&&matchMedia("(pointer:coarse)").matches){await navigator.share({title:"Guess the Leader",text,url});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(text+" "+url);glNote("Invite copied. Paste it to your friend.",true)}catch(e){glNote("Send your friend this code: "+glR.code,true)}});
+const glQuit=async()=>{if(!glR)return;glLeft=true;await glCall("s1_gl_leave",{p_room:glR.id});glLeft=false};
+document.querySelectorAll("#glPage [data-leave]").forEach(b=>b.addEventListener("click",glQuit));
+$("glLeave").addEventListener("click",()=>glAskSure(null,`<b>Leave the game?</b><br>${esc(glR.opp.name)} wins if you leave now.`,"Leave",glQuit));
+
+// one question box for guesses and leaving
+let glSure=null;
+function glAskSure(c,html,yes,fn){$("glConfImg").hidden=!c;if(c){$("glConfImg").removeAttribute("src");$("glConfImg").src=src(c);$("glConfImg").alt=c.name}
+  $("glConfTxt").innerHTML=html;$("glConfYes").textContent=yes;glSure=fn;$("glConf").classList.add("on")}
+$("glConfYes").addEventListener("click",()=>{$("glConf").classList.remove("on");const f=glSure;glSure=null;if(f)f()});
+$("glConf").addEventListener("click",()=>setTimeout(()=>{if(!$("glConf").classList.contains("on"))glSure=null}));   // closed with Back
+
+// ---- choosing the secret card ----
+function glDrawPick(g){
+  const q=$("glPickFind").value.trim(),mine=CARDS.filter(c=>S.owned[c.id]&&glHit(c,q)),c=byId(glPickId);
+  $("glPickOpp").textContent=g.opp_ready?"Card chosen":"Choosing a card…";
+  $("glPickTxt").textContent=g.my_card&&g.my_card===glPickId?`You're hiding ${byId(g.my_card).name}. The game starts when ${g.opp.name} has chosen.`:"Choose the card you want to hide. You can't change it once the game starts.";
+  $("glPickGo").disabled=glBusy||!c||g.my_card===glPickId;$("glPickGo").textContent=!c?"Choose a card":g.my_card===glPickId?"Card hidden ✓":`Hide ${nameOf(c)}`;
+  put("glPickGrid",mine.length?mine.map(c=>thumb(c,1,{sel:c.id===glPickId})).join(""):`<p class="tempty" style="grid-column:1/-1">${q?"None of your cards match.":"You don't have any cards yet. Open a pack first."}</p>`)}
+$("glPickGrid").addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(b&&glR){glPickId=+b.dataset.id;glDrawPick(glR)}});
+$("glPickFind").addEventListener("input",()=>glR&&glDrawPick(glR));
+$("glPickGo").addEventListener("click",()=>{if(glR&&glPickId)glCall("s1_gl_pick",{p_room:glR.id,p_card:glPickId})});
+
+// ---- the board: crossing out is only for yourself, and stays on this device ----
+const glKey=id=>"s1-gl:"+id;
+function glSaveOut(){try{localStorage.setItem(glKey(glR.id),JSON.stringify([...glOut]))}catch(e){}}
+function glBuildBoard(g){
+  glBoardFor=g.id;glOut=new Set();glShowAll=false;
+  try{glOut=new Set(JSON.parse(localStorage.getItem(glKey(g.id)))||[]);
+    Object.keys(localStorage).filter(k=>k.startsWith("s1-gl:")&&k!==glKey(g.id)).forEach(k=>localStorage.removeItem(k))}catch(e){}
+  $("glBoard").innerHTML=CARDS.map(c=>`<div class="glc" data-id="${c.id}" style="--rc:${RCOL[c.r]}"><button type="button" aria-pressed="false" aria-label="${esc(label(c))}, ${RAR[c.r][0]}"><span class="slot got ${RAR[c.r][1]}"><img src="${src(c)}" alt="" loading="lazy" decoding="async"><i class="x"></i></span><span class="nm">${esc(nameOf(c))}</span><span class="rr">${RAR[c.r][0]}</span><span class="ro">${esc(c.role||GROUP(c)[1])}</span></button><button type="button" class="zoom" aria-label="Look closer at ${esc(c.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></div>`).join("");
+  $("glBoard").classList.remove("hideout");$("glHide").setAttribute("aria-pressed","false");$("glBoard").scrollTop=0;$("glQs")._n=0;glBoardState()}
+function glBoardState(){
+  const q=$("glFind").value.trim();let shown=0;
+  $("glBoard").querySelectorAll(".glc").forEach(d=>{const id=+d.dataset.id,o=glOut.has(id),hit=glHit(byId(id),q);if(hit)shown++;d.classList.toggle("out",o);d.classList.toggle("nomatch",!hit);d.firstElementChild.setAttribute("aria-pressed",o)});
+  $("glLeft").textContent=`${CARDS.length-glOut.size} left`;$("glBulk").hidden=!q;$("glShown").textContent=`${shown} match${shown===1?"":"es"}`;$("glOutAll").disabled=$("glInAll").disabled=!shown}
+$("glBoard").addEventListener("click",e=>{const d=e.target.closest(".glc");if(!d||!glR)return;const id=+d.dataset.id;
+  if(e.target.closest(".zoom")){glLook(byId(id));return}
+  if(glOut.has(id))glOut.delete(id);else glOut.add(id);glSaveOut();glBoardState()});
+function glLook(c){$("viewImg").removeAttribute("src");$("viewImg").src=src(c);$("viewImg").alt=c.name;$("viewTxt").textContent=[c.name,c.role,RAR[c.r][0]].filter(Boolean).join(" · ");$("view").classList.add("on")}
+$("glFind").addEventListener("input",glBoardState);
+const glBulkDo=add=>{const q=$("glFind").value.trim();if(!q||!glR)return;CARDS.filter(c=>glHit(c,q)).forEach(c=>add?glOut.add(c.id):glOut.delete(c.id));glSaveOut();$("glFind").value="";glBoardState()};
+$("glOutAll").addEventListener("click",()=>glBulkDo(true));$("glInAll").addEventListener("click",()=>glBulkDo(false));
+$("glHide").addEventListener("click",()=>{const on=$("glBoard").classList.toggle("hideout");$("glHide").setAttribute("aria-pressed",on)});
+$("glMine").addEventListener("click",()=>{if(glR&&glR.my_card)glLook(byId(glR.my_card))});
+
+// ---- playing ----
+const glQHtml=(g,m)=>m.t===null?`<div class="glsys">${m.me?"You ran out of time. The turn passed.":`${esc(g.opp.name)} ran out of time. The turn passed.`}</div>`
+  :`<div class="glm${m.me?" me":""}">${esc(m.t)}</div>`+(m.a===null?"":m.a===3?`<div class="glsys">${m.me?`${esc(g.opp.name)} didn't answer in time.`:"You didn't answer in time."}</div>`:`<div class="glm an a${m.a}${m.me?"":" me"}">${GL_ANS[m.a]}</div>`);
+function glDrawPlay(g){
+  if(glBoardFor!==g.id)glBuildBoard(g);
+  const ask=g.my_turn&&g.phase==="ask",ans=!g.my_turn&&g.phase==="answer",who=g.opp.name;
+  $("glStat").textContent=!g.opp_here?"Disconnected":ans||ask?"Waiting for you":g.phase==="answer"?"Answering…":"Thinking…";
+  $("glTurn").classList.toggle("go",ask||ans);
+  $("glTurnTxt").textContent=ask?"Your turn: ask one question or guess":ans?`Answer ${who}'s question`:g.phase==="answer"?`Waiting for ${who}'s answer`:`${who}'s turn to ask`;
+  $("glGuess").disabled=!ask||glBusy;
+  const im=$("glMine").querySelector("img"),u=src(byId(g.my_card));if(im.getAttribute("src")!==u){im.src=u;im.alt="Your secret card: "+byId(g.my_card).name}
+  // only new lines are added, so the list keeps its place and only they are animated
+  const log=$("glQs"),html=g.msgs.map(m=>glQHtml(g,m)).join("")||`<div class="glsys">No questions yet. ${ask?"You go first!":esc(who)+" goes first."}</div>`;
+  if(log._h!==html){const old=log._h||"";if(old&&g.msgs.length&&html.startsWith(old))log.insertAdjacentHTML("beforeend",html.slice(old.length));else log.innerHTML=html;log._h=html;log.scrollTop=log.scrollHeight}
+  $("glAns").hidden=!ans;$("glForm").hidden=ans;$("glForm").style.display=ans?"none":"";
+  $("glAns").querySelectorAll("button").forEach(b=>{b.disabled=glBusy});$("glAsk").disabled=!ask||glBusy;
+  $("glIn").placeholder=ask?"Ask about their leader":"Write your next question"}
+$("glForm").addEventListener("submit",async e=>{e.preventDefault();const t=$("glIn").value.replace(/\s+/g," ").trim();if(!t||!glR||$("glAsk").disabled)return;
+  const r=await glCall("s1_gl_ask",{p_room:glR.id,p_text:t});if(r&&r.ok)$("glIn").value=""});
+$("glAns").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||!glR)return;const m=glR.msgs[glR.msgs.length-1];if(m)glCall("s1_gl_answer",{p_room:glR.id,p_msg:m.id,p_answer:+b.dataset.a})});
+// phones: while typing a question the board makes room for the questions, and while searching the questions make room for the board
+[["glIn","talk"],["glFind","look"]].forEach(([i,k])=>{
+  $(i).addEventListener("focus",()=>{if(matchMedia("(pointer:coarse)").matches)$("glMain").classList.add(k)});
+  $(i).addEventListener("blur",()=>setTimeout(()=>$("glMain").classList.remove(k),120))});
+function glTick(){
+  const g=glR;if(!g||g.status!=="picking"&&g.status!=="playing")return;
+  const l=Math.max(0,Math.ceil((glEnd-performance.now())/1000));
+  document.querySelectorAll("#glPage [data-time]").forEach(t=>{t.textContent=l;t.style.setProperty("--p",Math.min(1,l/glOf));t.classList.toggle("low",l<=15)});
+  if(g.status==="playing")$("glTurnSub").textContent=!g.opp_here?`${g.opp.name} is disconnected and loses if they don't come back soon.`:g.my_miss?`You missed ${g.my_miss} of ${g.max_miss} turns. Miss ${g.max_miss} and you lose.`:""}
+setInterval(()=>{if(glOn)glTick()},500);
+
+// ---- guessing ----
+function glDrawSheet(){const q=$("glSheetFind").value.trim(),l=CARDS.filter(c=>(glShowAll||!glOut.has(c.id))&&glHit(c,q));
+  $("glSheetAll").setAttribute("aria-pressed",glShowAll);
+  put("glSheetGrid",l.length?l.map(c=>`<div class="glc${glOut.has(c.id)?" out":""}" style="--rc:${RCOL[c.r]}"><button type="button" data-id="${c.id}"><span class="slot got ${RAR[c.r][1]}"><img src="${src(c)}" alt="" loading="lazy" decoding="async"></span><span class="nm">${esc(nameOf(c))}</span><span class="rr">${RAR[c.r][0]}</span></button></div>`).join(""):`<p class="tempty" style="grid-column:1/-1">No leaders match.</p>`)}
+$("glGuess").addEventListener("click",()=>{$("glSheetFind").value="";glShowAll=false;glDrawSheet();$("glSheet").classList.add("open");$("glSheet").scrollTop=0});
+$("glSheetX").addEventListener("click",()=>$("glSheet").classList.remove("open"));
+$("glSheetFind").addEventListener("input",glDrawSheet);$("glSheetAll").addEventListener("click",()=>{glShowAll=!glShowAll;glDrawSheet()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!glSure)$("glSheet").classList.remove("open");if(e.key==="Escape")glSure=null});
+$("glSheetGrid").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b||!glR)return;const c=byId(b.dataset.id);
+  glAskSure(c,`<b>Is it ${esc(c.name)}?</b><br>If you're right, you win. If you're wrong, you lose the game.`,"Yes, guess",()=>{$("glSheet").classList.remove("open");glCall("s1_gl_guess",{p_room:glR.id,p_card:c.id})})});
+
+// ---- the result ----
+function glDrawOver(g){
+  const who=esc(g.opp.name),a=byId(g.my_card),b=byId(g.opp_card),gc=g.guess&&byId(g.guess),mine=g.msgs.filter(m=>m.me&&m.t!==null).length,his=g.msgs.filter(m=>!m.me&&m.t!==null).length;
+  const why={guess:g.won?`You found ${who}'s leader.`:`${who} found your leader.`,wrong:g.won?`${who} guessed ${gc?esc(gc.name):"wrong"}, and that was wrong.`:`You guessed ${gc?esc(gc.name):"wrong"}, but it was ${esc(b.name)}.`,
+    left:g.won?`${who} left the game.`:"You left the game.",away:g.won?`${who} was disconnected for too long.`:"You were disconnected for too long.",timeout:g.won?`${who} missed too many turns.`:"You missed too many turns."}[g.reason]||"";
+  const fig=(c,t,n)=>`<figure><img src="${src(c)}" alt="${esc(c.name)}"><figcaption>${t}<b>${esc(c.name)}</b>${n} question${n===1?"":"s"} asked</figcaption></figure>`;
+  $("glOver").classList.toggle("win",g.won);
+  put("glOver",`<h2>${g.won?"You win!":"You lose"}</h2><p>${why}</p><div class="glvs">${fig(a,"You"+(g.won?" · Winner":""),mine)}${fig(b,who+(g.won?"":" · Winner"),his)}</div>
+    <div class="row"><button class="btn" type="button" data-over="rematch">${g.rematch&&!g.rematch.mine?"Accept rematch":"Rematch"}</button><button class="btn ghost" type="button" data-over="lobby">Back to the lobby</button></div>
+    <div class="tcard"><div class="glrec"><div><b>${glMe.wins}</b>win${glMe.wins===1?"":"s"}</div><div><b>${glMe.losses}</b>loss${glMe.losses===1?"":"es"}</div></div></div>
+    ${g.msgs.length?`<div class="tcard"><h3>All questions</h3><div class="glqs">${g.msgs.map(m=>glQHtml(g,m)).join("")}</div></div>`:""}`)}
+$("glOver").addEventListener("click",e=>{const b=e.target.closest("[data-over]");if(!b||!glR||glBusy)return;
+  if(b.dataset.over==="rematch")glCall("s1_gl_play",{p_mode:"rematch",p_room:glR.id});
+  else{glR=null;glId=null;glLink();glNote("");glDraw();glPoll()}});
+function glConfetti(){if(reduce||!glOn)return;const d=document.createElement("div");d.className="glconf";const col=["#f0b429","#ff6b2c","#4cc3ff","#b36bff","#fff","#4fd17a"];
+  for(let i=0;i<70;i++){const p=document.createElement("i");p.style.cssText=`left:${Math.random()*100}%;background:${col[i%6]};--d:${1.8+Math.random()*1.8}s;--w:${Math.random()*.9}s;--x:${Math.random()*160-80}px;--r:${Math.random()*1400-700}deg`;d.append(p)}
+  document.body.append(d);setTimeout(()=>d.remove(),4800)}
+
+// LIVE CONNECTION, the same way as the group chat: after a move this game says "new" on the room's channel and the other
+// one fetches at once. Nothing about the game travels on it, and without it the regular fetching still works.
+let glWs=null,glWsRoom=0,glBeat=0,glRetry=0;
+const glSay=(topic,event,payload)=>{if(glWs&&glWs.readyState===1)glWs.send(JSON.stringify({topic,event,payload,ref:String(++chatRef)}))};
+const glChan=()=>"realtime:s1-gl-"+glWsRoom;
+function glPing(){if(glWsRoom)glSay(glChan(),"broadcast",{type:"broadcast",event:"new",payload:{}})}
+function glLink(){
+  const want=glR?glR.id:0;if(want===glWsRoom&&(glWs||!want))return;
+  const old=glWs;glWs=null;glWsRoom=want;clearInterval(glBeat);clearTimeout(glRetry);if(old){old.onclose=old.onerror=old.onmessage=null;try{old.close()}catch(e){}}
+  if(!want||!window.WebSocket)return;
+  let ws;try{ws=new WebSocket(API.url.replace(/^http/,"ws").replace(/\/+$/,"")+"/realtime/v1/websocket?apikey="+encodeURIComponent(API.key)+"&vsn=1.0.0")}catch(e){return}
+  glWs=ws;
+  ws.onopen=()=>{glSay(glChan(),"phx_join",{config:{broadcast:{ack:false,self:false},presence:{key:""},postgres_changes:[],private:false}});clearInterval(glBeat);glBeat=setInterval(()=>glSay("phoenix","heartbeat",{}),25000)};
+  ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}if(d.event==="broadcast"&&d.payload&&d.payload.event==="new"){clearTimeout(glTimer);glTimer=setTimeout(glPoll,80)}};
+  ws.onclose=()=>{if(glWs!==ws)return;clearInterval(glBeat);clearTimeout(glRetry);glRetry=setTimeout(()=>{if(glWs===ws){glWs=null;glLink()}},8000)}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(glR||glOn))glPoll()});
 // odds panel, worked out from the weights so it always matches the card list
 {const tot=CARDS.reduce((a,c)=>a+W[c.r],0),cols=RCOL;
  $("oddsRows").innerHTML=[1,2,3,4,5,6].map(r=>{const n=CARDS.filter(c=>c.r===r).length,each=W[r]/tot*100;

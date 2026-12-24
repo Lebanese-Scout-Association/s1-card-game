@@ -44,28 +44,30 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justif
 .arena{height:500px;display:grid;place-items:center;position:relative;perspective:1200px}
 @media(max-width:820px){.arena{height:440px}}
 .arena::after{content:"";position:absolute;bottom:22px;left:50%;width:260px;height:30px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.25),transparent);z-index:0}
-.pack{width:250px;height:360px;border-radius:20px;position:relative;z-index:1;border:0;padding:0;color:#1a0f00;overflow:hidden;
- background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%) -260px 0/220% 100% no-repeat,linear-gradient(160deg,#ffe28a 0%,#f0b429 35%,#e0861c 70%,#ff6b2c 100%);
- box-shadow:0 30px 60px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.5),inset 0 0 0 8px rgba(255,255,255,.12);transition:transform .35s cubic-bezier(.2,.8,.2,1);animation:shine 4.5s ease-in-out infinite}
-@keyframes shine{0%,55%{background-position:-260px 0,0 0}100%{background-position:300px 0,0 0}}
+/* the pack: "Unit Colours" (Ahmad, 2026-12-24), made for the fleur-de-lis wall: white with the same pattern faintly
+   pressed in, the six unit colours as little arches (from the "Meet Our Leaders" post), the A in a white ring, dark-grey type */
+.pack{width:250px;height:360px;border-radius:20px;position:relative;z-index:1;border:0;padding:0;color:#3f3f41;overflow:hidden;
+ background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.7) 45%,transparent 60%) -260px 0/220% 100% no-repeat,linear-gradient(rgba(251,251,251,.45),rgba(251,251,251,.45)),#fbfbfb url("bg-fleur.webp") 0 0/194px 136px repeat;
+ box-shadow:0 26px 50px rgba(0,0,0,.22),0 4px 10px rgba(0,0,0,.08),inset 0 0 0 1px rgba(0,0,0,.06);transition:transform .35s cubic-bezier(.2,.8,.2,1);animation:shine 4.5s ease-in-out infinite}
+@keyframes shine{0%,55%{background-position:-260px 0,0 0,0 0}100%{background-position:300px 0,0 0,0 0}}
 .pack:hover:not(:disabled){transform:translateY(-8px) rotate(-2deg)}
 .pack:disabled{cursor:default}
-.pack .top{position:absolute;left:0;right:0;top:0;height:46px;background:linear-gradient(180deg,rgba(26,15,0,.85),rgba(26,15,0,.7));border-bottom:2px dashed rgba(255,226,138,.7);transition:transform .5s,opacity .5s;display:grid;place-items:center;color:#ffe28a;font:600 12px Inter,sans-serif;letter-spacing:.08em}
+.pack .top{position:absolute;left:0;right:0;top:0;height:46px;background:#3f3f41;border-bottom:2px dashed #fff;transition:transform .5s,opacity .5s;display:grid;place-items:center;color:#fff;font:600 12px Inter,sans-serif;letter-spacing:.08em}
 .pack .top::after{content:"OPEN HERE"}
 .pack .face{position:absolute;inset:46px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 18px 40px}
-.pack .emb{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:rgba(26,15,0,.88);color:#ffd76a;font:700 62px/1 Oswald,sans-serif;box-shadow:0 0 0 6px rgba(255,255,255,.25),0 10px 24px rgba(0,0,0,.35)}
-.pack .lbl{font:700 27px/1.05 Oswald,sans-serif;margin-top:14px;letter-spacing:.02em;text-transform:uppercase;color:#1a0f00;text-shadow:0 1px 0 rgba(255,255,255,.45)}
-.pack .kick2{font:700 10px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin-bottom:12px}
-/* ace emblem: a big A with a small spade, like the corner of a playing card */
-.pack .emb{position:relative;flex-direction:column}
-.pack .emb span{display:block;font:700 66px/1 Oswald,sans-serif;margin-top:-16px}
-.pack .emb i{position:absolute;bottom:11px;font-style:normal;font-size:22px;line-height:1;color:#ffd76a}
+.pack .lbl{font:700 28px/1.05 Oswald,sans-serif;margin-top:12px;letter-spacing:.02em;text-transform:uppercase;color:#3f3f41;white-space:nowrap}
+.pack .kick2{font:600 10px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8a8a8d;margin-bottom:10px}
+/* the six unit colours, little arches rising to the middle, and the A in a white ring in front of them */
+.pack .units{display:flex;gap:6px;align-items:flex-end;height:110px}
+.pack .units i{width:28px;border-radius:999px 999px 0 0;box-shadow:0 4px 8px rgba(0,0,0,.12)}
+.pack .emb{position:relative;z-index:2;margin-top:-30px;width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:0 0 0 4px #3f3f41,0 8px 16px rgba(0,0,0,.18)}
+.pack .emb span{display:block;font:700 48px/1 Oswald,sans-serif;color:#3f3f41;margin-top:-4px}
 .logo{position:relative}.logo i{position:absolute;right:3px;bottom:1px;font-style:normal;font-size:11px;line-height:1}
 .reveal .back div{display:flex;flex-direction:column;align-items:center;line-height:1}
 .reveal .back b{font:700 86px/1 Oswald,sans-serif}
 .reveal .back small{font:600 15px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#d9c9a0;margin-top:10px}
-.pack .lbl2{font-size:13px;font-weight:600;opacity:.75;margin-top:4px}
-.pack .badge{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#1a0f00;color:#ffe28a;font-weight:700;font-size:13px;padding:6px 14px;border-radius:99px;white-space:nowrap}
+.pack .lbl2{font-size:13px;font-weight:600;color:#8a8a8d;margin-top:4px}
+.pack .badge{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#3f3f41;color:#fff;font-weight:700;font-size:13px;padding:6px 14px;border-radius:99px;white-space:nowrap}
 .reveal{position:absolute;width:280px;aspect-ratio:5/7;transform-style:preserve-3d;opacity:0;pointer-events:none;z-index:3}
 .reveal .side{position:absolute;inset:0;backface-visibility:hidden;border-radius:5.9%/4.2%;overflow:hidden}
 .reveal .side img{width:100%;height:100%;display:block;object-fit:cover}
@@ -582,7 +584,7 @@ body.locked .auth{display:grid;place-items:center}
     <div class="pillar" id="pillar"></div><div class="burst" id="burst"></div>
     <button class="pack" id="pack" aria-label="Open the pack">
       <div class="top"></div>
-      <div class="face"><div class="kick2">Lebanese Scout Association</div><div class="emb"><span>A</span><i>♠</i></div><div class="lbl">Ace of Leaders</div><div class="lbl2">1 leader inside · S1 · SD · S6</div></div>
+      <div class="face"><div class="kick2">Lebanese Scout Association</div><div class="units" aria-hidden="true"><i style="background:#f7941d;height:70px"></i><i style="background:#b5b5b5;height:88px"></i><i style="background:#ec4c9a;height:104px"></i><i style="background:#f2df1f;height:104px"></i><i style="background:#1ba34b;height:88px"></i><i style="background:#e02a2a;height:70px"></i></div><div class="emb"><span>A</span></div><div class="lbl">Ace of Leaders</div><div class="lbl2">1 leader inside · 94 to collect</div></div>
       <div class="badge" id="badge">Tap to open</div>
     </button>
     <div class="reveal" id="reveal" aria-hidden="true">

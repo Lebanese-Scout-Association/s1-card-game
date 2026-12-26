@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>S1 leaders card collection</title>
-<meta name="claude:search" content="Ace of Leaders: a pack-opening card collecting game. Players open as many packs as they like, each holding one random leader card, and fill a booklet tree, with branches by shoulder-stripe colour, until all 94 cards are collected (Saida 1 leaders, the South District council, the Saida 6 and Saida 5 group councils and the LSA General Commission); legendary and epic cards are hard to find. Dark, polished trading-card look with a gold foil pack, a dramatic shaking, tearing and card flip reveal with sparks and rarity glows, like a sticker album or trading card game.">
+<meta name="claude:search" content="Ace of Leaders: a pack-opening card collecting game. Players open as many packs as they like, each holding one random leader card, and fill a booklet tree, with branches by shoulder-stripe colour, until all 95 cards are collected (Saida 1 leaders, the South District council, the Saida 6 and Saida 5 group councils and the LSA General Commission); legendary and epic cards are hard to find. Dark, polished trading-card look with a gold foil pack, a dramatic shaking, tearing and card flip reveal with sparks and rarity glows, like a sticker album or trading card game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -609,7 +609,7 @@ body.locked .auth{display:grid;place-items:center}
     <div class="pillar" id="pillar"></div><div class="burst" id="burst"></div>
     <button class="pack" id="pack" aria-label="Open the pack">
       <div class="top"></div>
-      <div class="face"><div class="kick2">Lebanese Scout Association</div><div class="units" aria-hidden="true"><i style="background:#f7941d;height:70px"></i><i style="background:#b5b5b5;height:88px"></i><i style="background:#ec4c9a;height:104px"></i><i style="background:#f2df1f;height:104px"></i><i style="background:#1ba34b;height:88px"></i><i style="background:#e02a2a;height:70px"></i></div><div class="emb"><span>A</span></div><div class="lbl">Ace of Leaders</div><div class="lbl2">1 leader inside · 94 to collect</div></div>
+      <div class="face"><div class="kick2">Lebanese Scout Association</div><div class="units" aria-hidden="true"><i style="background:#f7941d;height:70px"></i><i style="background:#b5b5b5;height:88px"></i><i style="background:#ec4c9a;height:104px"></i><i style="background:#f2df1f;height:104px"></i><i style="background:#1ba34b;height:88px"></i><i style="background:#e02a2a;height:70px"></i></div><div class="emb"><span>A</span></div><div class="lbl">Ace of Leaders</div><div class="lbl2">1 leader inside · 95 to collect</div></div>
       <div class="badge" id="badge">Tap to open</div>
     </button>
     <div class="reveal" id="reveal" aria-hidden="true">
@@ -620,7 +620,7 @@ body.locked .auth{display:grid;place-items:center}
   <div class="info" aria-live="polite">
     <div id="tags"></div>
     <h2 id="title">Your packs are ready</h2>
-    <p id="desc">Tap the pack to open it and reveal your leader. Collect all 94 to complete the booklet.</p>
+    <p id="desc">Tap the pack to open it and reveal your leader. Collect all 95 to complete the booklet.</p>
     <div class="row">
       <button class="btn ghost" id="openBtn">Open pack</button>
       <button class="btn ghost" id="againBtn" hidden>Next pack</button>
@@ -866,7 +866,9 @@ const CARDS=[
  {id:91,name:"Ch. Tamer Ghaddar",role:"S1 and SD Alumni",r:1},
  {id:92,name:"Abdlhaleem Dimassi",role:"Saida 1 Group Leader 2023–2024",r:1},
  {id:93,name:"Ahmad Kayello",role:"Leader of a Perfect Pack · 37 Members",r:3},
- {id:94,name:"Adnan Doha",role:"Won the Green Shield",r:3}];
+ {id:94,name:"Adnan Doha",role:"Won the Green Shield",r:3},
+ // Saida 1 (2026-12-26): Ahmad Wehbe, Cubs, common; in the Saida 1 tree under Cubs
+ {id:95,name:"Ch. Ahmad Wehbe",role:"Assistant Pack Leader",r:6}];
 // weight per card by rarity, the same numbers the database uses (s1_weight): icon 1, legendary 2, ones to watch 3, epic 4, rare 12, common 20
 // (2026-12-24: made steeper so the booklet takes longer to finish; before it was simply the rarity number 1-6.
 //  2026-12-26: harder again: rare 6 -> 12 and common 8 -> 20, so the top rarities come about half as often; ~2,400 packs to finish)
@@ -874,7 +876,7 @@ const W={1:1,2:2,3:3,4:4,5:12,6:20};
 // booklet trees. Saida 1: the group leader (card 33, also in the council tree) at the top, the legendary leader under her, then one branch per unit (by shoulder-stripe colour, rare cards first)
 const TREE={title:"Saida 1 group",id:33,unit:"Group Leader",top:1,kids:[{id:16,unit:"Legend",kids:[
  {unit:"Boy Scouts & Girl Scouts",dot:"#2fa84f",ids:[1,10,8,11,14,19]},
- {unit:"Cubs",dot:"#FFEF00",ids:[18,2,4,13]},
+ {unit:"Cubs",dot:"#FFEF00",ids:[18,2,4,13,95]},
  {unit:"Rovers & Pioneers",dot:"#e0262b",ids:[9,21,5,6,7]},
  {unit:"Beavers",dot:"#f2a7bf",ids:[3,20]},
  {unit:"Administration",dot:"#9a8f95",ids:[12,15,17]}]}]};
@@ -917,8 +919,8 @@ const RAR={1:["Icon","icon","t-icon"],2:["Legendary","leg","t-leg"],3:["Ones to 
 const KEY="s1-pack-game-v2";
 const $=i=>document.getElementById(i);
 const src=c=>"cards/"+String(c.id).padStart(2,"0")+".webp";
-// card groups: 1-21 Saida 1, 22-37 South District council, 38-50 Saida 6 group council, 51-66 Saida 5, 67-85 General Commission, 86-88, 91 and 92 Icons, 89, 90, 93 and 94 Ones to Watch
-const GROUP=c=>c.id<=21?["S1","Saida 1"]:c.id<=37?["SD","South District"]:c.id<=50?["S6","Saida 6"]:c.id<=66?["S5","Saida 5"]:c.id<=85?["GC","General Commission"]:c.id<=88||c.id===91||c.id===92?["IC","Icons"]:["OW","Ones to Watch"];
+// card groups: 1-21 and 95 Saida 1, 22-37 South District council, 38-50 Saida 6 group council, 51-66 Saida 5, 67-85 General Commission, 86-88, 91 and 92 Icons, 89, 90, 93 and 94 Ones to Watch
+const GROUP=c=>c.id<=21||c.id===95?["S1","Saida 1"]:c.id<=37?["SD","South District"]:c.id<=50?["S6","Saida 6"]:c.id<=66?["S5","Saida 5"]:c.id<=85?["GC","General Commission"]:c.id<=88||c.id===91||c.id===92?["IC","Icons"]:["OW","Ones to Watch"];
 const label=c=>c.role?`${c.name}, ${c.role}`:c.name;
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 let S={day:today(),opened:0,owned:{},total:0};

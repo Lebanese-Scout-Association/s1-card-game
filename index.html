@@ -828,9 +828,10 @@ const CARDS=[
  {id:92,name:"Abdlhaleem Dimassi",role:"Saida 1 Group Leader 2023–2024",r:1},
  {id:93,name:"Ahmad Kayello",role:"Leader of a Perfect Pack · 37 Members",r:3},
  {id:94,name:"Adnan Doha",role:"Won the Green Shield",r:3}];
-// weight per card by rarity, the same numbers the database uses (s1_weight): icon 1, legendary 2, ones to watch 3, epic 4, rare 6, common 8
-// (2026-12-24: made steeper so the booklet takes longer to finish; before it was simply the rarity number 1-6)
-const W={1:1,2:2,3:3,4:4,5:6,6:8};
+// weight per card by rarity, the same numbers the database uses (s1_weight): icon 1, legendary 2, ones to watch 3, epic 4, rare 12, common 20
+// (2026-12-24: made steeper so the booklet takes longer to finish; before it was simply the rarity number 1-6.
+//  2026-12-26: harder again: rare 6 -> 12 and common 8 -> 20, so the top rarities come about half as often; ~2,400 packs to finish)
+const W={1:1,2:2,3:3,4:4,5:12,6:20};
 // booklet trees. Saida 1: the group leader (card 33, also in the council tree) at the top, the legendary leader under her, then one branch per unit (by shoulder-stripe colour, rare cards first)
 const TREE={title:"Saida 1 group",id:33,unit:"Group Leader",top:1,kids:[{id:16,unit:"Legend",kids:[
  {unit:"Boy Scouts & Girl Scouts",dot:"#2fa84f",ids:[1,10,8,11,14,19]},

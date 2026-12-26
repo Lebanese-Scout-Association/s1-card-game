@@ -248,11 +248,12 @@ end $$;
 -- ---------------------------------------------------------------- playing
 
 -- Open one pack. The database checks the limit and draws the card, so neither can be faked.
--- Odds per card (its weight): icon 1, legendary 2, ones to watch 3, epic 4, rare 6, common 8 (the same weights the game shows).
+-- Odds per card (its weight): icon 1, legendary 2, ones to watch 3, epic 4, rare 12, common 20 (the same weights the game shows).
 -- 2026-12-24: steeper than before (it was the rarity number 1-6), so the booklet takes longer to finish.
+-- 2026-12-26: harder again (rare 6 -> 12, common 8 -> 20): the top rarities come about half as often, ~2,400 packs to finish.
 create or replace function public.s1_weight(p_r int)
 returns int language sql immutable as $$
-  select case p_r when 1 then 1 when 2 then 2 when 3 then 3 when 4 then 4 when 5 then 6 else 8 end
+  select case p_r when 1 then 1 when 2 then 2 when 3 then 3 when 4 then 4 when 5 then 12 else 20 end
 $$;
 
 create or replace function public.s1_open(p_token text)

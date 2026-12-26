@@ -686,3 +686,205 @@ to anon, authenticated;
 
 -- Make the API notice the new functions straight away.
 notify pgrst, 'reload schema';
+
+-- ---------------------------------------------------------------- challenges (quiz)
+
+-- Questions about the leaders. The database picks each question and checks the answer, so the page never
+-- holds the right answer. 5 points for a right answer; every 50 points become 1 extra pack. No daily limit.
+-- The names, roles and groups below are a copy of the CARDS list in index.html: keep them in step when cards change.
+create table if not exists public.s1_card_info (
+  id   int primary key,
+  name text not null,
+  role text,
+  grp  text not null
+);
+insert into public.s1_card_info (id, name, role, grp) values
+  (1, 'Ch. Raed Bsat', 'Boy Scout Leader', 'Saida 1'),
+  (2, 'Ch. Amir Ghassani', 'Assistant Pack Leader', 'Saida 1'),
+  (3, 'Ch. Majed Bernawi', 'Beavers Leader', 'Saida 1'),
+  (4, 'Ch. Yara El Hassan', 'Assistant Pack Leader', 'Saida 1'),
+  (5, 'Ch. Habib Sayyad', 'Assistant Rovers Leader', 'Saida 1'),
+  (6, 'Ch. Ghida Makki', 'Assistant Pioneer Leader', 'Saida 1'),
+  (7, 'Ch. Ahmad Antar', 'Assistant Rovers Leader', 'Saida 1'),
+  (8, 'Ch. Salma Merhi', 'Assistant Girl Scout Leader', 'Saida 1'),
+  (9, 'Ch. Lynn Hijazi', 'Pioneer Leader', 'Saida 1'),
+  (10, 'Ch. Lana Hijazi', 'Girl Scout Leader', 'Saida 1'),
+  (11, 'Ch. Joelle Wazni', 'Assistant Girl Scout Leader', 'Saida 1'),
+  (12, 'Ch. Mhmd Aswad', 'Assistant Administration Leader', 'Saida 1'),
+  (13, 'Ch. Ahmad Abou Zad', 'Assistant Pack Leader', 'Saida 1'),
+  (14, 'Ch. Jad Issa', 'Assistant Boy Scout Leader', 'Saida 1'),
+  (15, 'Ch. Saad Bittar', 'Assistant Administration Leader', 'Saida 1'),
+  (16, 'Ch. Ibrahim Antar', 'Assistant Group Leader', 'Saida 1'),
+  (17, 'Ch. Raseel Habash', 'Administration Leader', 'Saida 1'),
+  (18, 'Ch. Hala Azzam', 'Pack Leader', 'Saida 1'),
+  (19, 'Ch. Wassim El Zein', 'Assistant Boy Scout Leader', 'Saida 1'),
+  (20, 'Ch. Abed Mobder', 'Assistant Beavers Leader', 'Saida 1'),
+  (21, 'Ch. Ahmad Kayello', 'Rovers Leader', 'Saida 1'),
+  (22, 'Ch. Kayed El Miari', 'South District Commissioner', 'South District'),
+  (23, 'Ch. Karim El Yaman', 'Deputy District Commissioner', 'South District'),
+  (24, 'Ch. Wael Wehbe', 'ADC · Leadership Development', 'South District'),
+  (25, 'Ch. Mohammad Sabaa Aayun', 'ADC · Administration', 'South District'),
+  (26, 'Ch. Mohammad Mikati', 'Deputy ADC · Administration', 'South District'),
+  (27, 'Ch. Ahmad Ismail', 'ADC · Finance', 'South District'),
+  (28, 'Ch. Sabine Bakhour', 'ADC · Public Relations & Media', 'South District'),
+  (29, 'Ch. Farah Jbeily', 'ADC · Beavers', 'South District'),
+  (30, 'Ch. Ghida Moussa', 'ADC · Cubs & Brownies', 'South District'),
+  (31, 'Ch. Amira Dirani', 'ADC · Scouts & Guides', 'South District'),
+  (32, 'Ch. Adnan Doha', 'ADC · Rovers & Rangers', 'South District'),
+  (33, 'Ch. Haneen Hijazi', 'Group Leader · Saida 1', 'South District'),
+  (34, 'Ch. Imad Sayyad', 'Group Leader · Saida 5', 'South District'),
+  (35, 'Ch. Ibrahim Makari', 'Group Leader · Saida 6', 'South District'),
+  (36, 'Ch. Rabih El Khalil', 'Assistant Band Leader', 'South District'),
+  (37, 'Ch. Lara Hijazi', 'Assistant Group Leader · Saida 4', 'South District'),
+  (38, 'Ch. Rabieh Dimassi', 'Administrative Leader · Saida 6', 'Saida 6'),
+  (39, 'Ch. Mohammad Wehbe', 'Assistant Administrative Leader · Saida 6', 'Saida 6'),
+  (40, 'Ch. Nadia Khashoun', 'Cub Pack Leader · Saida 6', 'Saida 6'),
+  (41, 'Ch. Celine Hashem', 'Assistant Cub Pack Leader · Saida 6', 'Saida 6'),
+  (42, 'Ch. Lea Mrad', 'Guides Unit Leader · Saida 6', 'Saida 6'),
+  (43, 'Ch. Dima Hamdan', 'Assistant Guides Leader · Saida 6', 'Saida 6'),
+  (44, 'Ch. Ibrahim Azzam', 'Assistant Scouts Leader · Saida 6', 'Saida 6'),
+  (45, 'Ch. Abedelaziz Friejeh', 'Assistant Scouts Leader · Saida 6', 'Saida 6'),
+  (46, 'Ch. Loudji Sharafelddine', 'Rangers Unit Leader · Saida 6', 'Saida 6'),
+  (47, 'Ch. Raghd Al Sinn', 'Assistant Rangers Leader · Saida 6', 'Saida 6'),
+  (48, 'Ch. Ali Jardali', 'Rovers Unit Leader · Saida 6', 'Saida 6'),
+  (49, 'Ch. Mohammed Shehadeh', 'Assistant Rovers Leader · Saida 6', 'Saida 6'),
+  (50, 'Ch. Abdulrahman El Iskandarani', 'Assistant Rovers Leader · Saida 6', 'Saida 6'),
+  (51, 'Ch. Tala Ayoub', 'Assistant Group Leader · Saida 5', 'Saida 5'),
+  (52, 'Ch. Mohammad Samhoun', 'Administrative Leader · Saida 5', 'Saida 5'),
+  (53, 'Ch. Manar Mawed', 'Assistant Administrative Leader · Saida 5', 'Saida 5'),
+  (54, 'Ch. Yasser Al-Bizri', 'Assistant Administrative Leader · Saida 5', 'Saida 5'),
+  (55, 'Ch. Tala Akoum', 'Beavers Leader · Saida 5', 'Saida 5'),
+  (56, 'Ch. Rayan Abu Al-Naja', 'Assistant Beavers Leader · Saida 5', 'Saida 5'),
+  (57, 'Ch. Yara Zantout', 'Assistant Beavers Leader · Saida 5', 'Saida 5'),
+  (58, 'Ch. Mariam Bsat', 'Cub Pack Leader · Saida 5', 'Saida 5'),
+  (59, 'Ch. Khaled Al-Azzi', 'Assistant Cub Pack Leader · Saida 5', 'Saida 5'),
+  (60, 'Ch. Tala Adlouni', 'Assistant Cub Pack Leader · Saida 5', 'Saida 5'),
+  (61, 'Ch. Ahmad Al-Dirani', 'Assistant Cub Pack Leader · Saida 5', 'Saida 5'),
+  (62, 'Ch. Reem Al-Gharbi', 'Girl Scout Leader · Saida 5', 'Saida 5'),
+  (63, 'Ch. Abbas Ayoub', 'Boy Scout Leader · Saida 5', 'Saida 5'),
+  (64, 'Ch. Jad Hanqir', 'Assistant Boy Scout Leader · Saida 5', 'Saida 5'),
+  (65, 'Ch. Dunia Merhi', 'Pioneer Leader · Saida 5', 'Saida 5'),
+  (66, 'Ch. Mohammad Al-Majzoub', 'Rover Leader · Saida 5', 'Saida 5'),
+  (67, 'Ch. Paulette Al Ashkar', 'General Commissioner', 'General Commission'),
+  (68, 'Ch. Elias Ghorra', 'Deputy General Commissioner', 'General Commission'),
+  (69, 'Ch. Ahmad Younes', 'Administrative Commissioner', 'General Commission'),
+  (70, 'Ch. Sara Nader', 'Assistant Administrative Commissioner', 'General Commission'),
+  (71, 'Ch. Taha Harb', 'Finance Commissioner', 'General Commission'),
+  (72, 'Ch. May Rizk', 'Public Relations & Media Commissioner', 'General Commission'),
+  (73, 'Ch. Leila Mroueh', 'Assistant Public Relations & Media Commissioner', 'General Commission'),
+  (74, 'Ch. Reem Wehbe', 'Leadership Development Commissioner', 'General Commission'),
+  (75, 'Ch. Yara Al Zakka', 'Assistant Leadership Development Commissioner', 'General Commission'),
+  (76, 'Ch. Nour Salem', 'Assistant Beavers Commissioner', 'General Commission'),
+  (77, 'Ch. Mostafa Bsat', 'Cubs & Brownies Commissioner', 'General Commission'),
+  (78, 'Ch. Charbel Chibani', 'Scouts & Guides Commissioner', 'General Commission'),
+  (79, 'Ch. Abdel Hamid Al Mokdah', 'Assistant Scouts & Guides Commissioner', 'General Commission'),
+  (80, 'Ch. Melissa Elias', 'Rovers & Rangers Commissioner', 'General Commission'),
+  (81, 'Ch. Alaa Qablawi', 'Assistant Rovers & Rangers Commissioner', 'General Commission'),
+  (82, 'Ch. Adel Rawas', 'Music Commissioner', 'General Commission'),
+  (83, 'Ch. Karim Hamdan', 'Beirut Commissioner', 'General Commission'),
+  (84, 'Ch. Jenny Shalghanian', 'Bekaa Commissioner', 'General Commission'),
+  (85, 'Ch. Elie Haddad', 'Mount Lebanon Commissioner', 'General Commission'),
+  (86, 'Ch. Mohamad Ghaddar', 'The one who started LSA in Saida', 'Icons'),
+  (87, 'Ch. Hadi Hamoud', 'Group Leader 2000 till 2005', 'Icons'),
+  (88, 'Linor Hariri', 'Won the Cubs Golden Star in 2015', 'Icons'),
+  (89, 'Saad Bitar', 'Rovers First Band Leader 2025', 'Ones to Watch'),
+  (90, 'Salma Merhi', 'Achieved the Rambler''s Badge', 'Ones to Watch'),
+  (91, 'Ch. Tamer Ghaddar', 'S1 and SD Alumni', 'Icons'),
+  (92, 'Abdlhaleem Dimassi', 'Saida 1 Group Leader 2023–2024', 'Icons'),
+  (93, 'Ahmad Kayello', 'Leader of a Perfect Pack · 37 Members', 'Ones to Watch'),
+  (94, 'Adnan Doha', 'Won the Green Shield', 'Ones to Watch')
+on conflict (id) do update set name = excluded.name, role = excluded.role, grp = excluded.grp;
+
+-- One row per player: their points, and the question they are on (card is null between questions).
+create table if not exists public.s1_quiz (
+  account_id uuid primary key references public.s1_accounts(id) on delete cascade,
+  points     int not null default 0,          -- points not yet turned into a pack (0-49)
+  card       int,
+  kind       smallint,                        -- 1 guess the role, 2 guess the name, 3 guess the group
+  right_at   smallint,                        -- position (0-3) of the right answer among the options
+  opts       jsonb,
+  asked_at   timestamptz,
+  answered   int not null default 0,
+  correct    int not null default 0
+);
+alter table public.s1_card_info enable row level security;
+alter table public.s1_quiz      enable row level security;
+revoke all on public.s1_card_info, public.s1_quiz from anon, authenticated;
+
+-- The player's current question, or a new one. Asking again returns the same question: no re-rolling.
+create or replace function public.s1_quiz_next(p_token text)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare
+  v_me    uuid := s1_account_by_token(p_token);
+  q       s1_quiz%rowtype;
+  v_kind  int;
+  v_card  int;
+  v_right text;
+  v_other text[];
+  v_pos   int;
+begin
+  if v_me is null then
+    return json_build_object('ok', false, 'error', 'NO_SESSION');
+  end if;
+  insert into s1_quiz (account_id) values (v_me) on conflict (account_id) do nothing;
+  select * into q from s1_quiz where account_id = v_me for update;
+  if q.card is null then
+    v_kind := 1 + floor(random() * 3)::int;
+    select i.id into v_card from s1_card_info i where v_kind <> 1 or i.role is not null order by random() limit 1;
+    if v_kind = 1 then
+      select i.role into v_right from s1_card_info i where i.id = v_card;
+      v_other := array(select d.x from (select distinct i.role as x from s1_card_info i where i.role is not null and i.role <> v_right) d order by random() limit 3);
+    elsif v_kind = 2 then
+      select i.name into v_right from s1_card_info i where i.id = v_card;
+      v_other := array(select d.x from (select distinct i.name as x from s1_card_info i where i.name <> v_right) d order by random() limit 3);
+    else
+      select i.grp into v_right from s1_card_info i where i.id = v_card;
+      v_other := array(select d.x from (select distinct i.grp as x from s1_card_info i where i.grp <> v_right) d order by random() limit 3);
+    end if;
+    v_pos := floor(random() * 4)::int;
+    update s1_quiz
+    set card = v_card, kind = v_kind, right_at = v_pos, asked_at = now(),
+        opts = to_jsonb(v_other[1:v_pos] || v_right || v_other[v_pos + 1:3])
+    where account_id = v_me returning * into q;
+  end if;
+  return json_build_object('ok', true, 'points', q.points, 'card', q.card, 'kind', q.kind, 'options', q.opts,
+    'name', case when q.kind <> 2 then (select i.name from s1_card_info i where i.id = q.card) end);
+end $$;
+
+-- Answer the current question with the position (0-3) of the chosen option.
+create or replace function public.s1_quiz_answer(p_token text, p_choice int)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare
+  a     s1_accounts%rowtype;
+  q     s1_quiz%rowtype;
+  v_ok  boolean;
+  v_pts int;
+  v_tap boolean := false;
+begin
+  select * into a from s1_accounts where id = s1_account_by_token(p_token) for update;
+  if not found then
+    return json_build_object('ok', false, 'error', 'NO_SESSION');
+  end if;
+  select * into q from s1_quiz where account_id = a.id for update;
+  if not found or q.card is null then
+    return json_build_object('ok', false, 'error', 'NO_QUESTION');
+  end if;
+  if q.asked_at > now() - interval '1 second' then   -- nobody reads a question in under a second: slows scripts down
+    return json_build_object('ok', false, 'error', 'TOO_FAST');
+  end if;
+  v_ok  := p_choice is not distinct from q.right_at::int;
+  v_pts := q.points + case when v_ok then 5 else 0 end;
+  if v_pts >= 50 then
+    v_pts := v_pts - 50;
+    v_tap := true;
+    update s1_accounts set bonus = bonus + 1 where id = a.id returning * into a;
+  end if;
+  update s1_quiz
+  set points = v_pts, card = null, kind = null, right_at = null, opts = null, asked_at = null,
+      answered = answered + 1, correct = correct + v_ok::int
+  where account_id = a.id;
+  return (s1_account_json(a) || jsonb_build_object('correct', v_ok, 'right', q.right_at, 'points', v_pts, 'tap', v_tap))::json;
+end $$;
+
+revoke execute on function public.s1_quiz_next(text), public.s1_quiz_answer(text, int) from public;
+grant execute on function public.s1_quiz_next(text), public.s1_quiz_answer(text, int) to anon, authenticated;

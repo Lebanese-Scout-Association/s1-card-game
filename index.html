@@ -481,6 +481,20 @@ body.locked .auth{display:grid;place-items:center}
   .chips{flex-wrap:nowrap;gap:6px}.gear{width:34px;height:34px}
   .chatpage.on{display:flex;flex-direction:column}
   .tradepage.page.on{display:block;padding-top:14px}.tradepage>.wrap{display:block}
+/* challenges (quiz) */
+.quizpage.page.on{display:block;padding-top:14px}.quizpage>.wrap{display:block}
+.quizpage .bookhead .sub{display:block}
+.qzbar{max-width:440px;margin:0 auto 14px;font-size:13px;color:var(--mute)}
+.qzbar .qb{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}
+.qzbar .qb i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--orange));transition:width .3s}
+.qzcard{max-width:440px;margin:0 auto;text-align:center}
+.qzpic{width:190px;height:190px;margin:0 auto 12px;border-radius:18px;border:1px solid var(--line);background:#fff no-repeat 50% 36%/200% auto}
+.qzcard h3{margin:0;font-size:19px}
+#quizName{color:var(--mute);margin:4px 0 0;min-height:1.3em}
+.qzopts{display:grid;gap:8px;margin:12px 0}
+.qzo{width:100%;min-height:46px;padding:10px 14px;font-size:15px;white-space:normal}
+.qzo.ok{box-shadow:inset 0 0 0 2px #3ddc84;color:#9be7a8}
+.qzo.no{box-shadow:inset 0 0 0 2px var(--otw);color:#ffb4a8}
   .drpage.page.on{display:block;padding-top:14px;padding-bottom:14px}.drpage>.wrap{display:block}
   .drpage .bookhead .sub{display:block}
   .tray{top:0;padding:10px}.tslots{gap:6px}
@@ -611,6 +625,7 @@ body.locked .auth{display:grid;place-items:center}
       <button class="btn ghost" id="openBtn">Open pack</button>
       <button class="btn ghost" id="againBtn" hidden>Next pack</button>
       <button class="btn ghost" id="askBtn" type="button" hidden>Ask the admin for more</button>
+      <button class="btn ghost" id="quizBtn" type="button">Challenges</button>
     </div>
     <p class="more" id="moreNote" aria-live="polite"></p>
     <div class="odds">
@@ -670,6 +685,18 @@ body.locked .auth{display:grid;place-items:center}
   <div class="creply" id="chatReply" hidden><span id="chatReplyTxt"></span><button type="button" id="chatReplyX" aria-label="Cancel the reply">✕</button></div>
   <form class="chatform" id="chatForm"><input id="chatIn" dir="auto" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Write a message" aria-label="Message"><button class="btn csend" type="submit" id="chatGo" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.1 15 12 3.4 13.9z"/></svg></button></form>
   <p class="aerr" id="chatMsg" role="status"></p>
+</div></section>
+
+<section class="book page quizpage" data-page="quiz" aria-labelledby="quizH"><div class="wrap">
+  <div class="bookhead"><div><h2 id="quizH">Challenges</h2><p class="sub">Answer questions about the leaders. Each right answer is 5 points, and every 50 points become 1 pack.</p></div><button class="btn ghost" id="quizBack" type="button">← Packs</button></div>
+  <div class="qzbar"><span id="quizPts" aria-live="polite"></span><div class="qb"><i id="quizBar"></i></div></div>
+  <div class="qzcard">
+    <div class="qzpic" id="quizPic" role="img" aria-label="Picture of the leader"></div>
+    <h3 id="quizQ"></h3><p id="quizName"></p>
+    <div class="qzopts" id="quizOpts"></div>
+    <p class="aerr" id="quizMsg" role="status"></p>
+    <button class="btn" id="quizNext" type="button" hidden>Next question</button>
+  </div>
 </div></section>
 
 <section class="book page tradepage" data-page="trade" aria-labelledby="tradeH"><div class="wrap">
@@ -1360,11 +1387,11 @@ async function startCam(){
   camRaf=requestAnimationFrame(tick);
 }
 // ---- pages: the bottom bar switches between Packs, Booklet, Leaderboard and Settings ----
-const TABS=["packs","book","draft","code","chat","board","settings","trade"];let bookCentred=false;
+const TABS=["packs","book","draft","code","chat","board","settings","trade","quiz"];let bookCentred=false;
 function showTab(t){
   if(!TABS.includes(t))t="packs";
   document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.dataset.page===t));
-  document.querySelectorAll(".tabbar button").forEach(b=>{const on=b.dataset.tab===(t==="trade"?"book":t);b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  document.querySelectorAll(".tabbar button").forEach(b=>{const on=b.dataset.tab===(t==="trade"?"book":t==="quiz"?"packs":t);b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   try{sessionStorage.setItem("s1-tab",t)}catch(e){}
   if(t!=="code")stopCam();   // leaving the Code page lets go of the camera
   scrollTo(0,0);
@@ -1374,6 +1401,7 @@ function showTab(t){
   if(t==="board")loadBoard();
   if(t==="chat")chatStart();else chatStop();
   if(t==="trade")tradeStart();else tradeStop();
+  if(t==="quiz")quizLoad();
   if(t==="draft")drShow();else drClose();
   $("setBtn").classList.toggle("on",t==="settings");
 }
@@ -1716,6 +1744,46 @@ function tradeStart(){
 function tradeStop(){clearInterval(tradeTimer);tradeTimer=0}
 $("tSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setTrMode(b.dataset.mode)});
 $("tradeBtn").addEventListener("click",()=>showTab("trade"));$("tradeBack").addEventListener("click",()=>showTab("book"));
+// ---------- Challenges (quiz): the database picks each question and checks the answer (s1_quiz_next, s1_quiz_answer) ----------
+// 5 points for a right answer, every 50 points become 1 pack. The page never knows the right answer before the player taps.
+const QUIZ_Q={1:"What is this leader's role?",2:"Who is this leader?",3:"Which group is this leader from?"};
+let quizBusy=false,quizOpen=false;
+const quizMsg=(t,good)=>{const m=$("quizMsg");m.textContent=t||"";m.classList.toggle("good",!!good)};
+const quizPts=p=>{$("quizPts").textContent=`${p} of 50 points to your next pack`;$("quizBar").style.width=Math.min(100,p*2)+"%"};
+async function quizLoad(){
+  if(quizBusy||quizOpen||!AUTH)return;
+  quizBusy=true;quizMsg("");$("quizNext").hidden=true;
+  try{const r=await rpc("s1_quiz_next",{p_token:AUTH.token});
+    if(r.error==="NO_SESSION")return kicked();
+    if(!r.ok)throw new Error("quiz");
+    quizPts(+r.points||0);
+    $("quizPic").style.backgroundImage=`url(${src({id:+r.card})})`;
+    $("quizQ").textContent=QUIZ_Q[r.kind]||"";
+    $("quizName").textContent=r.name||"";
+    $("quizOpts").innerHTML=(Array.isArray(r.options)?r.options:[]).map((o,i)=>`<button type="button" class="btn ghost qzo" data-i="${i}">${esc(o)}</button>`).join("");
+    quizOpen=true;
+  }catch(e){quizMsg("The challenge can't be loaded. Check your connection and try again.");$("quizNext").textContent="Try again";$("quizNext").hidden=false}
+  quizBusy=false;
+}
+$("quizOpts").addEventListener("click",async e=>{
+  const b=e.target.closest(".qzo");if(!b||quizBusy||!quizOpen||!AUTH)return;
+  quizBusy=true;quizMsg("");
+  try{const r=await rpc("s1_quiz_answer",{p_token:AUTH.token,p_choice:+b.dataset.i});
+    if(r.error==="NO_SESSION")return kicked();
+    if(r.error==="TOO_FAST"){quizMsg("Take a second to look first, then answer.");quizBusy=false;return}
+    if(r.error==="NO_QUESTION"){quizBusy=false;quizOpen=false;return quizLoad()}
+    if(!r.ok)throw new Error("quiz");
+    quizOpen=false;
+    document.querySelectorAll("#quizOpts .qzo").forEach((x,i)=>{x.disabled=true;if(i===r.right)x.classList.add("ok");else if(x===b)x.classList.add("no")});
+    const was=left();apply(r);if(was<=0&&left()>0&&!revealed)resetStage();else renderDaily();
+    quizPts(+r.points||0);
+    quizMsg(r.tap?"Correct! That makes 50 points: 1 pack added.":r.correct?"Correct! +5 points.":"Not this time. The right answer is marked.",r.correct);
+    $("quizNext").textContent="Next question";$("quizNext").hidden=false;
+  }catch(err){quizMsg("That answer didn't reach the server. Check your connection and tap it again.")}
+  quizBusy=false;
+});
+$("quizNext").addEventListener("click",quizLoad);
+$("quizBtn").addEventListener("click",()=>showTab("quiz"));$("quizBack").addEventListener("click",()=>showTab("packs"));
 // the orange dot: look for new offers once a minute, and when the player comes back to the page
 setInterval(()=>{if(!document.hidden&&!tradeTimer)loadTrades()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadTrades()});
@@ -1747,6 +1815,7 @@ function enter(r,token){
   const pg=$("pages");pg.scrollLeft=(pg.scrollWidth-pg.clientWidth)/2;
   // arrived from a QR code link (…?code=XXXX): use it now
   if(urlCode){const c=urlCode;urlCode="";openCode();$("codeIn").value=c;redeem(c)}
+  else if(document.querySelector('.page.on[data-page="quiz"]'))quizLoad();
 }
 $("authSwap").addEventListener("click",()=>{if(!authBusy)setMode(!signUp)});
 $("authForm").addEventListener("submit",async e=>{

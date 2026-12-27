@@ -205,6 +205,183 @@ header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justif
 .qzo{width:100%;min-height:46px;padding:10px 14px;font-size:15px;white-space:normal}
 .qzo.ok{box-shadow:inset 0 0 0 2px #3ddc84;color:#9be7a8}
 .qzo.no{box-shadow:inset 0 0 0 2px var(--otw);color:#ffb4a8}
+/* mini-games (2026-12-26): eight games with the leaders, on their own page beside Challenges. Every class starts
+   with mg- so nothing here touches the rest of the game. The games sit on the light fleur-de-lis wall, like the packs page. */
+.book.minipage.page.on{display:block;padding-top:14px;padding-bottom:20px}.book.minipage>.wrap{display:block}   /* stronger than the phone rules for .book pages */
+.minipage .bookhead .sub{display:block}
+.mg-bar{max-width:none;margin:0 0 16px}
+.mg-menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.mg-pick{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;text-align:left;padding:12px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,#15241d,#0e1a15);color:var(--ink);min-height:104px;transition:transform .15s,border-color .15s}
+.mg-pick:hover{transform:translateY(-2px);border-color:rgba(240,180,41,.5)}
+.mg-pick .mg-th{width:64px;aspect-ratio:5/7;border-radius:8px;overflow:hidden;position:relative;transform:rotate(-4deg);box-shadow:0 6px 14px rgba(0,0,0,.35);background:#fff}
+.mg-pick .mg-th img{width:100%;height:100%;object-fit:cover;display:block}
+.mg-pick b{display:block;font:600 19px/1.15 Oswald,sans-serif}
+.mg-pick small{display:block;color:var(--mute);font-size:13.5px;line-height:1.35;margin-top:3px}
+.mg-top{margin-bottom:12px}
+.mg-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+.mg-wall{background:#eaeaea url("bg-fleur.webp") repeat;background-size:291px 204px;border-radius:20px;padding:18px;color:#2b2b2d}
+.mg-side{background:linear-gradient(180deg,#15241d,#0e1a15);border:1px solid var(--line);border-radius:20px;padding:18px;display:grid;gap:12px;position:sticky;top:90px}
+.mg-side h3{margin:0;font:600 30px/1.05 Oswald,sans-serif}
+.mg-how{margin:0;color:var(--mute);font-size:15px}
+.mg-stats{display:flex;flex-wrap:wrap;gap:8px}
+.mg-stat{flex:1 1 84px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:7px 11px}
+.mg-stat small{display:block;color:var(--mute);font-size:13px}
+.mg-stat b{display:block;font:600 22px/1.15 Oswald,sans-serif}
+.mg-stat:last-child b{color:var(--gold)}
+.mg-acts{display:flex;flex-wrap:wrap;gap:8px}.mg-acts:empty{display:none}.mg-acts .btn{flex:1 1 auto}
+.mg-wall .btn{min-height:46px}
+.mg-wall .btn:disabled{opacity:.5;cursor:default}
+.mg-hint{margin:0;font-weight:500;color:#3b3b3e}
+.mg-lbl{display:block;font-weight:700;color:#2b2b2d;margin-bottom:6px}
+.mg-in{font:inherit;font-size:16px;width:100%;min-height:48px;border-radius:12px;border:2px solid #3f3f41;padding:8px 12px;background:#fff;color:#1d1d1f}
+.mg-in:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.mg-row{display:flex;gap:8px}.mg-row .mg-in{flex:1}
+@keyframes mgShake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes mgPop{40%{transform:scale(1.06)}}
+.mg-back{position:absolute;inset:0;container-type:inline-size;background:linear-gradient(rgba(251,251,251,.5),rgba(251,251,251,.5)),#fbfbfb url("bg-fleur.webp") 0 0/97px 68px repeat}
+.mg-back::before{content:"";position:absolute;left:0;right:0;top:0;height:13%;background:#3f3f41;border-bottom:1px dashed #fff}
+.mg-back .mg-u{position:absolute;left:0;right:0;top:34%;display:flex;justify-content:center;align-items:flex-end;gap:2.5cqw;height:30cqw}
+.mg-back .mg-u i{width:9cqw;border-radius:99px 99px 0 0}
+.mg-back .mg-e{position:absolute;left:50%;top:calc(34% + 22cqw);transform:translateX(-50%);width:32cqw;height:32cqw;border-radius:50%;background:#fff;box-shadow:0 0 0 1.6cqw #3f3f41;display:grid;place-items:center;font:700 20cqw/1 Oswald,sans-serif;color:#3f3f41}
+/* leader of the day */
+.mg-dl{display:grid;gap:14px}
+.mg-dltop{display:flex;gap:16px;align-items:flex-start}
+.mg-mys{width:clamp(80px,16vw,116px);aspect-ratio:5/7;flex:none;border-radius:10px;overflow:hidden;position:relative;box-shadow:0 10px 22px rgba(0,0,0,.2)}
+.mg-mys img{width:100%;height:100%;object-fit:cover;display:block}
+.mg-dlform{flex:1}
+.mg-sugg{display:grid;gap:6px;margin-top:6px}
+.mg-sg{display:flex;align-items:center;gap:10px;min-height:46px;border:0;border-radius:10px;background:#fff;color:#1d1d1f;text-align:left;padding:4px 10px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.mg-sg img{width:30px;border-radius:4px}
+.mg-glist{display:grid;gap:8px}
+.mg-grow{display:grid;grid-template-columns:50px minmax(0,1fr);gap:12px;align-items:center;background:rgba(255,255,255,.93);border-radius:14px;padding:8px 10px;color:#1d1d1f;box-shadow:0 4px 12px rgba(0,0,0,.08);animation:mgPop .4s}
+.mg-grow>img{width:50px;border-radius:6px;display:block}
+.mg-grow b{display:block;margin-bottom:4px}
+.mg-clues{display:flex;flex-wrap:wrap;gap:6px}
+.mg-clue{border-radius:9px;padding:3px 10px;font-size:14px;font-weight:600;line-height:1.3;color:#fff;background:#6b6f73}
+.mg-clue small{display:block;font-size:13px;font-weight:500;opacity:.85}
+.mg-clue.mg-y{background:#2e9e5a}.mg-clue.mg-h{background:#d9822b}
+.mg-note{margin:0;padding:8px 12px;border-radius:12px;background:#3f3f41;color:#fff;font-size:14px}
+/* catch the icon */
+.mg-field{position:relative;height:clamp(360px,60vh,540px);border-radius:16px;overflow:hidden;background:rgba(255,255,255,.3);box-shadow:inset 0 0 0 2px rgba(63,63,65,.15);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.mg-field.mg-hurt{animation:mgHurt .45s}
+@keyframes mgHurt{0%{box-shadow:inset 0 0 0 8px rgba(201,57,62,.85)}}
+.mg-fc{position:absolute;left:0;top:0;padding:0;border:0;background:none;border-radius:8px;overflow:hidden;box-shadow:0 8px 18px rgba(0,0,0,.25);will-change:transform;touch-action:manipulation}
+.mg-fc img{display:block;width:100%;aspect-ratio:5/7;object-fit:cover;pointer-events:none}
+.mg-pop{position:absolute;transform:translate(-50%,0);font:700 28px Oswald,sans-serif;pointer-events:none;animation:mgRise .9s forwards;z-index:4}
+.mg-pop.mg-good{color:#1c7f45;text-shadow:0 2px 0 #fff}.mg-pop.mg-bad{color:#c9393e;text-shadow:0 2px 0 #fff}
+@keyframes mgRise{to{transform:translate(-50%,-56px);opacity:0}}
+.mg-cover{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;z-index:5;background:rgba(234,234,234,.84);padding:20px;color:#2b2b2d}
+.mg-cover b{font:600 26px/1.1 Oswald,sans-serif}
+.mg-cover p{margin:0;font-weight:500}
+/* build the tree */
+.mg-tree{display:grid;gap:14px}
+.mg-troot{justify-self:center;background:#3f3f41;color:#fff;font:600 19px Oswald,sans-serif;padding:8px 20px;border-radius:999px}
+.mg-branches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;border-top:3px solid #3f3f41;padding-top:14px}
+.mg-branch{border:0;border-radius:14px;background:rgba(255,255,255,.93);padding:10px;color:#1d1d1f;display:grid;gap:8px;text-align:left;align-content:start;box-shadow:0 6px 16px rgba(0,0,0,.1)}
+.mg-shake{animation:mgShake .4s}
+.mg-bh{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;line-height:1.2}
+.mg-bh i{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.mg-slots{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mg-slot{aspect-ratio:5/7;border-radius:8px;border:2px dashed rgba(0,0,0,.2);overflow:hidden}
+.mg-slot img{width:100%;height:100%;object-fit:cover;display:block;animation:mgPop .4s}
+.mg-tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px}
+.mg-tc{border:0;background:none;padding:0;color:#2b2b2d;text-align:center;border-radius:10px}
+.mg-tc img{width:100%;display:block;border-radius:10px;aspect-ratio:5/7;object-fit:cover;box-shadow:0 6px 14px rgba(0,0,0,.18);transition:transform .15s}
+.mg-tc span{display:block;font-weight:700;font-size:14px;line-height:1.2;margin-top:5px}
+.mg-tc small{display:block;font-size:13px;color:#555;line-height:1.25}
+.mg-tc.mg-sel img{outline:4px solid var(--gold);outline-offset:2px;transform:translateY(-5px)}
+/* who's behind the card */
+.mg-peekw{display:grid;gap:12px;max-width:460px;margin:0 auto}
+.mg-peek{width:min(240px,60vw);aspect-ratio:5/7;margin:0 auto;border-radius:14px;overflow:hidden;background:#ddd;box-shadow:0 14px 30px rgba(0,0,0,.22)}
+.mg-peek img{width:100%;height:100%;object-fit:cover;display:block;transform-origin:50% 18%;transform:scale(3.4);filter:blur(16px);transition:none}
+.mg-peek img.mg-go{transform:scale(2.4);filter:blur(0);transition:transform 9s linear,filter 9s linear}
+.mg-peek img.mg-show{transform:scale(1);filter:none;transition:transform .6s,filter .6s}
+.mg-choices,.mg-qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mg-qo{min-height:50px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:#1a2620;color:var(--ink);font-weight:600;padding:8px 12px;line-height:1.25}
+.mg-qo img{width:100%;max-width:110px;display:block;margin:0 auto 6px;border-radius:8px}
+.mg-qo.mg-right{background:#2e9e5a}.mg-qo.mg-wrong{background:#c9393e}
+/* card duel */
+.mg-duel{display:grid;gap:14px}
+.mg-coll{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.mg-cc{position:relative;padding:0;border:0;background:none;border-radius:10px}
+.mg-cc img{width:100%;display:block;border-radius:10px;aspect-ratio:5/7;object-fit:cover;box-shadow:0 6px 14px rgba(0,0,0,.2)}
+.mg-cc.mg-sel img{outline:4px solid var(--gold);outline-offset:2px}
+.mg-cc .mg-ord{position:absolute;top:-8px;left:-8px;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#1a0f00;font-weight:800;display:none;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.mg-cc.mg-sel .mg-ord{display:grid}
+.mg-cc .mg-pw{position:absolute;bottom:6px;right:6px;background:#1a1a1a;color:#fff;font:600 14px Oswald,sans-serif;padding:1px 9px;border-radius:99px}
+.mg-home{justify-self:center;background:#3f3f41;color:#fff;border-radius:999px;padding:6px 16px;font-size:15px;text-align:center}
+.mg-home b{color:var(--gold)}
+.mg-vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}
+.mg-fighter{display:grid;gap:8px;justify-items:center}
+.mg-who{font:600 16px Oswald,sans-serif;color:#2b2b2d}
+.mg-fighter img{width:100%;max-width:180px;display:block;border-radius:10px;box-shadow:0 8px 18px rgba(0,0,0,.2);transition:box-shadow .3s}
+.mg-fighter.mg-win img{box-shadow:0 0 0 5px #2e9e5a,0 8px 18px rgba(0,0,0,.2)}
+.mg-brk{list-style:none;margin:0;padding:8px 12px;background:#1a2620;color:#fff;border-radius:12px;font-size:14px;width:100%;max-width:180px}
+.mg-brk li{display:flex;justify-content:space-between;gap:8px}
+.mg-tot{font:700 36px/1 Oswald,sans-serif;color:#2b2b2d}
+.mg-fighter.mg-win .mg-tot{color:#1c7f45}
+.mg-vsx{font:700 30px Oswald,sans-serif;color:#3f3f41}
+/* morse */
+.mg-morse{display:grid;gap:14px}
+.mg-lamprow{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.mg-lamp{width:80px;height:80px;border-radius:50%;background:#4a3d18;box-shadow:inset 0 -8px 14px rgba(0,0,0,.5),0 0 0 6px #3f3f41;flex:none}
+.mg-lamp.mg-on{background:#ffe27a;box-shadow:0 0 34px 12px rgba(255,214,90,.8),0 0 0 6px #3f3f41}
+.mg-mcol{display:grid;gap:10px;justify-items:start}
+.mg-code{display:flex;flex-wrap:wrap;gap:8px}
+.mg-code span{background:#1a2620;color:#ffe27a;font:700 24px/1 Oswald,sans-serif;letter-spacing:4px;padding:9px 12px;border-radius:10px;min-width:48px;text-align:center}
+.mg-mtable{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}
+.mg-mtable span{background:rgba(255,255,255,.9);color:#1d1d1f;border-radius:8px;padding:4px 9px;font-size:15px;display:flex;justify-content:space-between;letter-spacing:2px}
+.mg-rev{display:flex;gap:12px;align-items:center}.mg-rev:empty{display:none}
+.mg-rev img{width:90px;border-radius:8px;box-shadow:0 6px 14px rgba(0,0,0,.2);animation:mgPop .4s}
+.mg-rev b{display:block;font:600 20px Oswald,sans-serif}
+.mg-rev small{color:#444;font-size:14px}
+/* sort the units */
+.mg-lane{position:relative;height:clamp(300px,48vh,440px);border-radius:16px;background:rgba(255,255,255,.3);box-shadow:inset 0 0 0 2px rgba(63,63,65,.15);overflow:hidden}
+.mg-faller{position:absolute;left:50%;top:6px;width:120px;margin-left:-60px;text-align:center;will-change:transform}
+.mg-faller img{width:100%;border-radius:10px;display:block;box-shadow:0 10px 22px rgba(0,0,0,.25)}
+.mg-faller span{display:block;margin:6px -50px 0;background:#1a2620;color:#fff;border-radius:10px;padding:3px 10px;font-size:14px;font-weight:600;line-height:1.3}
+.mg-bins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.mg-bin{min-height:64px;border:0;border-radius:14px;background:var(--bc);font:600 18px Oswald,sans-serif;box-shadow:0 6px 14px rgba(0,0,0,.15)}
+.mg-bin small{display:block;font:500 13px Inter,sans-serif;opacity:.8}
+.mg-bin.mg-good{animation:mgPop .5s;box-shadow:0 0 0 4px #2e9e5a}
+.mg-bin.mg-shake{box-shadow:0 0 0 4px #c9393e}
+.mg-bin.mg-want{box-shadow:0 0 0 4px #1a1a1a}
+@media(hover:none){.mg-bin small{display:none}}
+/* the trail */
+.mg-map svg{width:100%;height:auto;display:block;border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.15)}
+#mgHiker{transition:transform 1s ease-in-out}
+.mg-qbox{margin-top:12px;background:linear-gradient(180deg,#15241d,#0e1a15);border-radius:16px;padding:14px 16px;color:var(--ink);display:grid;gap:10px}
+.mg-qbox h4{margin:0;font:600 21px/1.15 Oswald,sans-serif}
+.mg-qhead{color:var(--mute);font-size:14px;font-weight:600}
+.mg-qmsg{margin:0;min-height:1.5em;color:var(--mute)}
+.mg-pack1{display:flex;gap:14px;align-items:center}
+.mg-pack1 img{width:110px;border-radius:10px;animation:mgPop .5s}
+/* end of a game */
+.mg-modal{position:fixed;inset:0;z-index:35;display:none;place-items:center;background:rgba(4,9,7,.72);padding:20px}
+.mg-modal.on{display:grid}
+.mg-box{background:linear-gradient(180deg,#15241d,#0e1a15);border:1px solid var(--line);border-radius:22px;padding:24px;max-width:420px;width:100%;text-align:center;display:grid;gap:10px;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.mg-box h2{margin:0;font-size:32px;line-height:1.05}
+.mg-big{font:700 48px/1 Oswald,sans-serif;color:var(--gold)}
+.mg-box p{margin:0;color:var(--mute)}
+.mg-box .mg-saved{color:var(--ink);font-weight:600}.mg-box .mg-saved.good{color:#9be7a8}
+.mg-box .mg-row{justify-content:center;margin-top:6px}.mg-box .mg-row .btn{flex:1}
+@media(max-width:860px){
+  .mg-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  .mg-side{order:-1;position:static;padding:12px 14px;gap:8px;border-radius:16px}
+  .mg-side h3{font-size:24px}.mg-how{font-size:13.5px;line-height:1.4}
+  .mg-stat{padding:4px 10px;flex-basis:64px}.mg-stat b{font-size:18px}
+  .mg-acts .btn{min-height:42px;padding:7px 12px;font-size:14px}
+  .mg-wall{padding:12px;border-radius:16px}
+}
+@media(max-width:600px){
+  .mg-menu{grid-template-columns:minmax(0,1fr);gap:8px}
+  .mg-pick{min-height:84px;grid-template-columns:52px minmax(0,1fr);padding:10px}.mg-pick .mg-th{width:52px}
+  .mg-branches{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mg-tray{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.mg-tc small{display:none}.mg-tc span{font-size:13px}
+  .mg-coll{gap:8px}.mg-brk{font-size:13px;padding:6px 8px}.mg-vs{gap:6px}.mg-vsx{font-size:22px}
+  .mg-faller{width:96px;margin-left:-48px}.mg-bin{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.minipage *,.mg-box{animation-duration:.01s!important}#mgHiker{transition:none}}
 /* booklet badges: display only, worked out in the browser from the booklet (no packs, nothing sent to the server) */
 .badges{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;padding:2px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .badges::-webkit-scrollbar{display:none}
@@ -626,6 +803,7 @@ body.locked .auth{display:grid;place-items:center}
       <button class="btn ghost" id="againBtn" hidden>Next pack</button>
       <button class="btn ghost" id="askBtn" type="button" hidden>Ask the admin for more</button>
       <button class="btn ghost" id="quizBtn" type="button">Challenges</button>
+      <button class="btn ghost" id="miniBtn" type="button">Mini-games</button>
     </div>
     <p class="more" id="moreNote" aria-live="polite"></p>
     <div class="odds">
@@ -698,6 +876,23 @@ body.locked .auth{display:grid;place-items:center}
     <button class="btn" id="quizNext" type="button" hidden>Next question</button>
   </div>
 </div></section>
+
+<section class="book page minipage" data-page="mini" aria-labelledby="mgH"><div class="wrap">
+  <div class="bookhead"><div><h2 id="mgH">Mini-games</h2><p class="sub">Eight games with the leaders. Their points join your Challenges points: every 50 points become 1 pack. Mini-games give up to 100 points a day.</p></div><button class="btn ghost" id="mgBack" type="button">← Packs</button></div>
+  <div class="qzbar mg-bar"><span id="mgPts" aria-live="polite">Play a game to earn points toward your next pack.</span><div class="qb"><i id="mgBar"></i></div></div>
+  <div class="mg-menu" id="mgMenu"></div>
+  <div id="mgGame" hidden>
+    <div class="mg-top"><button class="btn ghost" id="mgAll" type="button">← All games</button></div>
+    <div class="mg-grid">
+      <div class="mg-wall"><div id="mgPlay"></div></div>
+      <aside class="mg-side"><h3 id="mgName"></h3><p class="mg-how" id="mgHow"></p><div class="mg-stats" id="mgStats"></div><div class="mg-acts" id="mgActs"></div></aside>
+    </div>
+  </div>
+</div></section>
+<div class="mg-modal" id="mgEnd" role="dialog" aria-modal="true" aria-labelledby="mgEndH"><div class="mg-box">
+  <h2 id="mgEndH"></h2><div class="mg-big" id="mgEndPts"></div><p id="mgEndTxt"></p><p class="mg-saved" id="mgEndSaved" aria-live="polite"></p>
+  <div class="mg-row"><button class="btn" id="mgAgain" type="button">Play again</button><button class="btn ghost" id="mgClose" type="button">All games</button></div>
+</div></div>
 
 <section class="book page tradepage" data-page="trade" aria-labelledby="tradeH"><div class="wrap">
   <div class="bookhead"><div><h2 id="tradeH">Trade cards</h2><p class="sub">Turn 5 cards into a better one, or swap with another player.</p></div><button class="btn ghost" id="tradeBack" type="button">← Booklet</button></div>
@@ -1389,11 +1584,12 @@ async function startCam(){
   camRaf=requestAnimationFrame(tick);
 }
 // ---- pages: the bottom bar switches between Packs, Booklet, Leaderboard and Settings ----
-const TABS=["packs","book","draft","code","chat","board","settings","trade","quiz"];let bookCentred=false;
+const TABS=["packs","book","draft","code","chat","board","settings","trade","quiz","mini"];let bookCentred=false;
+const MINI={show(){},stop(){}};   // filled in by the mini-games code further down
 function showTab(t){
   if(!TABS.includes(t))t="packs";
   document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.dataset.page===t));
-  document.querySelectorAll(".tabbar button").forEach(b=>{const on=b.dataset.tab===(t==="trade"?"book":t==="quiz"?"packs":t);b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  document.querySelectorAll(".tabbar button").forEach(b=>{const on=b.dataset.tab===(t==="trade"?"book":t==="quiz"||t==="mini"?"packs":t);b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   try{sessionStorage.setItem("s1-tab",t)}catch(e){}
   if(t!=="code")stopCam();   // leaving the Code page lets go of the camera
   scrollTo(0,0);
@@ -1404,6 +1600,7 @@ function showTab(t){
   if(t==="chat")chatStart();else chatStop();
   if(t==="trade")tradeStart();else tradeStop();
   if(t==="quiz")quizLoad();
+  if(t==="mini")MINI.show();else MINI.stop();
   if(t==="draft")drShow();else drClose();
   $("setBtn").classList.toggle("on",t==="settings");
 }
@@ -1786,6 +1983,342 @@ $("quizOpts").addEventListener("click",async e=>{
 });
 $("quizNext").addEventListener("click",quizLoad);
 $("quizBtn").addEventListener("click",()=>showTab("quiz"));$("quizBack").addEventListener("click",()=>showTab("packs"));
+// ---------- Mini-games (2026-12-26): eight games with the leaders ----------
+// The games run here in the page. When one starts the database notes it (s1_mini_start); when it ends the score
+// goes to s1_mini_end, which keeps it within limits (a top score per game, Leader of the Day once a day, 100 points
+// a day) and adds it to the Challenges points: every 50 points become 1 pack.
+(()=>{
+const RN={1:"Icon",2:"Legendary",3:"Ones to Watch",4:"Epic",5:"Rare",6:"Common"};
+const img=id=>"cards/"+String(id).padStart(2,"0")+".webp";
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sample=(a,n)=>shuffle(a).slice(0,n);
+const wpick=pool=>{let x=Math.random()*pool.reduce((s,c)=>s+W[c.r],0);for(const c of pool){x-=W[c.r];if(x<0)return c}return pool[pool.length-1]};   // the pack odds
+// every card with its group and its team in the booklet tree (from CARDS, TREES and GROUP above)
+const MC=(()=>{const TO={S1:0,SD:1,S6:2,S5:3,GC:4,IC:5,OW:6},where={};
+  const walk=(n,ti)=>{if(n.id)(where[n.id]=where[n.id]||[]).push({ti,team:n.unit,dot:"#3f3f41"});if(n.ids)for(const id of n.ids)(where[id]=where[id]||[]).push({ti,team:n.unit,dot:n.dot||"#3f3f41"});for(const k of n.kids||[])walk(k,ti)};
+  TREES.forEach((t,i)=>walk(t,i));
+  return CARDS.map(c=>{const [gk,gn]=GROUP(c),w=(where[c.id]||[]).find(x=>x.ti===TO[gk])||(where[c.id]||[])[0]||{team:gn,dot:"#3f3f41"};
+    return {id:c.id,name:c.name.replace(/^Ch\.\s*/,""),role:c.role||"",r:c.r,g:gn,team:w.team,dot:w.dot}})})();
+const byId=Object.fromEntries(MC.map(c=>[c.id,c]));
+const GROUPS=[...new Set(MC.map(c=>c.g))];
+const UNITS=["#f7941d","#b5b5b5","#ec4c9a","#f2df1f","#1ba34b","#e02a2a"],UH=[55,70,85,85,70,55];
+const backHTML=t=>`<div class="mg-back"><div class="mg-u">${UNITS.map((c,i)=>`<i style="background:${c};height:${UH[i]}%"></i>`).join("")}</div><div class="mg-e">${t}</div></div>`;
+// timers, animation loops and listeners of the game on screen; all stopped when it closes
+let timers=[],stops=[],offs=[];
+const T={
+  after(f,ms){const h=setTimeout(f,ms);timers.push(h);return h},
+  loop(f){let on=true,last=performance.now();const step=t=>{if(!on)return;const dt=Math.min(.05,(t-last)/1000);last=t;if(f(dt,t)===false){on=false;return}requestAnimationFrame(step)};requestAnimationFrame(step);stops.push(()=>{on=false})},
+  on(el,ev,fn){el.addEventListener(ev,fn);offs.push(()=>el.removeEventListener(ev,fn))},
+  clear(){timers.forEach(clearTimeout);timers=[];stops.forEach(s=>s());stops=[];offs.forEach(o=>o());offs=[]}
+};
+let cur=null,startP=null,practice=false;
+const play=()=>$("mgPlay");
+function showPts(p,today){p=+p||0;$("mgPts").textContent=`${p} of 50 points to your next pack`+(today!=null?` · ${+today||0} of 100 mini-game points today`:"");$("mgBar").style.width=Math.min(100,p*2)+"%"}
+const A={
+  stat(k,label,v){let e=$("mgst-"+k);if(!e){e=document.createElement("div");e.className="mg-stat";e.id="mgst-"+k;e.innerHTML="<small></small><b></b>";$("mgStats").append(e)}e.firstChild.textContent=label;e.lastChild.textContent=v},
+  act(label,fn){const b=document.createElement("button");b.type="button";b.className="btn ghost";b.textContent=label;b.addEventListener("click",fn);$("mgActs").append(b);return b},
+  // a game begins: the database notes the time (a score sent too soon after doesn't count)
+  begin(){practice=false;if(!AUTH){startP=null;return Promise.resolve(null)}
+    const g=cur.id;
+    startP=rpc("s1_mini_start",{p_token:AUTH.token,p_game:g}).then(r=>{if(r&&r.error==="NO_SESSION"){kicked();return null}if(r&&r.ok){showPts(r.points,r.today);return r}return null}).catch(()=>null);
+    return startP},
+  practice(){practice=true;startP=null},
+  // a game ends: show the score, then save it
+  finish(title,pts,text){
+    const g=cur.id,sp=startP,prac=practice,sv=$("mgEndSaved");startP=null;
+    $("mgEndH").textContent=title;$("mgEndPts").textContent=pts+" points";$("mgEndTxt").textContent=text;sv.className="mg-saved";
+    T.after(()=>{$("mgEnd").classList.add("on");$("mgAgain").focus()},500);
+    if(prac){sv.textContent="Practice game: no points saved.";return}
+    if(!sp){sv.textContent="";return}
+    sv.textContent="Saving your points…";
+    sp.then(s=>{if(!s){sv.textContent="Your points couldn't be saved. Check your connection and play again.";return}
+      return rpc("s1_mini_end",{p_token:AUTH.token,p_game:g,p_points:Math.max(0,Math.round(pts))}).then(r=>{
+        if(r.error==="NO_SESSION")return kicked();
+        if(r.error==="TOO_FAST"){sv.textContent="That game was too quick to count. Play a full game to earn points.";return}
+        if(!r.ok)throw new Error("mini");
+        const was=left();apply(r);if(was<=0&&left()>0&&!revealed)resetStage();else renderDaily();
+        showPts(r.points,r.today);quizPts(+r.points||0);
+        const n=+r.given||0,k=+r.packs||0;
+        sv.textContent=(r.note==="DAILY_DONE"?"You already played today's leader, so this game gives no points. ":
+          r.note==="DAY_CAP"?(n?`+${n} points saved. That reaches today's 100 mini-game points. `:"You've reached today's 100 mini-game points. Come back tomorrow for more. "):
+          n?`+${n} points saved. `:"No points to save this time. ")+(k?`That makes 50 points: ${k} pack${k>1?"s":""} added!`:"");
+        sv.classList.toggle("good",n>0)})})
+    .catch(()=>{sv.textContent="Your points couldn't be saved. Check your connection and play again."})}
+};
+
+// ---------- 1 Leader of the Day ----------
+function gDaily(){
+  const P=play(),MAX=6,PTS=[12,10,8,6,4,2];
+  let h=7;for(const ch of today())h=(h*31+ch.charCodeAt(0))>>>0;
+  const todays=MC[h%MC.length];
+  let target=todays,guesses=[],over=false;
+  P.innerHTML=`<div class="mg-dl">
+   <div class="mg-dltop"><div class="mg-mys" id="mgDMys"></div>
+    <div class="mg-dlform"><label class="mg-lbl" for="mgDIn" id="mgDLbl">Who is today's mystery leader?</label>
+     <input class="mg-in" id="mgDIn" type="text" autocomplete="off" spellcheck="false" placeholder="Start typing a name">
+     <div class="mg-sugg" id="mgDSug"></div></div></div>
+   <p class="mg-note" id="mgDNote" hidden></p>
+   <p class="mg-hint">Green matches the mystery leader. Orange tells you which way to go.</p>
+   <div class="mg-glist" id="mgDList"></div></div>`;
+  const inp=$("mgDIn");
+  const mys=()=>{$("mgDMys").innerHTML=over?`<img src="${img(target.id)}" alt="${esc(target.name)}">`:backHTML("?")};
+  const won=()=>guesses[guesses.length-1]===target;
+  const stats=()=>{A.stat("tries","Tries left",MAX-guesses.length);A.stat("pts","Points",over&&won()?PTS[guesses.length-1]:0)};
+  function sugg(){const q=inp.value.trim().toLowerCase(),el=$("mgDSug");if(!q||over){el.innerHTML="";return}
+    const m=MC.filter(c=>!guesses.includes(c)&&c.name.toLowerCase().includes(q)).slice(0,5);
+    el.innerHTML=m.length?m.map(c=>`<button class="mg-sg" type="button" data-id="${c.id}"><img src="${img(c.id)}" alt=""><span>${esc(c.name)}</span></button>`).join(""):`<p class="mg-hint">No leader by that name.</p>`}
+  function row(c){const t=target,k=(cls,lab,val)=>`<span class="mg-clue ${cls}"><small>${lab}</small>${esc(val)}</span>`;
+    const rar=c.r===t.r?k("mg-y","Rarity",RN[c.r]):k("mg-h","Rarity",RN[c.r]+(c.r>t.r?" · go rarer ↑":" · go more common ↓"));
+    return `<div class="mg-grow"><img src="${img(c.id)}" alt=""><div><b>${esc(c.name)}</b><div class="mg-clues">${k(c.g===t.g?"mg-y":"","Group",c.g)}${k(c.team===t.team?"mg-y":"","Team",c.team)}${rar}${k(c.role===t.role?"mg-y":"","Role",c.role||"none")}</div></div></div>`}
+  function guess(c){if(over)return;guesses.push(c);$("mgDList").insertAdjacentHTML("afterbegin",row(c));inp.value="";sugg();
+    if(c===target){over=true;const p=practice?0:PTS[guesses.length-1];mys();stats();A.finish("You found the leader!",p,`${target.name} in ${guesses.length} ${guesses.length===1?"try":"tries"}.${practice?"":" A new leader comes tomorrow."}`);return}
+    if(guesses.length>=MAX){over=true;mys();stats();A.finish("Out of tries",0,`The leader was ${target.name}, ${target.role} (${target.g}).`);return}
+    stats();inp.focus()}
+  function practiceGame(note){A.practice();target=pick(MC.filter(c=>c!==todays));guesses=[];over=false;$("mgDList").innerHTML="";inp.value="";sugg();mys();stats();
+    $("mgDLbl").textContent="Practice: who is this mystery leader?";const n=$("mgDNote");n.hidden=false;n.textContent=note}
+  T.on(inp,"input",sugg);
+  T.on(inp,"keydown",e=>{if(e.key==="Enter"){e.preventDefault();const b=$("mgDSug").querySelector(".mg-sg");if(b)b.click()}});
+  T.on($("mgDSug"),"click",e=>{const b=e.target.closest(".mg-sg");if(b)guess(byId[b.dataset.id])});
+  A.act("Practice leader",()=>practiceGame("Practice leaders give no points. Today's leader stays the same all day."));
+  mys();stats();
+  A.begin().then(r=>{if(r&&r.daily_done&&cur&&cur.id==="daily"&&!guesses.length)practiceGame("You already played today's leader. Here is a practice leader (no points). A new leader comes tomorrow.")});
+}
+
+// ---------- 2 Catch the Icon ----------
+function gCatch(){
+  const P=play();
+  P.innerHTML=`<div class="mg-field" id="mgCF"><div class="mg-cover" id="mgCCov"><b>Catch the rare leaders</b><p>Icon +5 · Legendary +4 · Ones to Watch +3<br>Any other card costs 3 seconds</p><button class="btn" id="mgCGo" type="button">Start · 30 seconds</button></div></div>`;
+  const F=$("mgCF"),rare=MC.filter(c=>c.r<=3),rest=MC.filter(c=>c.r>3);
+  let time=30,pts=0,caught=0,run=false,list=[],next=0;
+  const stats=()=>{A.stat("time","Time",Math.ceil(time)+" s");A.stat("caught","Caught",caught);A.stat("pts","Points",pts)};
+  function spawn(){const c=Math.random()<.36?pick(rare):pick(rest),Wd=F.clientWidth,H=F.clientHeight,w=Math.round(Math.max(64,Math.min(100,Wd*.15)));
+    const e=document.createElement("button");e.type="button";e.className="mg-fc";e.style.width=w+"px";e.setAttribute("aria-label",c.name+", "+RN[c.r]);e.innerHTML=`<img src="${img(c.id)}" alt="" draggable="false">`;
+    const o={c,e,w,h:w*1.4,x0:Math.random()*(Wd-w),x:0,y:H,v:H/Math.max(2.6,4.6-(30-time)*.06),ph:Math.random()*6.3,amp:8+Math.random()*16,rot:(Math.random()-.5)*14};
+    e.addEventListener("pointerdown",ev=>{ev.preventDefault();hit(o)});e.addEventListener("click",ev=>{if(ev.detail===0)hit(o)});
+    F.append(e);list.push(o)}
+  function hit(o){if(!run||o.dead)return;o.dead=true;o.e.remove();
+    if(o.c.r<=3){const p={1:5,2:4,3:3}[o.c.r];pts+=p;caught++;pop(o,"+"+p,"mg-good")}
+    else{time=Math.max(0,time-3);pop(o,"−3 s","mg-bad");F.classList.remove("mg-hurt");void F.offsetWidth;F.classList.add("mg-hurt")}
+    stats()}
+  function pop(o,t,cls){const s=document.createElement("span");s.className="mg-pop "+cls;s.textContent=t;s.style.left=(o.x+o.w/2)+"px";s.style.top=(o.y+o.h/3)+"px";F.append(s);T.after(()=>s.remove(),900)}
+  function go(){list.forEach(o=>o.e.remove());list=[];time=30;pts=0;caught=0;next=0;run=true;$("mgCCov").hidden=true;stats();A.begin();
+    T.loop((dt,t)=>{time-=dt;if(time<=0){time=0;stats();end();return false}
+      next-=dt;if(next<=0){spawn();next=Math.max(.28,.5-(30-time)*.008)}
+      for(const o of list){if(o.dead)continue;o.y-=o.v*dt;o.x=o.x0+Math.sin(t/650+o.ph)*o.amp;o.e.style.transform=`translate(${o.x}px,${o.y}px) rotate(${o.rot}deg)`;if(o.y<-o.h-10){o.dead=true;o.e.remove()}}
+      list=list.filter(o=>!o.dead);A.stat("time","Time",Math.ceil(time)+" s")})}
+  function end(){run=false;list.forEach(o=>o.e.remove());list=[];$("mgCCov").hidden=false;$("mgCGo").textContent="Play again";
+    A.finish("Time's up!",pts,`You caught ${caught} rare ${caught===1?"leader":"leaders"}.`)}
+  T.on($("mgCGo"),"click",go);stats();
+}
+
+// ---------- 3 Build the Tree ----------
+function gTree(){
+  const P=play(),g=pick(GROUPS.filter(x=>x!=="Icons"&&x!=="Ones to Watch"));
+  const teams={};MC.filter(c=>c.g===g).forEach(c=>(teams[c.team]=teams[c.team]||[]).push(c));
+  const br=shuffle(Object.entries(teams).filter(([,a])=>a.length>=2)).slice(0,4).map(([t,a])=>({t,dot:a[0].dot,cards:sample(a,2)}));
+  const tray=shuffle(br.flatMap(b=>b.cards));
+  let sel=null,placed=0,miss=0,pts=0;
+  P.innerHTML=`<div class="mg-tree"><div class="mg-troot">${esc(g)}</div>
+   <div class="mg-branches" id="mgTBr">${br.map((b,i)=>`<button class="mg-branch" type="button" data-b="${i}"><span class="mg-bh"><i style="background:${b.dot}"></i>${esc(b.t)}</span><span class="mg-slots">${b.cards.map(()=>`<span class="mg-slot"></span>`).join("")}</span></button>`).join("")}</div>
+   <p class="mg-hint" id="mgTMsg">Tap a leader, then tap their team.</p>
+   <div class="mg-tray" id="mgTTray">${tray.map(c=>`<button class="mg-tc" type="button" data-id="${c.id}"><img src="${img(c.id)}" alt=""><span>${esc(c.name)}</span><small>${esc(c.role)}</small></button>`).join("")}</div></div>`;
+  const msg=t=>{$("mgTMsg").textContent=t};
+  const stats=()=>{A.stat("placed","Placed",placed+" / "+tray.length);A.stat("miss","Wrong tries",miss);A.stat("pts","Points",pts)};
+  T.on($("mgTTray"),"click",e=>{const b=e.target.closest(".mg-tc");if(!b)return;sel=+b.dataset.id;P.querySelectorAll(".mg-tc").forEach(x=>x.classList.toggle("mg-sel",x===b));msg(`Where does ${byId[sel].name} belong?`)});
+  T.on($("mgTBr"),"click",e=>{const b=e.target.closest(".mg-branch");if(!b)return;if(!sel){msg("Pick a leader first.");return}
+    const B=br[+b.dataset.b],c=byId[sel];
+    if(c.team===B.t){b.querySelector(".mg-slot:empty").innerHTML=`<img src="${img(c.id)}" alt="${esc(c.name)}">`;P.querySelector(`.mg-tc[data-id="${c.id}"]`).remove();sel=null;placed++;pts+=3;msg(`Yes! ${c.name} is in ${B.t}.`);
+      if(placed===tray.length){const bonus=miss===0?4:0;pts+=bonus;stats();A.finish("Tree complete!",pts,`${g}: ${placed} leaders placed with ${miss} wrong ${miss===1?"try":"tries"}.${bonus?" No mistakes: +4 bonus.":""}`);return}}
+    else{miss++;b.classList.remove("mg-shake");void b.offsetWidth;b.classList.add("mg-shake");msg(`Not ${B.t}. Try another team.`)}
+    stats()});
+  A.act("New tree",()=>open("tree"));stats();A.begin();
+}
+
+// ---------- 4 Who's Behind the Card? ----------
+function gPeek(){
+  const P=play(),N=5;let round=0,pts=0,t0=0,target,done=false;
+  P.innerHTML=`<div class="mg-peekw"><div class="mg-peek"><img id="mgPkImg" alt="Mystery card, close up"></div><div class="mg-choices" id="mgPkCh"></div><p class="mg-hint" id="mgPkMsg"></p><button class="btn" id="mgPkNext" type="button" hidden>Next card</button></div>`;
+  const stats=()=>{A.stat("round","Card",round+" / "+N);A.stat("pts","Points",pts)};
+  function next(){if(round===N){A.finish("All cards guessed",pts,`You scored ${pts} of ${N*10} possible points.`);return}
+    round++;done=false;target=pick(MC);let same=MC.filter(c=>c.g===target.g&&c.id!==target.id);if(same.length<3)same=MC.filter(c=>c.id!==target.id);
+    const im=$("mgPkImg");im.className="";im.src=img(target.id);T.after(()=>im.classList.add("mg-go"),80);
+    $("mgPkCh").innerHTML=shuffle([target,...sample(same,3)]).map(c=>`<button class="mg-qo" type="button" data-id="${c.id}">${esc(c.name)}</button>`).join("");
+    $("mgPkNext").hidden=true;$("mgPkMsg").textContent="The card comes into focus. Answer early for more points.";t0=performance.now();stats()}
+  T.on($("mgPkCh"),"click",e=>{const b=e.target.closest(".mg-qo");if(!b||done)return;done=true;
+    const ok=+b.dataset.id===target.id,sec=(performance.now()-t0)/1000,p=ok?Math.max(2,10-Math.floor(sec)):0;pts+=p;
+    b.classList.add(ok?"mg-right":"mg-wrong");if(!ok)$("mgPkCh").querySelector(`[data-id="${target.id}"]`).classList.add("mg-right");
+    $("mgPkImg").className="mg-show";$("mgPkMsg").textContent=ok?`Right! +${p} (${sec.toFixed(1)} s)`:`It was ${target.name}.`;
+    const nx=$("mgPkNext");nx.hidden=false;nx.textContent=round===N?"See score":"Next card";nx.focus();stats()});
+  T.on($("mgPkNext"),"click",next);A.begin();next();
+}
+
+// ---------- 5 Card Duel ----------
+function gDuel(){
+  const P=play(),POW={1:60,2:50,3:45,4:35,5:25,6:15};
+  // your patrol comes from your own booklet when it has 3 leaders or more, otherwise from random cards
+  const owned=MC.filter(c=>(S.owned||{})[c.id]);
+  const draw=n=>{const o=[];while(o.length<n){const c=wpick(MC);if(!o.includes(c))o.push(c)}return o};
+  const mine=owned.length>=3?sample(owned,Math.min(8,owned.length)):draw(8),fromBook=owned.length>=3;
+  let team=[],foe=[],round=0,won=0,lost=0;
+  const stats=()=>{A.stat("round","Round",Math.min(round+1,3)+" / 3");A.stat("score","You – rival",won+" – "+lost)};
+  function choose(){
+    P.innerHTML=`<div class="mg-duel"><p class="mg-hint">${fromBook?mine.length+" leaders from your booklet":"8 sample leaders (your booklet needs 3 leaders first)"}. Pick 3 for your patrol, in the order they will fight. The number is their rarity power.</p>
+     <div class="mg-coll" id="mgDuColl">${mine.map(c=>`<button class="mg-cc" type="button" data-id="${c.id}" aria-pressed="false"><img src="${img(c.id)}" alt="${esc(c.name)}"><span class="mg-ord"></span><span class="mg-pw">${POW[c.r]}</span></button>`).join("")}</div>
+     <button class="btn" id="mgDuGo" type="button" disabled>Pick 3 leaders</button></div>`;
+    T.on($("mgDuColl"),"click",e=>{const b=e.target.closest(".mg-cc");if(!b)return;const c=byId[b.dataset.id],i=team.indexOf(c);
+      if(i>=0)team.splice(i,1);else if(team.length<3)team.push(c);
+      P.querySelectorAll(".mg-cc").forEach(x=>{const k=team.indexOf(byId[x.dataset.id]);x.classList.toggle("mg-sel",k>=0);x.setAttribute("aria-pressed",k>=0);x.querySelector(".mg-ord").textContent=k>=0?k+1:""});
+      const go=$("mgDuGo");go.disabled=team.length<3;go.textContent=team.length<3?`Pick ${3-team.length} more`:"Start the duel"});
+    T.on($("mgDuGo"),"click",()=>{foe=draw(3);round=0;won=lost=0;fight()})}
+  const side=(c,home,who,id)=>`<div class="mg-fighter" id="${id}"><span class="mg-who">${who}</span><img src="${img(c.id)}" alt="${esc(c.name)}"><ul class="mg-brk"><li><span>${RN[c.r]}</span><b>${POW[c.r]}</b></li><li><span>Home ground</span><b>${c.g===home?"+15":"0"}</b></li><li><span>Camp roll</span><b class="mg-roll">?</b></li></ul><div class="mg-tot">?</div></div>`;
+  function fight(){stats();const a=team[round],b=foe[round],home=pick([a.g,b.g,pick(GROUPS)]);
+    const ra=1+Math.floor(Math.random()*20),rb=1+Math.floor(Math.random()*20),pa=POW[a.r]+(a.g===home?15:0)+ra,pb=POW[b.r]+(b.g===home?15:0)+rb;
+    P.innerHTML=`<div class="mg-duel"><div class="mg-home">Home ground: <b>${esc(home)}</b>. Leaders from here get +15</div>
+     <div class="mg-vs">${side(a,home,"Your patrol","mgDA")}<div class="mg-vsx">VS</div>${side(b,home,"Rival patrol","mgDB")}</div>
+     <p class="mg-hint" id="mgDuMsg">Rolling the camp dice…</p><button class="btn" id="mgDuNext" type="button" hidden>Next round</button></div>`;
+    let n=0;const spin=()=>{n++;P.querySelectorAll(".mg-roll").forEach(r=>{r.textContent=1+Math.floor(Math.random()*20)});if(n<12)T.after(spin,70);else reveal()};spin();
+    function reveal(){$("mgDA").querySelector(".mg-roll").textContent=ra;$("mgDB").querySelector(".mg-roll").textContent=rb;$("mgDA").querySelector(".mg-tot").textContent=pa;$("mgDB").querySelector(".mg-tot").textContent=pb;
+      if(pa>pb){won++;$("mgDA").classList.add("mg-win");$("mgDuMsg").textContent=`${a.name} wins the round.`}
+      else if(pb>pa){lost++;$("mgDB").classList.add("mg-win");$("mgDuMsg").textContent=`${b.name} wins the round.`}
+      else $("mgDuMsg").textContent="A tie: nobody scores.";
+      round++;stats();const nx=$("mgDuNext");nx.hidden=false;nx.textContent=round<3?"Next round":"See result";nx.focus();
+      T.on(nx,"click",()=>{if(round<3){fight();return}const pts=won*5+(won>lost?10:0);
+        A.finish(won>lost?"Your patrol wins!":won===lost?"It's a draw":"The rival patrol wins",pts,`Rounds won ${won}, lost ${lost}.`)})}
+  }
+  A.act("New patrol",()=>open("duel"));choose();stats();A.begin();
+}
+
+// ---------- 6 Morse Message ----------
+const MORSE={A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--.."};
+const sym=v=>v.replace(/\./g,"•").replace(/-/g,"–");
+let audio=null;
+function gMorse(){
+  const P=play(),N=3,pool=MC.filter(c=>/^[A-Za-z]{3,6}$/.test(c.name.split(" ")[0]));
+  let round=0,pts=0,target,word,hint,solved,playing=false;
+  P.innerHTML=`<div class="mg-morse"><div class="mg-lamprow"><div class="mg-lamp" id="mgMLamp" aria-hidden="true"></div><div class="mg-mcol"><div class="mg-code" id="mgMCode"></div><button class="btn" id="mgMPlay" type="button">Play the signal</button></div></div>
+   <form id="mgMForm"><label class="mg-lbl" for="mgMIn">The leader's first name</label><div class="mg-row"><input class="mg-in" id="mgMIn" type="text" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="btn" type="submit" id="mgMCheck">Check</button></div></form>
+   <p class="mg-hint" id="mgMMsg"></p><div class="mg-rev" id="mgMRev"></div>
+   <div class="mg-mtable">${Object.entries(MORSE).map(([k,v])=>`<span><b>${k}</b>${sym(v)}</span>`).join("")}</div></div>`;
+  const stats=()=>{A.stat("round","Name",round+" / "+N);A.stat("pts","Points",pts)};
+  const show=()=>{$("mgMRev").innerHTML=`<img src="${img(target.id)}" alt=""><div><b>${esc(target.name)}</b><small>${esc(target.role)} · ${esc(target.g)}</small></div>`;nextB.textContent=round===N?"See score":"Next name";$("mgMCheck").textContent="Next"};
+  function next(){if(round===N){A.finish("Message decoded",pts,`You scored ${pts} of ${N*10} points decoding leaders' names.`);return}
+    round++;hint=false;solved=false;target=pick(pool);word=target.name.split(" ")[0].toUpperCase();
+    $("mgMCode").innerHTML=[...word].map(l=>`<span>${sym(MORSE[l])}</span>`).join("");$("mgMCode").setAttribute("aria-label","Morse code, "+word.length+" letters");
+    $("mgMIn").value="";$("mgMRev").innerHTML="";$("mgMMsg").textContent="Each box is one letter. Find it in the table below.";$("mgMCheck").textContent="Check";
+    hintB.disabled=false;nextB.textContent="Show answer";stats()}
+  function beep(t,d){try{const o=audio.createOscillator(),g=audio.createGain(),s=audio.currentTime+t/1000;o.frequency.value=640;g.gain.setValueAtTime(0,0);g.gain.setValueAtTime(.16,s);g.gain.setValueAtTime(0,s+d/1000);o.connect(g).connect(audio.destination);o.start(s);o.stop(s+d/1000+.03)}catch(e){}}
+  function signal(){if(playing)return;playing=true;
+    try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.resume)audio.resume()}catch(e){audio=null}
+    const U=170,seq=[];[...word].forEach((l,i)=>{if(i)seq.push([0,U*3]);[...MORSE[l]].forEach((s,j)=>{if(j)seq.push([0,U]);seq.push([1,s==="."?U:U*3])})});
+    let t=0;const lamp=$("mgMLamp");
+    for(const [on,d] of seq){if(on){const a=t;T.after(()=>lamp.classList.add("mg-on"),a);T.after(()=>lamp.classList.remove("mg-on"),a+d);if(audio)beep(a,d)}t+=d}
+    T.after(()=>{playing=false},t)}
+  T.on($("mgMPlay"),"click",signal);
+  T.on($("mgMForm"),"submit",e=>{e.preventDefault();if(solved){next();return}const v=$("mgMIn").value.toUpperCase().replace(/[^A-Z]/g,"");if(!v)return;
+    if(v===word){solved=true;const p=hint?7:10;pts+=p;$("mgMMsg").textContent=`Correct! +${p}`;show();stats()}
+    else $("mgMMsg").textContent="Not quite. Check each letter against the table."});
+  const hintB=A.act("Hint (−3)",()=>{if(solved)return;hint=true;hintB.disabled=true;$("mgMMsg").textContent=`Hint: ${target.g}, ${target.team}, ${target.role}.`});
+  const nextB=A.act("Show answer",()=>{if(solved){next();return}solved=true;$("mgMMsg").textContent=`It was ${word}.`;show()});
+  A.begin();next();
+}
+
+// ---------- 7 Sort the Units ----------
+function gSort(){
+  const P=play(),N=15,BINS=[["Beavers","#f2a7bf","#3a1a24"],["Cubs","#FFEF00","#2a2600"],["Scouts","#2fa84f","#fff"],["Rovers","#e0262b","#fff"]];
+  const fam=t=>/Beaver/.test(t)?0:/Cub/.test(t)?1:/Scout|Guide/.test(t)?2:/Rover/.test(t)?3:-1;
+  const pool=MC.filter(c=>fam(c.team)>=0);
+  let lives=3,pts=0,n=0,fall=6,card=null,y=0,run=false,lock=false;
+  P.innerHTML=`<div class="mg-lane" id="mgSL"><div class="mg-faller" id="mgSF" hidden><img alt=""><span></span></div><div class="mg-cover" id="mgSCov"><b>Sort the leaders into their units</b><p>Look at the card's colours and role, then tap the right unit before it lands. 3 lives.</p><button class="btn" id="mgSGo" type="button">Start</button></div></div>
+   <div class="mg-bins" id="mgSB">${BINS.map(([nm,bg,fg],i)=>`<button class="mg-bin" type="button" data-i="${i}" style="--bc:${bg};color:${fg}">${nm}<small>key ${i+1}</small></button>`).join("")}</div>`;
+  const F=$("mgSF"),L=$("mgSL"),bins=[...P.querySelectorAll(".mg-bin")];
+  const stats=()=>{A.stat("lives","Lives","♥".repeat(lives)+"♡".repeat(3-lives));A.stat("n","Sorted",n+" / "+N);A.stat("pts","Points",pts)};
+  function deal(){card=pick(pool);y=0;F.hidden=false;F.dataset.id=card.id;F.querySelector("img").src=img(card.id);F.querySelector("img").alt=card.name;F.querySelector("span").textContent=card.name+" · "+card.g;F.style.transform="translateY(0)";lock=false}
+  const flash=(e,c)=>{e.classList.remove(c);void e.offsetWidth;e.classList.add(c);T.after(()=>e.classList.remove(c),700)};
+  function choose(i){if(!run||lock)return;lock=true;const want=fam(card.team);
+    if(i===want){pts+=2;n++;flash(bins[i],"mg-good");fall=Math.max(2.2,fall*.92)}
+    else{lives--;if(i>=0){flash(bins[i],"mg-shake")}flash(bins[want],"mg-want")}
+    stats();if(lives<=0||n>=N){over();return}T.after(deal,380)}
+  function over(){run=false;F.hidden=true;$("mgSCov").hidden=false;$("mgSGo").textContent="Play again";A.finish(lives>0?"All sorted!":"Out of lives",pts,`You sorted ${n} leaders into their units.`)}
+  function go(){lives=3;pts=0;n=0;fall=6;run=true;$("mgSCov").hidden=true;stats();A.begin();deal();
+    T.loop(dt=>{if(!run)return false;if(lock)return;const H=L.clientHeight-F.offsetHeight-12;y+=H/fall*dt;F.style.transform=`translateY(${y}px)`;if(y>=H)choose(-1)})}
+  T.on($("mgSB"),"click",e=>{const b=e.target.closest(".mg-bin");if(b)choose(+b.dataset.i)});
+  T.on(document,"keydown",e=>{const k="1234".indexOf(e.key);if(k>=0&&e.target.tagName!=="INPUT")choose(k)});
+  T.on($("mgSGo"),"click",go);stats();
+}
+
+// ---------- 8 The Trail ----------
+const STOPS=[[60,345,"Camp"],[190,282,"Tent"],[305,330,"Campfire"],[420,228,"River"],[520,262,"Forest"],[588,78,"Summit"]];
+const pine=(x,y)=>`<path d="M${x} ${y-22} L${x+11} ${y} L${x-11} ${y} Z" fill="#2f7a46"/><rect x="${x-2}" y="${y}" width="4" height="6" fill="#7a5a2c"/>`;
+const mapSVG=()=>`<svg viewBox="0 0 640 400" role="img" aria-label="Trail map: camp, tent, campfire, river, forest and the summit">
+ <rect width="640" height="400" fill="#efe6cf"/>
+ <g fill="none" stroke="#d6c69d" stroke-width="1.5"><ellipse cx="110" cy="130" rx="80" ry="46"/><ellipse cx="110" cy="130" rx="46" ry="24"/><ellipse cx="300" cy="120" rx="60" ry="30"/></g>
+ <path d="M470 175 L588 48 L640 130 L640 175 Z" fill="#c8b68a"/><path d="M566 72 L588 48 L606 76 L596 70 L588 80 L578 70 Z" fill="#fff"/>
+ <path d="M335 0 C 360 90, 440 150, 410 240 S 470 360, 520 400" fill="none" stroke="#7cc4e8" stroke-width="18" stroke-linecap="round"/>
+ ${[[90,240],[120,255],[460,300],[500,300],[540,290],[560,320],[250,200],[230,215],[600,330]].map(([x,y])=>pine(x,y)).join("")}
+ <path d="M60 345 C 120 330,140 282,190 282 S 270 345,305 330 S 380 228,420 228 S 500 290,520 262 S 570 130,588 78" fill="none" stroke="#8a5a2b" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round"/>
+ <path d="M176 262 L190 238 L204 262 Z" fill="#e0262b"/><path d="M190 238 L190 262" stroke="#7a1a1d" stroke-width="2"/>
+ <g transform="translate(305 308)"><path d="M-10 6 L10 -2 M-10 -2 L10 6" stroke="#7a5a2c" stroke-width="4"/><path d="M0 -18 C 8 -8, 6 0, 0 2 C -6 0, -8 -8, 0 -18 Z" fill="#f7941d"/></g>
+ <path d="M588 78 L588 40" stroke="#3f3f41" stroke-width="3"/><path d="M588 40 L612 48 L588 56 Z" fill="#f0b429"/>
+ ${STOPS.map(([x,y,n])=>`<circle cx="${x}" cy="${y}" r="9" fill="#fff" stroke="#3f3f41" stroke-width="3"/><text x="${x}" y="${y+26}" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#3f3f41">${n}</text>`).join("")}
+ <g id="mgHiker" style="transform:translate(60px,345px)"><circle r="14" fill="#f0b429" stroke="#3f3f41" stroke-width="3"/><text y="6" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" font-size="16" fill="#3f3f41">A</text></g>
+</svg>`;
+function gTrail(){
+  const P=play(),kinds=shuffle(["group","role","who","rarer","group"]),withRole=MC.filter(c=>c.role);
+  let step=0,stars=0,pts=0,Q=null,answered=false;
+  P.innerHTML=`<div class="mg-map">${mapSVG()}</div><div class="mg-qbox" id="mgQB"></div>`;
+  const stats=()=>{A.stat("stop","Checkpoint",Math.min(step+1,5)+" / 5");A.stat("stars","Stars","★".repeat(stars)+"☆".repeat(5-stars));A.stat("pts","Points",pts)};
+  function makeQ(k){
+    if(k==="group"){const c=pick(MC);return {q:`Which group is ${c.name} in?`,opts:shuffle([c.g,...sample(GROUPS.filter(g=>g!==c.g),3)]),ans:c.g}}
+    if(k==="role"){const c=pick(withRole),roles=[...new Set(withRole.map(x=>x.role))].filter(r=>r!==c.role);return {q:`What is ${c.name}'s role?`,opts:shuffle([c.role,...sample(roles,3)]),ans:c.role}}
+    if(k==="who"){const c=pick(MC.filter(x=>x.g!=="Icons"&&x.g!=="Ones to Watch")),same=MC.filter(x=>x.g===c.g&&x.team!==c.team);
+      return {q:`Who is in the ${c.team} team of ${c.g}?`,opts:shuffle([c,...sample(same.length>=3?same:MC.filter(x=>x.team!==c.team),3)]).map(x=>x.name),ans:c.name}}
+    const a=pick(MC),b=pick(MC.filter(x=>x.r!==a.r));return {q:"Which leader's card is rarer?",cards:[a,b],opts:[a.name,b.name],ans:(a.r<b.r?a:b).name}}
+  function ask(){Q=makeQ(kinds[step]);answered=false;stats();
+    $("mgQB").innerHTML=`<div class="mg-qhead">Checkpoint ${step+1} of 5 · ${STOPS[step+1][2]}</div><h4>${esc(Q.q)}</h4>
+     <div class="mg-qopts">${Q.opts.map((o,i)=>`<button class="mg-qo" type="button" data-o="${esc(o)}">${Q.cards?`<img src="${img(Q.cards[i].id)}" alt="">`:""}${esc(o)}</button>`).join("")}</div><p class="mg-qmsg" id="mgQM"></p>`}
+  T.on($("mgQB"),"click",e=>{const b=e.target.closest(".mg-qo");if(!b||answered||!Q)return;answered=true;
+    const ok=b.dataset.o===Q.ans;b.classList.add(ok?"mg-right":"mg-wrong");
+    if(!ok){const r=[...$("mgQB").querySelectorAll(".mg-qo")].find(x=>x.dataset.o===Q.ans);if(r)r.classList.add("mg-right")}
+    if(ok){stars++;pts+=4}$("mgQM").textContent=ok?"Right! +4 and a star. On to the next checkpoint.":"Not this time. Keep walking.";
+    step++;stats();T.after(()=>{const [x,y]=STOPS[step];$("mgHiker").style.transform=`translate(${x}px,${y}px)`;T.after(step<5?ask:summit,1050)},900)});
+  function summit(){const c=wpick(MC);pts+=5;stats();
+    $("mgQB").innerHTML=`<div class="mg-qhead">Summit reached · +5</div><div class="mg-pack1"><img src="${img(c.id)}" alt="${esc(c.name)}"><div><h4>Leader at the summit</h4><p class="mg-qmsg">${esc(c.name)} · ${RN[c.r]}</p></div></div>`;
+    A.finish("Summit reached!",pts,`${stars} of 5 stars. You met ${c.name} (${RN[c.r]}) at the summit.`)}
+  A.act("Restart the trail",()=>open("trail"));A.begin();ask();
+}
+
+// ---------- the menu ----------
+const GAMES=[
+  {id:"daily",name:"Leader of the Day",run:gDaily,th:0,blurb:"Guess today's mystery leader from clues.",how:"One mystery leader for everyone, every day. Guess a name and the clues show what matches: group, team, rarity and role. 6 tries; fewer tries give more points (up to 12, once a day)."},
+  {id:"catch",name:"Catch the Icon",run:gCatch,th:86,blurb:"Tap the rare cards before they float away.",how:"Leader cards float up the wall. Tap only the rare ones (Icon +5, Legendary +4, Ones to Watch +3) before they get away. Any other card costs 3 seconds."},
+  {id:"tree",name:"Build the Tree",run:gTree,th:33,blurb:"Put each leader in their team.",how:"A group's booklet tree with empty places. Tap a leader, then tap the team they belong to. 3 points a leader, +4 with no mistakes."},
+  {id:"peek",name:"Who's Behind the Card?",run:gPeek,th:10,blurb:"Name the leader as the card comes into focus.",how:"A card comes slowly into focus, close up on the leader. Pick the right name. The sooner you answer, the more points (up to 10 a card)."},
+  {id:"duel",name:"Card Duel",run:gDuel,th:94,blurb:"Your patrol of 3 against a rival patrol.",how:"Pick 3 leaders from your booklet to face a rival patrol. Each round: rarity power, plus 15 on home ground, plus a camp roll of 1 to 20. Best of 3 wins."},
+  {id:"morse",name:"Morse Message",run:gMorse,th:21,blurb:"Decode a leader's name in Morse code.",how:"A leader's first name is sent in Morse code. Decode it letter by letter with the table, or play the signal to see it flash and hear it."},
+  {id:"sort",name:"Sort the Units",run:gSort,th:18,blurb:"Send each falling card to its unit.",how:"Cards fall one at a time. Send each leader to their unit before it lands: Beavers, Cubs, Scouts or Rovers. It gets faster."},
+  {id:"trail",name:"The Trail",run:gTrail,th:67,blurb:"Hike to the summit answering questions.",how:"Hike from the camp to the summit. At each checkpoint, answer a question about the leaders. Right answers give 4 points and a star."}];
+$("mgMenu").innerHTML=GAMES.map(g=>`<button class="mg-pick" type="button" data-g="${g.id}"><span class="mg-th">${g.th?`<img src="${img(g.th)}" alt="" loading="lazy">`:backHTML("?")}</span><span><b>${g.name}</b><small>${g.blurb}</small></span></button>`).join("");
+function closeGame(){T.clear();$("mgEnd").classList.remove("on");cur=null;startP=null}
+function menu(){closeGame();$("mgGame").hidden=true;$("mgMenu").hidden=false}
+function open(id){
+  closeGame();cur=GAMES.find(g=>g.id===id);if(!cur)return menu();
+  $("mgMenu").hidden=true;$("mgGame").hidden=false;
+  $("mgName").textContent=cur.name;$("mgHow").textContent=cur.how;$("mgPlay").innerHTML="";$("mgStats").innerHTML="";$("mgActs").innerHTML="";
+  scrollTo(0,0);document.querySelectorAll(".page.on").forEach(p=>{p.scrollTop=0});
+  cur.run();
+}
+$("mgMenu").addEventListener("click",e=>{const b=e.target.closest(".mg-pick");if(b)open(b.dataset.g)});
+$("mgAll").addEventListener("click",menu);
+$("mgBack").addEventListener("click",()=>showTab("packs"));
+$("mgAgain").addEventListener("click",()=>{if(cur)open(cur.id)});
+$("mgClose").addEventListener("click",menu);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&$("mgEnd").classList.contains("on"))$("mgEnd").classList.remove("on")});
+$("miniBtn").addEventListener("click",()=>showTab("mini"));
+MINI.show=()=>{if(!cur)menu()};
+MINI.stop=menu;
+if(document.querySelector('.page.on[data-page="mini"]'))menu();
+})();
 // the orange dot: look for new offers once a minute, and when the player comes back to the page
 setInterval(()=>{if(!document.hidden&&!tradeTimer)loadTrades()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadTrades()});

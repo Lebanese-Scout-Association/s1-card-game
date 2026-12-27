@@ -890,3 +890,121 @@ end $$;
 
 revoke execute on function public.s1_quiz_next(text), public.s1_quiz_answer(text, int) from public;
 grant execute on function public.s1_quiz_next(text), public.s1_quiz_answer(text, int) to anon, authenticated;
+
+-- ---------------------------------------------------------------- mini-games
+
+-- 2026-12-26: eight mini-games (the Mini-games button beside Challenges). Their points join the Challenges points
+-- (s1_quiz.points): every 50 points become 1 pack. The games run in the page, so the database can't check each move.
+-- It limits the points instead: a game must be started (s1_mini_start) and last a little while before its score
+-- counts (s1_mini_end); each game has a top score; Leader of the Day pays once a day; and mini-games give at most
+-- 100 points (2 packs) a day per player. Days follow Beirut time.
+create table if not exists public.s1_minigames (
+  account_id uuid not null references public.s1_accounts(id) on delete cascade,
+  game       text not null,
+  started_at timestamptz,                     -- set by s1_mini_start, cleared when the score is saved
+  day        date,                            -- the day day_pts and day_plays count
+  day_pts    int not null default 0,
+  day_plays  int not null default 0,
+  plays      int not null default 0,
+  best       int not null default 0,
+  primary key (account_id, game)
+);
+alter table public.s1_minigames enable row level security;
+revoke all on public.s1_minigames from anon, authenticated;
+
+-- top score and shortest believable game, in seconds, per game
+create or replace function public.s1_mini_rule(p_game text, out max_pts int, out min_secs int)
+language sql immutable as $$
+  select r.m, r.s from (values ('daily', 12, 3), ('catch', 60, 10), ('tree', 28, 8), ('peek', 50, 8),
+                               ('duel', 25, 6), ('morse', 30, 10), ('sort', 30, 10), ('trail', 25, 10)) r(g, m, s)
+  where r.g = p_game
+$$;
+
+-- A game begins. Also says how many points are saved, how many mini-game points today, and if today's Leader of the Day is played.
+create or replace function public.s1_mini_start(p_token text, p_game text)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare
+  v_me    uuid := s1_account_by_token(p_token);
+  v_day   date := (now() at time zone 'Asia/Beirut')::date;
+  v_pts   int;
+  v_today int;
+begin
+  if v_me is null then
+    return json_build_object('ok', false, 'error', 'NO_SESSION');
+  end if;
+  if (select max_pts from s1_mini_rule(p_game)) is null then
+    return json_build_object('ok', false, 'error', 'BAD_GAME');
+  end if;
+  insert into s1_minigames (account_id, game) values (v_me, p_game) on conflict (account_id, game) do nothing;
+  update s1_minigames
+  set started_at = now(),
+      day_pts   = case when day = v_day then day_pts else 0 end,
+      day_plays = case when day = v_day then day_plays else 0 end,
+      day = v_day
+  where account_id = v_me and game = p_game;
+  insert into s1_quiz (account_id) values (v_me) on conflict (account_id) do nothing;
+  select points into v_pts from s1_quiz where account_id = v_me;
+  select coalesce(sum(day_pts), 0) into v_today from s1_minigames where account_id = v_me and day = v_day;
+  return json_build_object('ok', true, 'points', v_pts, 'today', v_today, 'cap', 100,
+    'daily_done', exists (select 1 from s1_minigames where account_id = v_me and game = 'daily' and day = v_day and day_plays > 0));
+end $$;
+
+-- A game ends with p_points. Saves what the limits allow and turns every 50 points into a pack.
+create or replace function public.s1_mini_end(p_token text, p_game text, p_points int)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare
+  a       s1_accounts%rowtype;
+  g       s1_minigames%rowtype;
+  v_day   date := (now() at time zone 'Asia/Beirut')::date;
+  v_max   int;
+  v_min   int;
+  v_today int;
+  v_give  int;
+  v_pts   int;
+  v_packs int := 0;
+  v_note  text;
+begin
+  select * into a from s1_accounts where id = s1_account_by_token(p_token) for update;
+  if not found then
+    return json_build_object('ok', false, 'error', 'NO_SESSION');
+  end if;
+  select r.max_pts, r.min_secs into v_max, v_min from s1_mini_rule(p_game) r;
+  if v_max is null then
+    return json_build_object('ok', false, 'error', 'BAD_GAME');
+  end if;
+  select * into g from s1_minigames where account_id = a.id and game = p_game for update;
+  if not found or g.started_at is null then
+    return json_build_object('ok', false, 'error', 'NOT_STARTED');
+  end if;
+  if g.started_at > now() - make_interval(secs => v_min) then
+    return json_build_object('ok', false, 'error', 'TOO_FAST');
+  end if;
+  if g.day is distinct from v_day then
+    g.day_pts := 0; g.day_plays := 0;
+  end if;
+  select coalesce(sum(day_pts), 0) into v_today from s1_minigames where account_id = a.id and day = v_day and game <> p_game;
+  v_today := v_today + g.day_pts;
+  v_give := greatest(0, least(coalesce(p_points, 0), v_max));
+  if p_game = 'daily' and g.day_plays > 0 then
+    v_give := 0; v_note := 'DAILY_DONE';
+  elsif v_today + v_give > 100 then
+    v_give := greatest(0, 100 - v_today); v_note := 'DAY_CAP';
+  end if;
+  insert into s1_quiz (account_id) values (a.id) on conflict (account_id) do nothing;
+  select points + v_give into v_pts from s1_quiz where account_id = a.id for update;
+  v_packs := v_pts / 50;
+  v_pts := v_pts % 50;
+  if v_packs > 0 then
+    update s1_accounts set bonus = bonus + v_packs where id = a.id returning * into a;
+  end if;
+  update s1_quiz set points = v_pts where account_id = a.id;
+  update s1_minigames
+  set started_at = null, day = v_day, day_pts = g.day_pts + v_give, day_plays = g.day_plays + 1,
+      plays = plays + 1, best = greatest(best, least(greatest(coalesce(p_points, 0), 0), v_max))
+  where account_id = a.id and game = p_game;
+  return (s1_account_json(a) || jsonb_build_object('given', v_give, 'points', v_pts, 'packs', v_packs,
+    'today', v_today + v_give, 'cap', 100, 'note', v_note))::json;
+end $$;
+
+revoke execute on function public.s1_mini_start(text, text), public.s1_mini_end(text, text, int) from public;
+grant execute on function public.s1_mini_start(text, text), public.s1_mini_end(text, text, int) to anon, authenticated;

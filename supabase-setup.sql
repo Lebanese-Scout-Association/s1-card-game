@@ -1008,3 +1008,739 @@ end $$;
 
 revoke execute on function public.s1_mini_start(text, text), public.s1_mini_end(text, text, int) from public;
 grant execute on function public.s1_mini_start(text, text), public.s1_mini_end(text, text, int) to anon, authenticated;
+
+-- ---------------------------------------------------------------- Leader Battles
+
+-- Two players, 4 leaders each, everybody fights at the same time for 90 seconds.
+-- The database is the referee: it works out every attack, Ultimate, cooldown and HP itself. The page only sends
+-- "use this leader's Ultimate" or "attack that rival" and draws what it is told.
+-- No packs, points or prizes: a battle only changes the wins, losses and draws.
+
+-- Battle data of the cards. These are invented game values, they say nothing about the real leaders.
+-- Name, role and rarity stay in s1_card_info and s1_cards. A card without a row here gets standard values (s1_bt_card).
+create table if not exists public.s1_bt_cards (
+  id  int primary key,
+  str int not null check (str between 1 and 100),
+  agi int not null check (agi between 1 and 100),
+  int int not null check (int between 1 and 100),
+  ult text not null,                          -- name of the Ultimate
+  fx  jsonb not null                          -- what it does: [["strike", 2400], ...] (HP in hundredths, the rest in points or %)
+);
+insert into public.s1_bt_cards (id, str, agi, int, ult, fx) values
+  (1, 69, 68, 29, 'Campfire Charge', '[["strike",662],["agip",20]]'),
+  (2, 44, 78, 43, 'Pack Howl', '[["agip",24],["storm",466]]'),
+  (3, 57, 53, 56, 'Big Dam', '[["iron",14],["camp",629]]'),
+  (4, 32, 70, 63, 'Jungle Dash', '[["agip",26],["bolt",819]]'),
+  (5, 70, 62, 33, 'Night Hike', '[["strike",601],["weak",9]]'),
+  (6, 80, 43, 42, 'Timber Hitch', '[["strike",709],["shield",1281]]'),
+  (7, 82, 43, 40, 'Summit Push', '[["strp",30],["strike",796]]'),
+  (8, 27, 70, 68, 'Trail Signs', '[["mark",24],["bolt",698]]'),
+  (9, 70, 29, 67, 'Watchtower', '[["iron",15],["mark",23]]'),
+  (10, 58, 57, 51, 'Morning Flag', '[["allp",19]]'),
+  (11, 44, 81, 40, 'Quick Knot', '[["drain",1358],["agip",22]]'),
+  (12, 40, 39, 86, 'Perfect Paperwork', '[["intp",36],["wind",678]]'),
+  (13, 70, 63, 32, 'Grand Howl', '[["strp",28],["storm",443]]'),
+  (14, 67, 69, 29, 'Compass Strike', '[["crit",472],["agip",19]]'),
+  (15, 64, 35, 66, 'Roll Call', '[["intp",36],["allp",6]]'),
+  (16, 56, 54, 57, 'Right Hand', '[["allp",9],["shield",1277]]'),
+  (17, 42, 39, 85, 'Master Plan', '[["intp",47]]'),
+  (18, 39, 85, 42, 'Council Rock', '[["camp",739],["agip",23]]'),
+  (19, 83, 42, 40, 'Log Lift', '[["strp",31],["crit",629]]'),
+  (20, 30, 67, 68, 'River Splash', '[["storm",526],["camp",880]]'),
+  (21, 86, 36, 44, 'Long Road', '[["strike",638],["camp",639]]'),
+  (22, 54, 59, 54, 'Southern Wind', '[["allp",10],["storm",426]]'),
+  (23, 67, 30, 70, 'Second in Command', '[["allp",10],["iron",16]]'),
+  (24, 42, 39, 86, 'Training Day', '[["allp",9],["strp",26]]'),
+  (25, 40, 41, 86, 'Signed and Stamped', '[["weak",7],["intp",33]]'),
+  (26, 32, 66, 69, 'Fast Files', '[["intp",40],["agip",17]]'),
+  (27, 46, 38, 83, 'Balanced Budget', '[["drain",1339],["wind",969]]'),
+  (28, 29, 71, 67, 'Camera Flash', '[["weak",10],["bolt",672]]'),
+  (29, 58, 55, 54, 'Lodge Walls', '[["shield",870],["camp",482]]'),
+  (30, 41, 87, 39, 'Paw Storm', '[["storm",416],["crit",533]]'),
+  (31, 64, 70, 33, 'Patrol Call', '[["allp",9],["strike",645]]'),
+  (32, 83, 44, 40, 'Ridge Runner', '[["strp",30],["agip",24]]'),
+  (33, 58, 55, 54, 'Sea Castle', '[["iron",29]]'),
+  (34, 69, 33, 65, 'Rally the Group', '[["strp",26],["iron",15]]'),
+  (35, 56, 55, 56, 'Harbour Light', '[["wind",843],["mark",20]]'),
+  (36, 43, 79, 45, 'Drum Roll', '[["drain",1426],["storm",442]]'),
+  (37, 33, 67, 67, 'Open Tent', '[["camp",755],["mark",25]]'),
+  (38, 44, 39, 83, 'Order of the Day', '[["intp",34],["iron",10]]'),
+  (39, 67, 34, 64, 'Checklist', '[["intp",37],["strike",492]]'),
+  (40, 52, 58, 56, 'Wolf Circle', '[["shield",1426],["agip",24]]'),
+  (41, 40, 83, 42, 'Quick Paws', '[["agip",50]]'),
+  (42, 33, 65, 68, 'Guiding Star', '[["mark",16],["intp",35]]'),
+  (43, 54, 56, 55, 'First Aid Kit', '[["wind",2090]]'),
+  (44, 84, 42, 39, 'Tent Hammer', '[["strike",677],["mark",22]]'),
+  (45, 70, 67, 28, 'Rope Swing', '[["crit",461],["bolt",580]]'),
+  (46, 71, 29, 66, 'Mountain Rescue', '[["wind",1013],["iron",16]]'),
+  (47, 39, 84, 42, 'Night Owl', '[["weak",11],["agip",22]]'),
+  (48, 84, 42, 40, 'Heavy Backpack', '[["weak",10],["strp",26]]'),
+  (49, 69, 66, 30, 'River Crossing', '[["bolt",668],["storm",415]]'),
+  (50, 53, 52, 60, 'Shared Water', '[["wind",990],["agip",22]]'),
+  (51, 67, 34, 66, 'Steady Hands', '[["shield",1547],["wind",1194]]'),
+  (52, 43, 43, 80, 'Fine Print', '[["weak",19]]'),
+  (53, 32, 69, 64, 'Red Pen', '[["mark",23],["drain",1311]]'),
+  (54, 40, 39, 86, 'Filing Storm', '[["storm",281],["intp",35]]'),
+  (55, 55, 55, 56, 'Sharing Circle', '[["camp",1500]]'),
+  (56, 80, 41, 44, 'Tail Slap', '[["strike",688],["iron",15]]'),
+  (57, 46, 80, 39, 'Busy Beavers', '[["agip",24],["allp",10]]'),
+  (58, 65, 64, 37, 'Red Flower', '[["drain",1151],["strp",23]]'),
+  (59, 80, 45, 40, 'Bear Hug', '[["strp",28],["wind",1017]]'),
+  (60, 30, 66, 69, 'Story Time', '[["camp",650],["weak",10]]'),
+  (61, 43, 82, 40, 'Pounce', '[["crit",1102]]'),
+  (62, 28, 67, 71, 'Lantern Walk', '[["shield",777],["intp",32]]'),
+  (63, 82, 41, 43, 'Flagpole Stand', '[["strp",76]]'),
+  (64, 69, 63, 33, 'Tug of War', '[["drain",1246],["strike",646]]'),
+  (65, 68, 33, 65, 'Rope Bridge', '[["shield",1275],["mark",23]]'),
+  (66, 84, 44, 38, 'Mountain Stride', '[["strike",1210]]'),
+  (67, 56, 58, 54, 'United Patrols', '[["allp",10],["camp",723]]'),
+  (68, 69, 36, 63, 'Steady Course', '[["allp",10],["wind",1044]]'),
+  (69, 45, 42, 81, 'Official Seal', '[["shield",1071],["weak",9]]'),
+  (70, 32, 69, 67, 'Sharp Schedule', '[["intp",37],["bolt",478]]'),
+  (71, 41, 41, 86, 'Emergency Fund', '[["shield",1393],["drain",1487]]'),
+  (72, 28, 71, 69, 'Breaking News', '[["mark",49]]'),
+  (73, 42, 83, 43, 'Viral Post', '[["storm",392],["mark",22]]'),
+  (74, 56, 56, 56, 'Lead by Example', '[["strp",17],["intp",34]]'),
+  (75, 72, 29, 67, 'Team Exercise', '[["allp",10],["drain",1378]]'),
+  (76, 61, 53, 54, 'Safe Lodge', '[["iron",14],["shield",1155]]'),
+  (77, 44, 84, 40, 'Call of the Pack', '[["storm",364],["shield",1098]]'),
+  (78, 66, 67, 35, 'Scout Salute', '[["allp",9],["crit",536]]'),
+  (79, 83, 41, 44, 'Camp Builder', '[["strp",27],["camp",716]]'),
+  (80, 70, 69, 29, 'Open Road', '[["agip",19],["iron",14]]'),
+  (81, 42, 85, 41, 'Fast Track', '[["bolt",608],["strp",24]]'),
+  (82, 35, 67, 66, 'Grand Fanfare', '[["storm",968]]'),
+  (83, 43, 84, 41, 'City Lights', '[["bolt",998]]'),
+  (84, 60, 52, 56, 'Harvest Sun', '[["camp",711],["bolt",684]]'),
+  (85, 70, 32, 66, 'Roots of the Cedar', '[["iron",15],["drain",1289]]'),
+  (86, 56, 57, 56, 'First Flame', '[["drain",2603]]'),
+  (87, 64, 36, 69, 'Golden Era', '[["allp",8],["mark",21]]'),
+  (88, 34, 67, 68, 'Golden Star', '[["crit",585],["mark",25]]'),
+  (89, 45, 79, 43, 'Marching Beat', '[["agip",20],["mark",21]]'),
+  (90, 69, 63, 35, 'Rambler''s Path', '[["bolt",551],["wind",798]]'),
+  (91, 54, 57, 58, 'Old Campfire', '[["camp",601],["drain",1159]]'),
+  (92, 69, 32, 68, 'Torch Bearer', '[["crit",561],["camp",732]]'),
+  (93, 58, 53, 56, 'Perfect Pack', '[["storm",434],["iron",16]]'),
+  (94, 85, 44, 38, 'Green Shield', '[["shield",1243],["strp",26]]'),
+  (95, 45, 77, 43, 'Monkey Leap', '[["crit",532],["weak",10]]')
+on conflict (id) do update set str = excluded.str, agi = excluded.agi, int = excluded.int, ult = excluded.ult, fx = excluded.fx;
+
+create table if not exists public.s1_bt_rooms (
+  id         bigint generated always as identity primary key,
+  code       text not null,
+  private    boolean not null default false,
+  status     text not null default 'waiting' check (status in ('waiting', 'picking', 'live', 'over', 'cancelled')),
+  a_id       uuid not null references public.s1_accounts(id) on delete cascade,
+  b_id       uuid references public.s1_accounts(id) on delete cascade,
+  a_team     int[],
+  b_team     int[],
+  a_key      text not null default replace(gen_random_uuid()::text, '-', ''),   -- secret names of the live channels, one per player
+  b_key      text not null default replace(gen_random_uuid()::text, '-', ''),
+  a_seen     timestamptz not null default clock_timestamp(),
+  b_seen     timestamptz,
+  deadline   timestamptz,                     -- choosing cards ends
+  start_at   timestamptz,
+  ver        int not null default 0,          -- goes up with every change of the battle
+  t0         int not null default 0,          -- the battle as it was at this millisecond ...
+  st         int[],                           -- ... (see s1_bt_run)
+  fut        jsonb,                           -- what happens from there on if nobody does anything
+  end_ms     int,                             -- and when that ends
+  log        jsonb not null default '[]',     -- the Ultimates used so far
+  winner     smallint,                        -- 0 player a, 1 player b, 2 draw
+  reason     text,
+  next_id    bigint,                          -- the rematch
+  created_at timestamptz not null default now(),
+  ended_at   timestamptz
+);
+create index if not exists s1_bt_rooms_a on public.s1_bt_rooms (a_id, status);
+create index if not exists s1_bt_rooms_b on public.s1_bt_rooms (b_id, status);
+create index if not exists s1_bt_rooms_s on public.s1_bt_rooms (status, created_at);
+
+create table if not exists public.s1_bt_stats (
+  account_id uuid primary key references public.s1_accounts(id) on delete cascade,
+  wins       int not null default 0,
+  losses     int not null default 0,
+  draws      int not null default 0
+);
+alter table public.s1_accounts add column if not exists pic int;   -- profile picture: one of the player's own cards
+
+alter table public.s1_bt_cards enable row level security;
+alter table public.s1_bt_rooms enable row level security;
+alter table public.s1_bt_stats enable row level security;
+revoke all on public.s1_bt_cards, public.s1_bt_rooms, public.s1_bt_stats from anon, authenticated;
+
+create or replace function public.s1_bt_card(p_id int)
+returns public.s1_bt_cards language sql stable security definer set search_path = public as $$
+  select c from s1_bt_cards c where c.id = p_id
+  union all
+  select row(p_id, 45 + p_id * 7 % 21, 45 + p_id * 11 % 21, 75 - p_id * 7 % 21, 'Scout Spirit', '[["strike", 700], ["wind", 970]]'::jsonb)::s1_bt_cards
+  where not exists (select 1 from s1_bt_cards where id = p_id);
+$$;
+
+-- The state of a battle is one list of 210 whole numbers.
+-- Leader l (0-3 player a, 4-7 player b) starts at l*25+1: +0 HP (hundredths), +1 next attack, +2 dodge counter, +3 Ultimate ready at,
+-- +4 shield, +5 shield until, +6 STR, +7 AGI, +8 INT, +9 his Ultimate works until, +10 STR, +11 AGI, +12 INT it adds for his own side,
+-- +13 protection %, +14 points taken off the rivals, +15 extra damage % for the rivals, +16 parts left, +17 next part at,
+-- +18 damage per part, +19 to whom, +20 healing per part, +21 out at, +22 damage done, +23 HP healed, +24 Ultimates used.
+-- Side s starts at 201+s*5: +0 rival under attack, +1 next Ultimate allowed at, +2 leaders left, +3 waiting tap (leader 1-4), +4 its luck.
+
+-- Stats of one moment, boosts included: 24 numbers for the leaders, then protection and extra damage of both sides.
+create or replace function public.s1_bt_now(s int[], t int)
+returns int[] language plpgsql immutable set search_path = public as $$
+declare
+  g int[] := array[0,0,0,0,0, 0,0,0,0,0]; r int[] := array_fill(0, array[28]);
+  l int; o int; a int; b int; k int;
+begin
+  for l in 0..7 loop
+    o := l * 25 + 1;
+    continue when s[o+9] <= t;
+    a := (l / 4) * 5; b := 5 - a;
+    g[a+1] := g[a+1] + s[o+10]; g[a+2] := g[a+2] + s[o+11]; g[a+3] := g[a+3] + s[o+12]; g[a+4] := g[a+4] + s[o+13];
+    g[b+1] := g[b+1] - s[o+14]; g[b+2] := g[b+2] - s[o+14]; g[b+3] := g[b+3] - s[o+14]; g[b+5] := g[b+5] + s[o+15];
+  end loop;
+  for l in 0..7 loop
+    for k in 1..3 loop
+      r[l*3+k] := greatest(1, least(150, s[l*25+6+k] + g[(l/4)*5+k]));
+    end loop;
+  end loop;
+  r[25] := least(75, g[4]); r[26] := g[5]; r[27] := least(75, g[9]); r[28] := g[10];
+  return r;
+end $$;
+
+-- Damage and healing of one moment are applied together, so nobody has an advantage. Then: who is out, and who is attacked next?
+create or replace function public.s1_bt_settle(inout s int[], t int, d int[], h int[], inout ev text)
+language plpgsql immutable set search_path = public as $$
+declare l int; o int; x int; b int; j int; e int; v_out boolean := false;
+begin
+  for l in 0..7 loop
+    o := l * 25 + 1;
+    continue when s[o] <= 0;
+    s[o] := greatest(0, s[o] - d[l+1]);
+    if s[o] > 0 then
+      s[o] := least(10000, s[o] + h[l+1]);
+    else
+      s[o+21] := t; v_out := true;
+      x := 201 + (l/4) * 5;
+      s[x+2] := s[x+2] - 1;
+      if s[x+3] = l % 4 + 1 then s[x+3] := 0; end if;
+      ev := ev || ',[' || t || ',"o",' || l || ']';
+    end if;
+  end loop;
+  if v_out then
+    for x in 0..1 loop
+      e := (1 - x) * 4;
+      continue when s[(e + s[201+x*5]) * 25 + 1] > 0;
+      b := -1;
+      for j in 0..3 loop
+        if s[(e+j)*25+1] > 0 and (b < 0 or s[(e+j)*25+1] < s[(e+b)*25+1]) then b := j; end if;
+      end loop;
+      if b >= 0 then s[201+x*5] := b; end if;
+    end loop;
+  end if;
+end $$;
+
+-- Leader l uses his Ultimate at moment t. p_luck (0-99) only matters for "crit".
+create or replace function public.s1_bt_ult(inout s int[], l int, t int, p_card int, p_luck int, inout ev text)
+language plpgsql stable set search_path = public as $$
+declare
+  o int := l * 25 + 1; a int := l / 4; w int := 201 + a * 5; e int := (1 - a) * 4; g int[] := s1_bt_now(s, t);
+  v_prot int := g[27 - a*2]; v_more int := g[28 - a*2];
+  v_pow int := 25 + 150 * g[l*3+3] / 100;
+  d int[] := array[0,0,0,0,0,0,0,0]; h int[] := array[0,0,0,0,0,0,0,0];
+  r text := ''; f jsonb; k text; x int; y int; j int; q int; b int; n int; v_hit boolean; v_goal int := e + s[w];
+begin
+  s[o+3] := t + 30000; s[w+1] := t + 2000; s[o+24] := s[o+24] + 1; s[o+9] := t + 10000;
+  for j in 10..20 loop s[o+j] := 0; end loop;
+  for f in select v from jsonb_array_elements((s1_bt_card(p_card)).fx) with ordinality z(v, i) order by i loop
+    k := f ->> 0;
+    x := (f ->> 1)::int * v_pow / 100;
+    if k in ('strike', 'bolt', 'crit', 'storm') then
+      if k = 'strike' then x := x * (50 + g[l*3+1]) / 100;
+      elsif k = 'bolt' then x := x * (50 + g[l*3+2]) / 100;
+      elsif k = 'crit' and p_luck < 50 then x := x * 2;
+      end if;
+      for j in 0..3 loop
+        q := case when k = 'storm' then e + j else v_goal end;
+        exit when k <> 'storm' and j > 0;
+        b := q * 25 + 1;
+        continue when s[b] <= 0;
+        y := x; n := 0;
+        if k <> 'bolt' then y := y * (100 - v_prot) / 100; end if;     -- lightning goes through protection and shields
+        y := y * (100 + v_more) / 100;
+        if k <> 'bolt' and s[b+5] > t and s[b+4] > 0 then
+          n := least(s[b+4], y); s[b+4] := s[b+4] - n; y := y - n;
+        end if;
+        d[q+1] := d[q+1] + y; s[o+22] := s[o+22] + y;
+        r := r || ',["x",' || q || ',' || y || ',' || n || ']';
+      end loop;
+      if k = 'crit' then r := r || ',["k",' || (p_luck < 50)::int || ']'; end if;
+    elsif k = 'drain' then s[o+16] := 5; s[o+17] := t + 2000; s[o+18] := x / 5; s[o+19] := v_goal;
+    elsif k = 'camp'  then s[o+16] := 5; s[o+17] := t + 2000; s[o+20] := x / 5;
+    elsif k = 'iron'  then s[o+13] := x;
+    elsif k = 'shield' then
+      q := a * 4 + s[201 + (1-a)*5]; b := q * 25 + 1;                  -- the leader who is under attack
+      if s[b+5] <= t then s[b+4] := 0; end if;
+      s[b+4] := greatest(s[b+4], x); s[b+5] := t + 10000;
+      r := r || ',["s",' || q || ',' || x || ']';
+    elsif k = 'wind' then
+      b := -1;
+      for j in a*4 .. a*4+3 loop
+        if s[j*25+1] > 0 and (b < 0 or s[j*25+1] < s[b*25+1]) then b := j; end if;
+      end loop;
+      y := least(x, 10000 - s[b*25+1]);
+      h[b+1] := h[b+1] + y; s[o+23] := s[o+23] + y;
+      r := r || ',["c",' || b || ',' || y || ']';
+    elsif k = 'strp' then s[o+10] := s[o+10] + x;
+    elsif k = 'agip' then s[o+11] := s[o+11] + x;
+    elsif k = 'intp' then s[o+12] := s[o+12] + x;
+    elsif k = 'allp' then s[o+10] := s[o+10] + x; s[o+11] := s[o+11] + x; s[o+12] := s[o+12] + x;
+    elsif k = 'weak' then s[o+14] := x;
+    elsif k = 'mark' then s[o+15] := x;
+    end if;
+  end loop;
+  ev := ev || ',[' || t || ',"u",' || l || ',' || v_goal || ',[' || substr(r, 2) || ']]';
+  select z.s, z.ev into s, ev from s1_bt_settle(s, t, d, h, ev) z;
+end $$;
+
+-- Plays the battle forward up to moment p_to. No clock in here: the same start always gives the same battle.
+-- p_end = moment the battle was decided, or p_to.
+create or replace function public.s1_bt_run(inout s int[], p_to int, p_cards int[], out ev text, out p_end int)
+language plpgsql stable set search_path = public as $$
+declare
+  t int; l int; o int; a int; w int; j int; q int; b int; x int; n int; g int[]; d int[]; h int[]; v_key bigint; v_last bigint;
+begin
+  ev := ''; p_to := least(p_to, 90000); p_end := p_to;
+  loop
+    if s[203] = 0 or s[208] = 0 then return; end if;
+    t := 1000000000;
+    for l in 0..7 loop
+      o := l * 25 + 1;
+      if s[o] > 0 and s[o+1] < t then t := s[o+1]; end if;
+      if s[o+16] > 0 and s[o+17] < t then t := s[o+17]; end if;
+    end loop;
+    for a in 0..1 loop
+      w := 201 + a * 5;
+      if s[w+3] > 0 then t := least(t, greatest(s[w+1], s[(a*4 + s[w+3] - 1) * 25 + 4])); end if;
+    end loop;
+    if t > p_to then p_end := p_to; return; end if;
+    p_end := t;
+    g := s1_bt_now(s, t);
+    d := array[0,0,0,0,0,0,0,0]; h := array[0,0,0,0,0,0,0,0];
+    for l in 0..7 loop
+      o := l * 25 + 1; a := l / 4; w := 201 + a * 5;
+      if s[o+16] > 0 and s[o+17] = t then                              -- damage or healing that works bit by bit
+        s[o+16] := s[o+16] - 1; s[o+17] := t + 2000;
+        if s[o+18] > 0 and s[s[o+19]*25+1] > 0 then
+          q := s[o+19]; b := q * 25 + 1;
+          x := s[o+18] * (100 - g[27-a*2]) / 100 * (100 + g[28-a*2]) / 100; n := 0;
+          if s[b+5] > t and s[b+4] > 0 then n := least(s[b+4], x); s[b+4] := s[b+4] - n; x := x - n; end if;
+          d[q+1] := d[q+1] + x; s[o+22] := s[o+22] + x;
+          ev := ev || ',[' || t || ',"d",' || l || ',' || q || ',' || x || ',' || n || ']';
+        end if;
+        if s[o+20] > 0 then
+          for j in a*4 .. a*4+3 loop
+            if s[j*25+1] > 0 then
+              x := least(s[o+20], 10000 - s[j*25+1]);
+              if x > 0 then
+                h[j+1] := h[j+1] + x; s[o+23] := s[o+23] + x;
+                ev := ev || ',[' || t || ',"c",' || l || ',' || j || ',' || x || ']';
+              end if;
+            end if;
+          end loop;
+        end if;
+      end if;
+      if s[o] > 0 and s[o+1] = t then                                  -- basic attack
+        q := (1 - a) * 4 + s[w]; b := q * 25 + 1;
+        s[o+1] := t + 6500 - 22 * g[l*3+2];
+        s[b+2] := s[b+2] + g[q*3+2];
+        if s[b+2] >= 320 then
+          s[b+2] := s[b+2] - 320;
+          ev := ev || ',[' || t || ',"m",' || l || ',' || q || ']';
+        else
+          x := (340 + 5 * g[l*3+1]) * (100 + 50 * (4 - s[w+2])) / 100;  -- the fewer are left, the harder they fight
+          x := x * (100 - g[27-a*2]) / 100 * (100 + g[28-a*2]) / 100; n := 0;
+          if s[b+5] > t and s[b+4] > 0 then n := least(s[b+4], x); s[b+4] := s[b+4] - n; x := x - n; end if;
+          d[q+1] := d[q+1] + x; s[o+22] := s[o+22] + x;
+          ev := ev || ',[' || t || ',"h",' || l || ',' || q || ',' || x || ',' || n || ']';
+        end if;
+      end if;
+    end loop;
+    select z.s, z.ev into s, ev from s1_bt_settle(s, t, d, h, ev) z;
+    for a in 0..1 loop                                                 -- a tap that came a little early
+      w := 201 + a * 5;
+      if s[w+3] > 0 and s[203] > 0 and s[208] > 0 then
+        l := a * 4 + s[w+3] - 1;
+        if greatest(s[w+1], s[l*25+4]) <= t then
+          s[w+3] := 0;
+          select z.s, z.ev into s, ev from s1_bt_ult(s, l, t, p_cards[l+1], s[w+4], ev) z;
+        end if;
+      end if;
+    end loop;
+  end loop;
+end $$;
+
+create or replace function public.s1_bt_init(p_cards int[])
+returns int[] language plpgsql stable security definer set search_path = public as $$
+declare s int[] := array_fill(0, array[210]); c s1_bt_cards; l int; o int;
+begin
+  for l in 0..7 loop
+    c := s1_bt_card(p_cards[l+1]); o := l * 25 + 1;
+    s[o] := 10000; s[o+1] := (6500 - 22 * c.agi) / 2 + l % 4 * 150;
+    s[o+6] := c.str; s[o+7] := c.agi; s[o+8] := c.int;
+  end loop;
+  s[203] := 4; s[208] := 4;
+  return s;
+end $$;
+
+-- HP as shown on the screen, all four leaders together. The result goes by these numbers.
+create or replace function public.s1_bt_hp(s int[], a int)
+returns int language sql immutable set search_path = public as $$
+  select sum((s[(a*4+j)*25+1] + 99) / 100)::int from generate_series(0, 3) j;
+$$;
+create or replace function public.s1_bt_won(s int[])
+returns int language sql immutable set search_path = public as $$
+  select case when s[203] = 0 and s[208] = 0 then 2 when s[203] = 0 then 1 when s[208] = 0 then 0
+              when s1_bt_hp(s, 0) > s1_bt_hp(s, 1) then 0 when s1_bt_hp(s, 1) > s1_bt_hp(s, 0) then 1 else 2 end;
+$$;
+
+-- What a player owns, as card numbers.
+create or replace function public.s1_bt_owned(p_id uuid)
+returns int[] language sql stable security definer set search_path = public as $$
+  select coalesce(array_agg(c.id order by c.id), '{}') from s1_accounts a join s1_cards c
+    on s1_int(a.state -> 'owned' -> c.id::text) > 0 where a.id = p_id;
+$$;
+
+create or replace function public.s1_bt_player(p_id uuid)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('name', a.username,
+    'pic', case when s1_int(a.state -> 'owned' -> a.pic::text) > 0 then a.pic end,
+    'wins', coalesce(t.wins, 0), 'losses', coalesce(t.losses, 0), 'draws', coalesce(t.draws, 0))
+  from s1_accounts a left join s1_bt_stats t on t.account_id = a.id where a.id = p_id;
+$$;
+
+-- Everything one player may see of a room.
+create or replace function public.s1_bt_json(r public.s1_bt_rooms, p_me uuid, p_ver int default -1)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare
+  me int := case when p_me = r.a_id then 0 else 1 end; v_now timestamptz := clock_timestamp(); j jsonb;
+begin
+  j := jsonb_build_object('ok', true, 'room', r.id, 'status', r.status, 'me', me, 'ver', r.ver,
+    'away', coalesce(case when me = 0 then r.b_seen else r.a_seen end < v_now - interval '12 seconds', false),
+    'now', case when r.start_at is not null then (extract(epoch from v_now - r.start_at) * 1000)::int end);
+  if r.status = 'live' and p_ver = r.ver then
+    return j;                                                          -- nothing new since the page last asked
+  end if;
+  j := j || jsonb_build_object('code', r.code, 'private', r.private,
+    'key', case when me = 0 then r.a_key else r.b_key end,
+    'a', s1_bt_player(r.a_id), 'b', s1_bt_player(r.b_id), 'reason', r.reason, 'winner', r.winner, 'next', r.next_id);
+  if r.status = 'picking' then
+    j := j || jsonb_build_object('left', greatest(0, extract(epoch from r.deadline - v_now))::int,
+      'mine', case when me = 0 then r.a_team else r.b_team end,
+      'theirs', (case when me = 0 then r.b_team else r.a_team end) is not null);   -- only that they are ready, not whom they chose
+  elsif r.st is not null then
+    j := j || jsonb_build_object('teams', jsonb_build_array(r.a_team, r.b_team), 't0', r.t0, 'st', to_jsonb(r.st),
+      'fut', r.fut, 'end', r.end_ms, 'log', r.log);
+  end if;
+  return j;
+end $$;
+
+-- Tell both pages at once. The page also asks by itself every few seconds, so a lost message does no harm.
+create or replace function public.s1_bt_push(r public.s1_bt_rooms)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  perform realtime.send(s1_bt_json(r, r.a_id), 'bt', 's1-bt-' || r.a_key, false);
+  if r.b_id is not null then
+    perform realtime.send(s1_bt_json(r, r.b_id), 'bt', 's1-bt-' || r.b_key, false);
+  end if;
+exception when others then null;
+end $$;
+
+-- Closes a battle and counts it, once.
+create or replace function public.s1_bt_finish(r public.s1_bt_rooms, p_winner int, p_reason text)
+returns public.s1_bt_rooms language plpgsql security definer set search_path = public as $$
+begin
+  update s1_bt_rooms set status = 'over', winner = p_winner, reason = p_reason, ended_at = clock_timestamp(), ver = r.ver + 1,
+    st = r.st, t0 = r.t0, fut = '[]', end_ms = r.t0
+  where id = r.id and status = 'live' returning * into r;
+  if found then
+    insert into s1_bt_stats as t (account_id, wins, losses, draws)
+    select z.id, (z.side = p_winner)::int, (p_winner = 1 - z.side)::int, (p_winner = 2)::int
+    from (values (r.a_id, 0), (r.b_id, 1)) z(id, side) order by z.id
+    on conflict (account_id) do update set wins = t.wins + excluded.wins, losses = t.losses + excluded.losses, draws = t.draws + excluded.draws;
+    perform s1_bt_push(r);
+  end if;
+  return r;
+end $$;
+
+-- Works out what happens from now on if nobody does anything.
+create or replace function public.s1_bt_plan(r public.s1_bt_rooms)
+returns public.s1_bt_rooms language plpgsql security definer set search_path = public as $$
+declare v_ev text; v_end int; v_st int[];
+begin
+  select z.s, z.ev, z.p_end into v_st, v_ev, v_end from s1_bt_run(r.st, 90000, r.a_team || r.b_team) z;
+  update s1_bt_rooms set st = r.st, t0 = r.t0, log = r.log, ver = r.ver + 1, end_ms = v_end, fut = ('[' || substr(v_ev, 2) || ']')::jsonb
+  where id = r.id returning * into r;
+  return r;
+end $$;
+
+create or replace function public.s1_bt_begin(r public.s1_bt_rooms)
+returns public.s1_bt_rooms language plpgsql security definer set search_path = public as $$
+begin
+  update s1_bt_rooms set status = 'live', start_at = clock_timestamp() + interval '5 seconds', deadline = null where id = r.id returning * into r;
+  r.st := s1_bt_init(r.a_team || r.b_team); r.t0 := 0;
+  r := s1_bt_plan(r);
+  perform s1_bt_push(r);
+  return r;
+end $$;
+
+-- Every call goes through here: locks the room and brings it up to date (choosing time over, battle over).
+create or replace function public.s1_bt_enter(p_me uuid, p_room bigint, p_seen boolean default true)
+returns public.s1_bt_rooms language plpgsql security definer set search_path = public as $$
+declare r s1_bt_rooms; v_now timestamptz; t int; c int[]; v_ev text; v_st int[];
+begin
+  select * into r from s1_bt_rooms where id = p_room and (p_me is null or p_me in (a_id, b_id)) for update;
+  if not found or r.status in ('over', 'cancelled') then return r; end if;
+  v_now := clock_timestamp();                                          -- after the lock, so time never runs backwards
+  if p_seen and p_me = r.a_id and r.a_seen < v_now - interval '2 seconds' then
+    update s1_bt_rooms set a_seen = v_now where id = r.id returning * into r;
+  elsif p_seen and p_me = r.b_id and coalesce(r.b_seen, '-infinity') < v_now - interval '2 seconds' then
+    update s1_bt_rooms set b_seen = v_now where id = r.id returning * into r;
+  end if;
+  if r.status = 'picking' and v_now > r.deadline + interval '2 seconds' then
+    -- time is up: whoever is still here gets 4 of their own cards
+    if (r.a_team is null and r.a_seen < v_now - interval '15 seconds') or (r.b_team is null and r.b_seen < v_now - interval '15 seconds') then
+      update s1_bt_rooms set status = 'cancelled', reason = 'no_pick', ended_at = v_now, ver = ver + 1 where id = r.id returning * into r;
+      perform s1_bt_push(r);
+    else
+      update s1_bt_rooms set
+        a_team = coalesce(r.a_team, (select array_agg(x) from (select x from unnest(s1_bt_owned(r.a_id)) x order by random() limit 4) z)),
+        b_team = coalesce(r.b_team, (select array_agg(x) from (select x from unnest(s1_bt_owned(r.b_id)) x order by random() limit 4) z))
+      where id = r.id returning * into r;
+      if cardinality(r.a_team) = 4 and cardinality(r.b_team) = 4 then
+        r := s1_bt_begin(r);
+      else
+        update s1_bt_rooms set status = 'cancelled', reason = 'no_pick', ended_at = v_now, ver = ver + 1 where id = r.id returning * into r;
+        perform s1_bt_push(r);
+      end if;
+    end if;
+  elsif r.status = 'live' then
+    t := (extract(epoch from v_now - r.start_at) * 1000)::int;
+    if t >= r.end_ms then
+      select z.s into v_st from s1_bt_run(r.st, r.end_ms, r.a_team || r.b_team) z;
+      r.st := v_st; r.t0 := r.end_ms;
+      r := s1_bt_finish(r, s1_bt_won(r.st), case when r.st[203] = 0 or r.st[208] = 0 then 'ko' else 'time' end);
+    end if;
+  end if;
+  return r;
+end $$;
+
+-- Battles that both players walked away from still count: they are closed the next time anybody uses the game.
+create or replace function public.s1_bt_sweep()
+returns void language plpgsql security definer set search_path = public as $$
+declare v bigint;
+begin
+  for v in select id from s1_bt_rooms where status = 'live' and start_at < clock_timestamp() - interval '95 seconds'
+           order by id limit 5 for update skip locked loop
+    perform s1_bt_enter(null, v, false);
+  end loop;
+end $$;
+
+create or replace function public.s1_bt_active(p_me uuid)
+returns bigint language sql stable security definer set search_path = public as $$
+  select id from s1_bt_rooms
+  where p_me in (a_id, b_id) and (status in ('picking', 'live') or (status = 'waiting' and created_at > now() - interval '15 minutes'))
+  order by id desc limit 1;
+$$;
+
+create or replace function public.s1_bt_cards()
+returns json language sql stable security definer set search_path = public as $$
+  select json_agg(json_build_array(b.id, b.str, b.agi, b.int, b.ult, b.fx) order by b.id) from s1_cards c, s1_bt_card(c.id) b;
+$$;
+
+-- Without a room: the battle this player is in, if any, and their own record.
+create or replace function public.s1_bt_state(p_token text, p_room bigint default null, p_ver int default -1)
+returns json language plpgsql security definer set search_path = public as $$
+declare v_me uuid := s1_account_by_token(p_token); r s1_bt_rooms; v bigint;
+begin
+  if v_me is null then return json_build_object('ok', false, 'error', 'NO_SESSION'); end if;
+  if p_room is null then perform s1_bt_sweep(); end if;
+  v := coalesce(p_room, s1_bt_active(v_me));
+  if v is not null then
+    r := s1_bt_enter(v_me, v);
+    if r.id is not null and (p_room is not null or r.status not in ('over', 'cancelled')) then return s1_bt_json(r, v_me, p_ver)::json; end if;
+  end if;
+  return json_build_object('ok', true, 'room', null, 'player', s1_bt_player(v_me));
+end $$;
+
+create or replace function public.s1_bt_play(p_token text, p_mode text, p_code text default null, p_room bigint default null)
+returns json language plpgsql security definer set search_path = public as $$
+declare
+  v_me uuid := s1_account_by_token(p_token); r s1_bt_rooms; v bigint; v_code text; v_old s1_bt_rooms;
+begin
+  if v_me is null then return json_build_object('ok', false, 'error', 'NO_SESSION'); end if;
+  if cardinality(s1_bt_owned(v_me)) < 4 then return json_build_object('ok', false, 'error', 'NEED_CARDS'); end if;
+  if p_mode is null or p_mode not in ('quick', 'create', 'join', 'rematch') then return json_build_object('ok', false, 'error', 'BAD_MODE'); end if;
+  perform s1_bt_sweep();
+  perform pg_advisory_xact_lock(7311002);    -- one at a time, so two players can't miss each other or take the same seat
+  v := s1_bt_active(v_me);
+  if v is not null then
+    r := s1_bt_enter(v_me, v);
+    if r.status in ('picking', 'live') then return s1_bt_json(r, v_me)::json; end if;      -- finish that one first
+    update s1_bt_rooms set status = 'cancelled', reason = 'left', ended_at = now() where id = v and status = 'waiting';
+  end if;
+  delete from s1_bt_rooms where created_at < now() - interval '7 days';
+
+  if p_mode = 'join' then
+    select * into r from s1_bt_rooms where code = upper(trim(p_code)) and status = 'waiting' and a_id <> v_me and created_at > now() - interval '15 minutes'
+    order by id desc limit 1 for update;
+    if not found then return json_build_object('ok', false, 'error', 'NO_ROOM'); end if;
+  elsif p_mode = 'quick' then
+    select * into r from s1_bt_rooms where status = 'waiting' and not private and a_id <> v_me and a_seen > now() - interval '12 seconds'
+    order by id limit 1 for update;
+  elsif p_mode = 'rematch' then
+    select * into v_old from s1_bt_rooms where id = p_room and v_me in (a_id, b_id) and status in ('over', 'cancelled') and b_id is not null for update;
+    if not found then return json_build_object('ok', false, 'error', 'NO_ROOM'); end if;
+    select * into r from s1_bt_rooms where id = v_old.next_id and status = 'waiting' and a_id <> v_me for update;
+    if not found and v_old.next_id is not null and exists (select 1 from s1_bt_rooms where id = v_old.next_id and a_id <> v_me) then
+      return json_build_object('ok', false, 'error', 'THEY_LEFT');
+    end if;
+  end if;
+
+  if r.id is not null then
+    update s1_bt_rooms set b_id = v_me, b_seen = clock_timestamp(), status = 'picking', deadline = clock_timestamp() + interval '60 seconds', ver = ver + 1
+    where id = r.id returning * into r;
+    perform s1_bt_push(r);
+  else
+    loop
+      select string_agg(substr('ABCDEFGHJKMNPQRSTUVWXYZ', 1 + floor(random() * 23)::int, 1), '') into v_code from generate_series(1, 5);
+      exit when not exists (select 1 from s1_bt_rooms where code = v_code and status = 'waiting');
+    end loop;
+    insert into s1_bt_rooms (code, private, a_id) values (v_code, p_mode <> 'quick', v_me) returning * into r;
+    if p_mode = 'rematch' then
+      update s1_bt_rooms set next_id = r.id where id = v_old.id returning * into v_old;
+      perform s1_bt_push(v_old);
+    end if;
+  end if;
+  return s1_bt_json(r, v_me)::json;
+end $$;
+
+-- Lock in 4 different leaders from the player's own collection. After that the team can't be changed.
+create or replace function public.s1_bt_pick(p_token text, p_room bigint, p_cards int[])
+returns json language plpgsql security definer set search_path = public as $$
+declare v_me uuid := s1_account_by_token(p_token); r s1_bt_rooms;
+begin
+  if v_me is null then return json_build_object('ok', false, 'error', 'NO_SESSION'); end if;
+  r := s1_bt_enter(v_me, p_room);
+  if r.id is null then return json_build_object('ok', false, 'error', 'NO_ROOM'); end if;
+  if r.status <> 'picking' or (case when v_me = r.a_id then r.a_team else r.b_team end) is not null then return s1_bt_json(r, v_me)::json; end if;
+  if p_cards is null or array_ndims(p_cards) is distinct from 1 or cardinality(p_cards) <> 4
+     or (select count(distinct x) from unnest(p_cards) x) <> 4 or not p_cards <@ s1_bt_owned(v_me) then
+    return json_build_object('ok', false, 'error', 'BAD_TEAM');
+  end if;
+  p_cards := array(select x from unnest(p_cards) with ordinality z(x, i) order by i);
+  if v_me = r.a_id then update s1_bt_rooms set a_team = p_cards, ver = ver + 1 where id = r.id returning * into r;
+  else update s1_bt_rooms set b_team = p_cards, ver = ver + 1 where id = r.id returning * into r; end if;
+  if r.a_team is not null and r.b_team is not null then r := s1_bt_begin(r); else perform s1_bt_push(r); end if;
+  return s1_bt_json(r, v_me)::json;
+end $$;
+
+-- p_kind 'ult': use the Ultimate of the player's own leader p_slot (0-3). 'aim': attack rival p_slot (0-3).
+create or replace function public.s1_bt_act(p_token text, p_room bigint, p_kind text, p_slot int)
+returns json language plpgsql security definer set search_path = public as $$
+declare
+  v_me uuid := s1_account_by_token(p_token); r s1_bt_rooms; a int; w int; o int; t int; v_wait int; v_ev text := ''; v_st int[]; v_err text;
+begin
+  if v_me is null then return json_build_object('ok', false, 'error', 'NO_SESSION'); end if;
+  if p_slot is null or p_slot not between 0 and 3 or p_kind is null or p_kind not in ('ult', 'aim') then return json_build_object('ok', false, 'error', 'BAD_ACT'); end if;
+  r := s1_bt_enter(v_me, p_room);
+  if r.id is null then return json_build_object('ok', false, 'error', 'NO_ROOM'); end if;
+  if r.status <> 'live' then return s1_bt_json(r, v_me)::json; end if;
+  t := (extract(epoch from clock_timestamp() - r.start_at) * 1000)::int;
+  if t < 0 then return json_build_object('ok', false, 'error', 'NOT_STARTED'); end if;
+  a := case when v_me = r.a_id then 0 else 1 end; w := 201 + a * 5;
+  t := greatest(least(t, r.end_ms - 1), r.t0);                         -- s1_bt_enter has already closed a battle that is over
+  select z.s into v_st from s1_bt_run(r.st, t, r.a_team || r.b_team) z;
+  if p_kind = 'aim' then
+    if v_st[((1-a)*4+p_slot)*25+1] <= 0 then v_err := 'OUT';
+    elsif v_st[w] = p_slot then return s1_bt_json(r, v_me)::json;
+    else v_st[w] := p_slot; end if;
+  else
+    o := (a*4+p_slot)*25+1;
+    v_wait := greatest(v_st[w+1], v_st[o+3]) - t;
+    if v_st[o] <= 0 then v_err := 'OUT';
+    elsif v_wait > 3000 then v_err := 'NOT_READY';
+    elsif v_wait > 0 then v_st[w+3] := p_slot + 1; v_st[w+4] := floor(random() * 100)::int;      -- a little early: kept until it is allowed
+    else
+      v_st[w+3] := 0;
+      select z.s, z.ev into v_st, v_ev from s1_bt_ult(v_st, a*4+p_slot, t, (r.a_team || r.b_team)[a*4+p_slot+1], floor(random() * 100)::int, v_ev) z;
+    end if;
+  end if;
+  if v_err is not null then return (s1_bt_json(r, v_me) || jsonb_build_object('ok', false, 'error', v_err))::json; end if;
+  -- the Ultimates that went off since the last change (an early tap), and this one
+  r.log := r.log || coalesce((select jsonb_agg(x) from jsonb_array_elements(r.fut) x where x ->> 1 in ('u', 'o') and (x ->> 0)::int <= t), '[]')
+        || ('[' || substr(v_ev, 2) || ']')::jsonb;
+  r.st := v_st; r.t0 := t;
+  r := s1_bt_plan(r);
+  if v_st[203] = 0 or v_st[208] = 0 then
+    r := s1_bt_finish(r, s1_bt_won(v_st), 'ko');
+  else
+    perform s1_bt_push(r);
+  end if;
+  return s1_bt_json(r, v_me)::json;
+end $$;
+
+create or replace function public.s1_bt_leave(p_token text, p_room bigint)
+returns json language plpgsql security definer set search_path = public as $$
+declare v_me uuid := s1_account_by_token(p_token); r s1_bt_rooms; t int; v_st int[];
+begin
+  if v_me is null then return json_build_object('ok', false, 'error', 'NO_SESSION'); end if;
+  r := s1_bt_enter(v_me, p_room);
+  if r.id is null then return json_build_object('ok', false, 'error', 'NO_ROOM'); end if;
+  if r.status in ('waiting', 'picking') then
+    update s1_bt_rooms set status = 'cancelled', reason = 'left', ended_at = now(), ver = ver + 1 where id = r.id returning * into r;
+    perform s1_bt_push(r);
+  elsif r.status = 'live' then
+    t := greatest(r.t0, least((extract(epoch from clock_timestamp() - r.start_at) * 1000)::int, r.end_ms));
+    select z.s into v_st from s1_bt_run(r.st, t, r.a_team || r.b_team) z;
+    r.st := v_st; r.t0 := t;
+    r := s1_bt_finish(r, case when v_me = r.a_id then 1 else 0 end, 'left');
+  end if;
+  return s1_bt_json(r, v_me)::json;
+end $$;
+
+-- Battle leaderboard: most wins first.
+create or replace function public.s1_bt_board(p_token text)
+returns json language plpgsql security definer set search_path = public as $$
+declare v_me uuid := s1_account_by_token(p_token);
+begin
+  if v_me is null then return json_build_object('ok', false, 'error', 'NO_SESSION'); end if;
+  perform s1_bt_sweep();
+  return json_build_object('ok', true, 'me', s1_bt_player(v_me), 'rows', coalesce((
+    select json_agg(x) from (
+      select rank() over (order by t.wins desc, t.losses, t.draws desc) as rank, a.username as name, t.wins, t.losses, t.draws,
+        case when s1_int(a.state -> 'owned' -> a.pic::text) > 0 then a.pic end as pic, a.id = v_me as mine
+      from s1_bt_stats t join s1_accounts a on a.id = t.account_id
+      order by t.wins desc, t.losses, t.draws desc, a.username limit 200) x), '[]'::json));
+end $$;
+
+-- Profile picture: a leader from the player's own collection, or null for the coloured initial.
+create or replace function public.s1_bt_pic(p_token text, p_card int default null)
+returns json language plpgsql security definer set search_path = public as $$
+declare v_me uuid := s1_account_by_token(p_token);
+begin
+  if v_me is null then return json_build_object('ok', false, 'error', 'NO_SESSION'); end if;
+  if p_card is not null and not p_card = any (s1_bt_owned(v_me)) then return json_build_object('ok', false, 'error', 'NOT_OWNED'); end if;
+  update s1_accounts set pic = p_card where id = v_me;
+  return json_build_object('ok', true, 'pic', p_card);
+end $$;
+
+-- Only the functions the page needs can be called from outside.
+do $$
+declare f regprocedure;
+begin
+  for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 's1\_bt\_%' loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f);
+  end loop;
+end $$;
+grant execute on function public.s1_bt_cards(), public.s1_bt_state(text, bigint, int), public.s1_bt_play(text, text, text, bigint),
+  public.s1_bt_pick(text, bigint, int[]), public.s1_bt_act(text, bigint, text, int), public.s1_bt_leave(text, bigint),
+  public.s1_bt_board(text), public.s1_bt_pic(text, int) to anon, authenticated;

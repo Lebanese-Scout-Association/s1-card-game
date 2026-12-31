@@ -931,6 +931,9 @@ body.locked .auth{display:grid;place-items:center}
   <div class="drdone" id="drDone"><h3>Your group is ready</h3><p id="drDoneTxt"></p><button class="btn ghost" id="drAgain" type="button">Draft again</button></div>
 </div></section>
 
+<!-- Leader Battles: filled in by battle.js -->
+<section class="book page" data-page="battle" id="btPage" aria-label="Leader Battles"></section>
+
 <div class="drsheet" id="drSheet" role="dialog" aria-modal="true" aria-labelledby="drTitle"><div class="drsheet-in">
   <h2 id="drTitle"></h2>
   <div class="drmates" id="drMates"></div>
@@ -1584,24 +1587,26 @@ async function startCam(){
   camRaf=requestAnimationFrame(tick);
 }
 // ---- pages: the bottom bar switches between Packs, Booklet, Leaderboard and Settings ----
-const TABS=["packs","book","draft","code","chat","board","settings","trade","quiz","mini"];let bookCentred=false;
+const TABS=["packs","book","draft","code","chat","board","settings","trade","quiz","mini","battle"];let bookCentred=false;
+const BT={on:false,show(){},stop(){},board(){}};   // filled in by battle.js (Leader Battles)
 const MINI={show(){},stop(){}};   // filled in by the mini-games code further down
 function showTab(t){
-  if(!TABS.includes(t))t="packs";
+  if(!TABS.includes(t)||t==="battle"&&!BT.on)t="packs";
   document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.dataset.page===t));
-  document.querySelectorAll(".tabbar button").forEach(b=>{const on=b.dataset.tab===(t==="trade"?"book":t==="quiz"||t==="mini"?"packs":t);b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  document.querySelectorAll(".tabbar button").forEach(b=>{const on=b.dataset.tab===(t==="trade"?"book":t==="quiz"||t==="mini"?"packs":t==="battle"?"draft":t);b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   try{sessionStorage.setItem("s1-tab",t)}catch(e){}
   if(t!=="code")stopCam();   // leaving the Code page lets go of the camera
   scrollTo(0,0);
   document.querySelectorAll(".page.on").forEach(p=>{p.scrollTop=0});
   if(t==="book"){fitGrid();if(!bookCentred&&$("pages").offsetParent){const pg=$("pages");pg.scrollLeft=(pg.scrollWidth-pg.clientWidth)/2;bookCentred=true}}
   if(t==="packs")dispatchEvent(new Event("resize"));   // the effects canvas re-measures itself
-  if(t==="board")loadBoard();
+  if(t==="board"){loadBoard();BT.board()}
   if(t==="chat")chatStart();else chatStop();
   if(t==="trade")tradeStart();else tradeStop();
   if(t==="quiz")quizLoad();
   if(t==="mini")MINI.show();else MINI.stop();
   if(t==="draft")drShow();else drClose();
+  if(t==="battle")BT.show();else BT.stop();
   $("setBtn").classList.toggle("on",t==="settings");
 }
 document.querySelector(".tabbar").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b)showTab(b.dataset.tab)});
@@ -2347,6 +2352,7 @@ function enter(r,token){
   if(left()<=0)resetStage();
   else if(S.total){$("title").textContent="Welcome back";$("desc").textContent="Your booklet is right where you left it. Open another pack."}
   renderDaily();renderBook();loadBoard();renderUp();loadTrades();
+  btLoad();
   const pg=$("pages");pg.scrollLeft=(pg.scrollWidth-pg.clientWidth)/2;
   // arrived from a QR code link (…?code=XXXX): use it now
   if(urlCode){const c=urlCode;urlCode="";openCode();$("codeIn").value=c;redeem(c)}
@@ -2384,6 +2390,16 @@ $("outBtn").addEventListener("click",async()=>{
     setAuthBusy(false);AUTH=null;authErr("Can't reach the server. Check your connection, then reload the page.");
   }
 })();
+// Leader Battles lives in battle.js and battle.css. It only appears when its database functions exist (see supabase-setup.sql).
+async function btLoad(){
+  if(BT.on)return;
+  try{
+    const first=await rpc("s1_bt_state",{p_token:AUTH.token,p_room:null,p_ver:-1});if(!first||!first.ok)return;
+    window.ACE={API,CARDS,RAR,RCOL,src,byId,esc,rpc,buzz,kicked,reduce,showTab,BT,auth:()=>AUTH,owned:()=>S.owned,first};
+    const css=document.createElement("link");css.rel="stylesheet";css.href="battle.css?v=1";document.head.appendChild(css);
+    const js=document.createElement("script");js.src="battle.js?v=1";document.body.appendChild(js);
+  }catch(e){}   // not switched on yet, or no connection: the rest of the site works as always
+}
 // someone may have been given packs while the page was in the background: check when it comes back
 document.addEventListener("visibilitychange",async()=>{
   if(document.hidden||busy||!AUTH||document.body.classList.contains("locked"))return;
